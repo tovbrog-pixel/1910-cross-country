@@ -2608,7 +2608,7 @@ function initGL(){
     K[k]=true;if(e.repeat)return;
     if(k==='x'){toggleFoot();return;}if(k==='q'){snapPhoto();return;}if(k==='j'){crewChoose();return;}if(G.foot){if(k==='e')interact();if(!['h','m','k'].includes(k))return;}
     if(k===' ')crank();else if(k==='g')shiftLow();else if(k==='r')shiftRev();else if(k==='e')stopEngine();else if(k==='f')pourWater();
-    else if(k==='c')crewPush();else if(k==='p')layPlanks();else if(k==='b')useTackle();else if(k==='h'){honk();G.honkT=G.c.t;const c=G.c;if(G.cfg.type==='market'&&c.honkCD<=0){c.honkCD=1.4;c.cheers=Math.min(14,c.cheers+1);say(pick(['Hats in the air all along the curb!','A cheer rolls up the street.','Somebody starts a brass band playing.','Newsboys run alongside, shouting the news.']),1.8);}}else if(k==='m'){AU.on=!AU.on;say(AU.on?'Sound on.':'Sound off.',1.5);}
+    else if(k==='c')crewPush();else if(k==='p')layPlanks();else if(k==='b')useTackle();else if(k==='h'){honk();G.honkT=G.c.t;hornReact();const c=G.c;if(G.cfg.type==='market'&&c.honkCD<=0){c.honkCD=1.4;c.cheers=Math.min(14,c.cheers+1);say(pick(['Hats in the air all along the curb!','A cheer rolls up the street.','Somebody starts a brass band playing.','Newsboys run alongside, shouting the news.']),1.8);}}else if(k==='m'){AU.on=!AU.on;say(AU.on?'Sound on.':'Sound off.',1.5);}
     else if(k==='v'){G.look.yaw=G.yaw0||0;G.look.pitch=-.11;}else if(k==='k'){const e2=$('#hud-keys');e2.style.display=e2.style.display==='none'?'':'none';}});
   window.addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false;});
   window.addEventListener('blur',()=>{for(const k in K)K[k]=false;});
@@ -2868,7 +2868,7 @@ function buildScenery(C,scene){
   // sage, boulders
   if(L.sage){const list=[];for(let t=0;t<L.sage*1.6;t++){const s=rand(0,Ln),lat=(chance(.5)?1:-1)*rand(3.6,130);if(C.type==='grade'&&lat>0)continue;if(blockedAt(s,lat))continue;const o=pt(s,lat);if(o.depth>.05)continue;const sc=rand(.5,1.3);list.push({x:o.x,y:o.y,z:o.z,s:sc,ry:rand(0,6),k:rand(.85,1.15)});if(Math.abs(lat)<40)G.brush.push({x:o.x,z:o.z});}instGeo(scene,treeGeo('sage'),list,{shadow:false});}
   if(L.boulders||C.type==='grade'){const list=[];const piles=Math.round((L.boulders||60)/6);for(let p2=0;p2<piles;p2++){const s=rand(0,Ln),lat=C.type==='grade'?-rand(3.6,30):(chance(.5)?1:-1)*rand(8,120);const n=Math.floor(rand(2,9));
-      for(let k=0;k<n;k++){const o=pt(s+rand(-6,6),lat+rand(-5,5));if(o.depth>.05||Math.abs(lat)<4)continue;const sc=rand(.6,3.2)*(k===0?1.4:1);list.push({x:o.x,y:o.y+sc*.1,z:o.z,s:sc,sy:sc*rand(.6,1),ry:rand(0,6),k:rand(.85,1.1),c:C.canyon?0xc08060:0xffffff});}}
+      for(let k=0;k<n;k++){const o=pt(s+rand(-6,6),lat+rand(-5,5));if(o.depth>.05||Math.abs(lat)<4)continue;const sc=rand(.6,3.2)*(k===0?1.4:1);list.push({x:o.x,y:o.y+sc*.1,z:o.z,s:sc,sy:sc*rand(.6,1),ry:rand(0,6),k:rand(.85,1.1),c:C.canyon?0xc08060:0xffffff});G.solidCircles.push({x:o.x,z:o.z,r:sc*.42,k:'boulder'});}}
     instGeo(scene,treeGeo('boulder'),list);}
   // crops
   for(const f of G.fields){const list=[];const sa=Math.sin(f.a),ca=Math.cos(f.a);
@@ -2888,7 +2888,7 @@ function buildScenery(C,scene){
       else{const zz=(Math.round(s/3)%2?1:-1);const o2=pt(s,side*(5.2+zz*.35));for(const hh of [.3,.65,1.0])rails.push({x:o2.x,y:o2.y+hh,z:o2.z,ry:o.a+zz*.3,k:rand(.85,1.1)});}}}
     instGeo(scene,new THREE.BoxGeometry(.1,1.1,.1),posts,{mat:new THREE.MeshStandardMaterial({color:0x6a5a44,roughness:1})});posts.forEach((q,i)=>{if(i%2===0)G.anchors.push({x:q.x,z:q.z,k:'post'});});rails.forEach((q,i)=>{if(i%3===0)G.railSpots.push({x:q.x,z:q.z});});
     if(fw.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(fw,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x4a443a})));}
-    instGeo(scene,treeGeo('boulder'),stones,{flat:true});
+    instGeo(scene,treeGeo('boulder'),stones,{flat:true});stones.forEach(q=>{if(q.y-groundAt(q.x,q.z).h<.25)G.solidCircles.push({x:q.x,z:q.z,r:.3,k:'wall'});});
     instGeo(scene,new THREE.BoxGeometry(.09,.09,3.3),rails,{mat:new THREE.MeshStandardMaterial({color:0x6b5a44,roughness:1})});}
   // telegraph poles
   const poles=[],arms=[],wires=[];const plat=C.type==='grade'?-4.2:7.5;let prev=null;
@@ -2966,7 +2966,7 @@ function buildMarket(C,scene){
   const SIGNS=['DRY GOODS','HOTEL','BANK','CIGARS','DRUGS','HARDWARE','RESTAURANT','OPTICIAN','SHOES','HATTER','FURNITURE','PHOTOGRAPHS','TAILOR','JEWELER','MILLINERY','BOOKS','CAFE','CANDY','GROCERIES','TELEGRAPH'];
   for(const side of [-1,1]){let s=-30;while(s<C.L+80){const w=rand(14,30),h=pick([14,18,22,26,30,36,42]),d=22,lat=side*(C.rw+5.3+d/2),cs=s+w/2;const p=worldAt(cs,lat),y0=eAt(cs)+.17;
     const g=new THREE.BoxGeometry(d,h,w);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++){let su=1,sv=1;if(i<8){su=w/6;sv=h/4;}else if(i>=16){su=d/6;sv=h/4;}else{su=0;sv=0;}uv.setXY(i,uv.getX(i)*su,uv.getY(i)*sv);}
-    const k=Math.floor(rand(0,3));const fm=facs[k];const mesh=new THREE.Mesh(g,[fm,fm,roofM,roofM,fm,fm]);mesh.position.set(p.x,y0+h/2,p.z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+    const k=Math.floor(rand(0,3));const fm=facs[k];const mesh=new THREE.Mesh(g,[fm,fm,roofM,roofM,fm,fm]);mesh.position.set(p.x,y0+h/2,p.z);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.solid=true;scene.add(mesh);
     const face=side>0?1:-1;
     const fx=p.x+face*(d/2);
     const cor=new THREE.Mesh(new THREE.BoxGeometry(1.4,.8,w+.2),corn);cor.position.set(fx+face*.5,y0+h-.4,p.z);scene.add(cor);
@@ -3370,7 +3370,7 @@ function updateLife(dt){
   for(const pl of G.plows){pl.s+=pl.v*dt;if(pl.s>C.L-60||pl.s<60)pl.v*=-1;const q=worldAt(pl.s,pl.lat);const gr=groundAt(q.x,q.z,null);pl.grp.position.set(q.x,gr.h,q.z);pl.grp.rotation.y=q.a+(pl.v<0?Math.PI:0);pl.horses.forEach(h=>animHorse(h,t,.9,dt));animPerson(pl.man,t);}
   // traffic
   for(const T of G.traffic){const o=T.o;const ds=T.s-c.s,dl=T.lat-c.lat;
-    if(T.spook>0){T.spook-=dt;T.v=Math.max(0,T.v-dt*2);T.lat=lerp(T.lat,Math.sign(T.lat0||-1)*(C.rw+.6),dt*.8);}else{T.v=lerp(T.v,T.v0,dt*.4);T.lat=lerp(T.lat,T.lat0,dt*.3);}
+    if(T.spook>0){T.spook-=dt;T.v=Math.max(0,T.v-dt*2);T.lat=lerp(T.lat,Math.sign(T.lat0||-1)*(C.rw+.6),dt*.8);}else{const vt=T.spiteT>0?T.v0*.3:T.v0,lt=T.asideT>0?Math.sign(T.lat0||-1)*(C.rw+1.3):T.lat0;T.v=lerp(T.v,vt,dt*.5);T.lat=lerp(T.lat,lt,dt*(T.asideT>0?.8:.3));if(T.spiteT>0)T.spiteT-=dt;if(T.asideT>0)T.asideT-=dt;}
     T.s+=T.v*T.dir*dt;const q=worldAt(T.s,T.lat);const gr=groundAt(q.x,q.z,Math.round(clamp(T.s,0,C.L)));o.g.position.set(q.x,gr.h,q.z);o.g.rotation.y=q.a+(T.dir<0?Math.PI:0);
     o.horses.forEach(h=>animHorse(h,t,T.v,dt));o.wheels.forEach(w=>{w.w.userData.spin.rotation.x+=T.v*dt/w.r;});if(o.driver)animPerson(o.driver,t);
     if(o.driver)o.driver.look=Math.abs(ds)<40?carP:null;
@@ -3379,7 +3379,7 @@ function updateLife(dt){
     if(!c.done&&near&&T.spook<=0&&(Math.abs(c.v)>7||(G.honkT&&c.t-G.honkT<.6&&Math.abs(ds)<30))&&T.rudeCD<=0){T.spook=3.2;T.rudeCD=8;o.horses.forEach(h=>h.rear=1.2);if(o.driver)o.driver.fistT=3;G.rude=(G.rude||0)+1;
       remark('shy',pick(["The team shies at the motor car! The farmer shakes his fist. Slow down near horses.","Whoa! The horses rear up. Ease off when you pass a team.","The driver hollers something unprintable about motor cars."]));}
     if(!c.done&&Math.abs(ds)<7&&Math.abs(dl)<4&&Math.abs(c.v)<4.5&&Math.abs(c.v)>.3&&!T.waved&&T.spook<=0){T.waved=1;if(o.driver)o.driver.waveT=2.5;G.courtesy=(G.courtesy||0)+1;remark('wave',pick(['The farmer touches his hat brim as you ease past.','A wave from the wagon seat. Courtesy costs nothing out here.','"Afternoon!" calls the driver.']));}
-    if(!c.done&&Math.abs(ds)<o.len/2+1.7&&Math.abs(dl)<o.w/2+.9&&T.hit<=0){T.hit=4;c.v=-c.v*.2;c.springDmg+=6;T.spook=4;o.horses.forEach(h=>h.rear=1.2);G.rude=(G.rude||0)+2;remark('crash','Crash! You ran into the wagon. The driver is furious, and the springs took a knock.');}
+    if(!c.done&&Math.abs(ds)<o.len/2+1.7&&Math.abs(dl)<o.w/2+.9&&T.hit<=0){T.hit=4;c.v=-c.v*.2;c.springDmg+=6;T.spook=4;o.horses.forEach(h=>h.rear=1.2);G.rude=(G.rude||0)+2;const wc=+rand(3,8).toFixed(2);G.crashCost=(G.crashCost||0)+wc;remark('crash',`Crash! You ran into the wagon. The driver is furious and wants ${money(wc)} for the damage, and the springs took a knock.`);}
     if(T.hit>0)T.hit-=dt;}
   // dogs
   for(const d of G.dogs){const hx=d.home.x,hz=d.home.z;const dc=Math.hypot(c.x-d.g.position.x,c.z-d.g.position.z);
@@ -3776,16 +3776,16 @@ function plateTex(name){const c=document.createElement('canvas');c.width=512;c.h
 /* ======== COLLISIONS ======== */
 function colInit(){G.colGrid=new Map();G.colCell=10;}
 function colAdd(o){const C=G.colCell,r=o.R;for(let ix=Math.floor((o.x-r)/C);ix<=Math.floor((o.x+r)/C);ix++)for(let iz=Math.floor((o.z-r)/C);iz<=Math.floor((o.z+r)/C);iz++){const k=ix+','+iz;let a=G.colGrid.get(k);if(!a){a=[];G.colGrid.set(k,a);}a.push(o);}}
-function colCircle(x,z,r){colAdd({t:'c',x,z,r,R:r});}
-function colBox(x,z,a,hw,hd){colAdd({t:'b',x,z,a,hw,hd,ca:Math.cos(a),sa:Math.sin(a),R:Math.hypot(hw,hd)});}
+function colCircle(x,z,r,kind){colAdd({t:'c',x,z,r,R:r,kind:kind||'obstacle'});}
+function colBox(x,z,a,hw,hd,kind){colAdd({t:'b',x,z,a,hw,hd,ca:Math.cos(a),sa:Math.sin(a),R:Math.hypot(hw,hd),kind:kind||'building'});}
 function colQuery(x,z,r){const C=G.colCell,out=new Set();for(let ix=Math.floor((x-r)/C);ix<=Math.floor((x+r)/C);ix++)for(let iz=Math.floor((z-r)/C);iz<=Math.floor((z+r)/C);iz++){const a=G.colGrid.get(ix+','+iz);if(a)for(const o of a)out.add(o);}return out;}
 /* push a circle out of everything it overlaps; returns {x,z,hit} */
-function colResolve(x,z,r,extra){let hit=false;const list=[...colQuery(x,z,r+2),...(extra||[])];
-  for(let it=0;it<2;it++)for(const o of list){if(o.t==='c'){const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz),m=r+o.r;if(d<m&&d>1e-4){x=o.x+dx/d*m;z=o.z+dz/d*m;hit=true;}}
+function colResolve(x,z,r,extra){let hit=false;const objs=[];const list=[...colQuery(x,z,r+2),...(extra||[])];
+  for(let it=0;it<2;it++)for(const o of list){if(o.t==='c'){const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz),m=r+o.r;if(d<m&&d>1e-4){x=o.x+dx/d*m;z=o.z+dz/d*m;hit=true;objs.push(o);}}
     else{const dx=x-o.x,dz=z-o.z;const lx=dx*o.ca-dz*o.sa,lz=dx*o.sa+dz*o.ca;const cx=clamp(lx,-o.hw,o.hw),cz=clamp(lz,-o.hd,o.hd);let ex=lx-cx,ez=lz-cz,d=Math.hypot(ex,ez);
       if(d<r){let nx,nz,pen;if(d>1e-4){nx=ex/d;nz=ez/d;pen=r-d;}else{const px=o.hw-Math.abs(lx),pz=o.hd-Math.abs(lz);if(px<pz){nx=Math.sign(lx)||1;nz=0;pen=px+r;}else{nx=0;nz=Math.sign(lz)||1;pen=pz+r;}}
-        const wx=nx*o.ca+nz*o.sa,wz=-nx*o.sa+nz*o.ca;x+=wx*pen;z+=wz*pen;hit=true;}}}
-  return {x,z,hit};}
+        const wx=nx*o.ca+nz*o.sa,wz=-nx*o.sa+nz*o.ca;x+=wx*pen;z+=wz*pen;hit=true;objs.push(o);}}}
+  return {x,z,hit,objs};}
 /* gather solid buildings from the scene into oriented boxes */
 function colFromScene(){const inv=new THREE.Matrix4(),m=new THREE.Matrix4(),b=new THREE.Box3(),tmp=new THREE.Box3(),q=new THREE.Quaternion(),pos=new THREE.Vector3(),sc=new THREE.Vector3();
   G.scene.updateMatrixWorld(true);G.scene.traverse(o=>{if(!o.userData.solid)return;inv.copy(o.matrixWorld).invert();b.makeEmpty();
@@ -3794,10 +3794,52 @@ function colFromScene(){const inv=new THREE.Matrix4(),m=new THREE.Matrix4(),b=ne
     const hw=(b.max.x-b.min.x)/2*sc.x,hd=(b.max.z-b.min.z)/2*sc.z;if(hw<.3&&hd<.3)return;colBox(c.x,c.z,e.y,hw*.97,hd*.97);});}
 /* car against the world */
 function carCollide(dt){const c=G.c;if(!G.colGrid)return;const fx=Math.sin(c.a),fz=Math.cos(c.a);let px=0,pz=0,hit=false;const dyn=G.dynCol||[];
-  for(const off of [1.3,0,-1.3]){const x=c.x+fx*off,z=c.z+fz*off;const r=colResolve(x,z,.82,dyn);if(r.hit){px+=r.x-x;pz+=r.z-z;hit=true;}}
-  if(hit){c.x+=px*.7;c.z+=pz*.7;const sp=Math.abs(c.v);if(sp>2.2&&(!G.crashT||c.t-G.crashT>1.5)){G.crashT=c.t;c.springDmg+=sp*2.5;noiseBurst(180,1,.9,.2);say(sp>6?'Crunch! That will cost you a spring.':'Bump. Mind the obstacles.',2);}
+  const hitObjs=[];for(const off of [1.3,0,-1.3]){const x=c.x+fx*off,z=c.z+fz*off;const r=colResolve(x,z,.82,dyn);if(r.hit){px+=r.x-x;pz+=r.z-z;hit=true;hitObjs.push(...r.objs);}}
+  if(hit){c.x+=px*.7;c.z+=pz*.7;const sp=Math.abs(c.v);if(sp>1.5)crashInto(hitObjs,sp);
     const d=Math.hypot(px,pz);if(d>1e-4){const along=(px*fx+pz*fz)/d;if(along*c.v<0)c.v*=-.15;else c.v*=.6;}}}
 function footCollide(f){if(!G.colGrid)return;const r=colResolve(f.x,f.z,.32,G.dynCol||[]);f.x=r.x;f.z=r.z;}
+
+/* what a collision costs, by what you hit */
+const CRASH={
+  building:{spring:3,eng:0,cost:[2,10],fame:1,msg:x=>`You struck the building. The owner wants ${x} for the damage.`},
+  wall:{spring:3,eng:0,cost:[1,4],rude:1,msg:x=>`Stones scattered across the field. The farmer wants ${x} to rebuild his wall.`},
+  post:{spring:1,eng:0,cost:[.5,2],rude:1,msg:x=>`You flattened a fence post. The farmer wants ${x}.`},
+  pole:{spring:3,eng:1,cost:[3,6],msg:x=>`You hit a telegraph pole. The telegraph company will bill you ${x}.`},
+  tree:{spring:3,eng:2,rad:1,msg:()=>`You hit a tree.`},
+  boulder:{spring:4,eng:3,flat:.35,msg:()=>`A rock under the car! Something scraped hard underneath.`},
+  person:{spring:0,eng:0,cost:[5,20],fame:3,hours:[1,2],msg:x=>`You knocked a man down! He is bruised and shaken. The doctor's bill is ${x}, and the constable takes your name.`},
+  rider:{spring:1,eng:0,cost:[10,25],fame:2,rude:2,msg:x=>`You struck a horse! The owner demands ${x}.`},
+  horse:{spring:1,eng:0,cost:[10,25],fame:2,rude:2,msg:x=>`You struck a horse at the rail! The owner demands ${x}.`},
+  cow:{spring:2,eng:0,cost:[12,30],fame:1,rude:1,msg:x=>`You struck a cow. The rancher wants ${x} for her.`},
+  obstacle:{spring:2,eng:0,msg:()=>`Bump. Mind the obstacles.`}};
+const CRASH_RANK=['person','rider','horse','cow','building','pole','tree','boulder','wall','post','obstacle'];
+function crashInto(objs,sp){const c=G.c;const kinds=objs.map(o=>o.kind||'obstacle').filter(k=>k!=='wagon');if(!kinds.length)return;
+  const kind=CRASH_RANK.find(k=>kinds.includes(k))||'obstacle';const o=objs.find(q=>(q.kind||'obstacle')===kind);const key=o&&o.ref?o.ref:o;
+  G.crashSeen=G.crashSeen||new Map();const last=G.crashSeen.get(key);if(last!=null&&c.t-last<4)return;G.crashSeen.set(key,c.t);
+  const D=CRASH[kind],f=clamp((sp-1.5)/6,.15,1.5);
+  if(kind!=='person'&&kind!=='rider'&&kind!=='horse'&&kind!=='cow'&&sp<2.2){noiseBurst(200,1,.4,.1);say('Bump. Mind the obstacles.',1.5);return;}
+  noiseBurst(kind==='person'||kind==='cow'||kind==='horse'||kind==='rider'?320:170,1,.9,.25);
+  c.springDmg+=D.spring*f*6;c.engDmg+=D.eng*f*4;let costTxt='';
+  if(D.cost){const amt=+(rand(D.cost[0],D.cost[1])*(.5+f*.7)).toFixed(2);G.crashCost=(G.crashCost||0)+amt;costTxt=money(amt);}
+  if(D.fame)G.rude=(G.rude||0)+Math.round(D.fame*Math.max(1,f));if(D.rude)G.rude=(G.rude||0)+D.rude;
+  if(D.hours)c.penalty+=rand(D.hours[0],D.hours[1]);
+  let extra='';if(D.rad&&f>.4&&S&&!G.opt.lesson){S.radiator=Math.max(0,S.radiator-20*f);c.rad=Math.max(0,c.rad-.3*f);extra=' The radiator is stove in and weeping water.';}
+  if(D.flat&&!G.job&&!G.flatDone&&chance(D.flat*f+.1)){startPuncture();return;}
+  if(kind==='person'&&o.ref){o.ref.downT=4;}if((kind==='rider'||kind==='cow')&&o.ref&&o.ref.o){o.ref.spook=4;}
+  if(f>1&&D.spring>=3)extra+=' That will cost you a spring.';
+  say(D.msg(costTxt)+extra,3.5);}
+/* horn: costs goodwill, and locals react as they please */
+function hornReact(){const c=G.c,C=G.cfg;if(C.type==='market')return;const near=(x,z,r)=>Math.hypot(x-c.x,z-c.z)<r;let locals=0;
+  for(const p of G.people){const q=p.g.position;if(near(q.x,q.z,35)){locals++;if(chance(.35))p.fistT=2.5;}}
+  for(const T of G.traffic){const q=T.o.g.position;if(near(q.x,q.z,35))locals++;}
+  if(G.herd)for(const w of G.herd.cows){const q=w.a.g.position;if(near(q.x,q.z,50)){locals++;break;}}
+  if(locals&&(!G.hornCD||c.t-G.hornCD>3)){G.hornCD=c.t;G.rude=(G.rude||0)+.5;G.hornN=(G.hornN||0)+1;if(G.hornN>=2&&chance(.6))say(pick(['Folks glare at the racket.','"Mind your manners with that horn!" someone shouts.','Heads turn, and nobody looks pleased.']),2.5);}
+  // the nearest wagon ahead: pulls aside, or slows to spite you
+  let best=null,bd=30;for(const T of G.traffic){const ds=T.s-c.s;if(ds>2&&ds<bd&&Math.abs(T.lat-c.lat)<4){bd=ds;best=T;}}
+  if(best&&!best.reacted){best.reacted=true;if(chance(.5)){best.asideT=8;say('The driver pulls his team over to let you by.',2.5);}else{best.spiteT=12;say(pick(['The farmer slows his team to a crawl, out of spite.','The driver looks back, spits, and lets his horses walk.']),3);}}
+  if(G.herd){const H=G.herd;const close=H.cows.some(w=>Math.hypot(w.a.g.position.x-c.x,w.a.g.position.z-c.z)<50);
+    if(close&&!(H.spiteT>0)&&!(H.hurryT>0)){if(chance(.5)){H.hurryT=4;say('The herd breaks into a trot.',2);}else{H.spiteT=9;say('The cowboy reins in and lets his herd amble. He is in no hurry for the likes of you.',3.5);}}}}
+
 /* ======== FARM TEAM AND JACK ======== */
 function spawnTeam(){const T={horses:[makeHorse(null,true),makeHorse(null,true)],traces:[],t:0};T.horses.forEach(h=>G.scene.add(h.g));
   T.farmer=makePerson({coat:pick(CL.work),hat:'straw',overalls:0x3a4a6a});T.farmer.state='walk';G.scene.add(T.farmer.g);
@@ -3870,10 +3912,16 @@ function setupAnimals(){const C=G.cfg,R=C.region;G.herd=null;G.holes=[];G.snakes
     for(let i=0;i<3;i++){const b=G.brush.length?pick(G.brush):null;if(!b)break;const g=new THREE.Group();for(let k=0;k<3;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(.14-k*.035,.03,6,14),mat);t.rotation.x=Math.PI/2;t.position.y=.03+k*.05;g.add(t);}
       const hd=new THREE.Mesh(new THREE.SphereGeometry(.035,6,4),mat);hd.position.set(.02,.2,.05);g.add(hd);const p={x:b.x+.7,z:b.z};g.position.set(p.x,groundAt(p.x,p.z).h,p.z);G.scene.add(g);G.snakes.push({g,x:p.x,z:p.z,rT:0});}}}
 function updateAnimals(dt){const c=G.c;G.dynCol=[];
-  if(G.herd){const H=G.herd;const honk=G.honkT&&c.t-G.honkT<2;let mx=0,mz=0;
+  for(const p of G.people){const q=p.g.position;if(Math.abs(q.x-c.x)>60||Math.abs(q.z-c.z)>60)continue;G.dynCol.push({t:'c',x:q.x,z:q.z,r:.32,R:.32,kind:'person',ref:p});
+    if(p.downT>0){p.downT-=dt;p.g.rotation.x=-1.4;if(p.downT<=0)p.g.rotation.x=0;}}
+  for(const T of G.traffic){const o=T.o,q=o.g.position;if(Math.abs(q.x-c.x)>60||Math.abs(q.z-c.z)>60)continue;const ry=o.g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry);
+    if(o.kind==='rider')G.dynCol.push({t:'c',x:q.x,z:q.z,r:.65,R:.65,kind:'rider',ref:T});else{const L=(o.len||5)*.3;for(const off of [L,-L])G.dynCol.push({t:'c',x:q.x+fx*off,z:q.z+fz*off,r:.95,R:.95,kind:'wagon',ref:T});}}
+  for(const w of G.parked){const q=w.g.position;if(Math.abs(q.x-c.x)>60||Math.abs(q.z-c.z)>60)continue;G.dynCol.push({t:'c',x:q.x,z:q.z,r:w.kind==='rider'?.65:1.1,R:1.1,kind:w.kind==='rider'?'rider':'wagon',ref:w});}
+  for(const hh of G.horses){const q=hh.h.g.position;if(Math.abs(q.x-c.x)>60||Math.abs(q.z-c.z)>60)continue;G.dynCol.push({t:'c',x:q.x,z:q.z,r:.6,R:.6,kind:'horse',ref:hh});}
+  if(G.herd){const H=G.herd;if(H.hurryT>0)H.hurryT-=dt;if(H.spiteT>0)H.spiteT-=dt;const honk=H.hurryT>0;let mx=0,mz=0;
     for(const w of H.cows){const near=Math.hypot(w.a.g.position.x-c.x,w.a.g.position.z-c.z)<35;const moving=near||w.started;if(near)w.started=true;
-      if(moving&&Math.abs(w.lat)<26){w.lat+=w.dir*w.v*(honk?2.4:1)*dt;}const p=worldAt(w.s,w.lat);w.a.g.position.set(p.x,groundAt(p.x,p.z,Math.round(w.s)).h,p.z);w.a.g.rotation.y=p.a+(w.dir>0?-Math.PI/2:Math.PI/2);
-      animCow(w.a,c.t,moving?w.v:0);G.dynCol.push({t:'c',x:p.x,z:p.z,r:.75,R:.75});mx+=p.x;mz+=p.z;}
+      if(moving&&Math.abs(w.lat)<26){w.lat+=w.dir*w.v*(honk?2.4:H.spiteT>0?.15:1)*dt;}const p=worldAt(w.s,w.lat);w.a.g.position.set(p.x,groundAt(p.x,p.z,Math.round(w.s)).h,p.z);w.a.g.rotation.y=p.a+(w.dir>0?-Math.PI/2:Math.PI/2);
+      animCow(w.a,c.t,moving?w.v:0);G.dynCol.push({t:'c',x:p.x,z:p.z,r:.75,R:.75,kind:'cow',ref:w});mx+=p.x;mz+=p.z;}
     const n=H.cows.length,rp=worldAt(H.s-14,H.cows.reduce((a,w)=>a+w.lat,0)/n-H.side*-4);H.rider.g.position.set(rp.x,groundAt(rp.x,rp.z).h,rp.z);H.rider.g.rotation.y=rp.a+Math.PI/2*(H.side>0?-1:1);
     const near=H.cows.some(w=>Math.abs(w.lat)<4)&&Math.hypot(mx/n-c.x,mz/n-c.z)<40;if(near&&!H.told){H.told=true;say('A herd is crossing the road. Wait, or sound the horn to hurry them.',3.5);if(S&&S.dog)bark(10);}}
   if(G.holes&&Math.abs(c.v)>3){for(const sx of [-.74,.74]){const p=toWorld(sx,0,1.25);for(const h of G.holes){if(!h.hit&&Math.hypot(h.x-p.x,h.z-p.z)<.3){h.hit=true;c.springDmg+=6;noiseBurst(160,1,.7,.15);
@@ -4013,7 +4061,7 @@ function buildCar(def){
 function startScene(C,opt,cb){
   initGL();audioInit();
   if(G.scene)disposeScene(G.scene);
-  const scene=new THREE.Scene();G.scene=scene;G.cfg=C;G.planks=[];G.people=[];G.horses=[];G.traffic=[];G.animals=[];G.trains=[];G.dogs=[];G.chickens=[];G.parked=[];G.plows=[];G.farms=[];G.courtesy=0;G.rude=0;G.vcm=null;G.foot=null;G.anchors=[];G.railSpots=[];G.brush=[];G.limp=false;G.rimHit=false;G.honkT=0;G.crowd=null;G.windmills=[];G.water=null;G.riffle=null;G.cb=cb;G.opt=opt;
+  const scene=new THREE.Scene();G.scene=scene;G.cfg=C;G.planks=[];G.people=[];G.horses=[];G.traffic=[];G.animals=[];G.trains=[];G.dogs=[];G.chickens=[];G.parked=[];G.plows=[];G.farms=[];G.courtesy=0;G.rude=0;G.vcm=null;G.foot=null;G.solidCircles=[];G.crashCost=0;G.crashSeen=null;G.hornN=0;G.anchors=[];G.railSpots=[];G.brush=[];G.limp=false;G.rimHit=false;G.honkT=0;G.crowd=null;G.windmills=[];G.water=null;G.riffle=null;G.cb=cb;G.opt=opt;
   const def=CARS[opt.carKey||'T'];G.def=def;
   G.sup=S&&!opt.lesson?{water:S.water,planks:S.planks,tackle:S.tackle,gas:S.gas,crew:S.crew}:{water:4,planks:1,tackle:true,gas:def.tank,crew:['mech','farm']};
   const rain=C.rain,L=C.look,skyT=C.snow?'snow':rain?'rain':L.sky;
@@ -4038,7 +4086,7 @@ function startScene(C,opt,cb){
       const sp=new THREE.Sprite(m);const a=rand(0,6.3),r=rand(400,2600);sp.position.set(B.cx+Math.cos(a)*r,(rain?240:rand(380,720))+B.avg,B.cz+Math.sin(a)*r);const w=rand(380,900)*(rain?1.5:1);sp.scale.set(w,w*rand(.3,.45),1);scene.add(sp);}}
   const carG=buildCar(def);scene.add(carG);G.car=carG;
   carG.add(G.cam);G.cam.position.set(carG.userData.dx,1.62,-.45);jobInit();G.look.pitch=-.11;G.team=null;G.cjob=null;G.choose=null;G.coilCovered=false;G.depthChecked=false;G.liftV=0;G.boilJobT=0;G.dynCol=[];ensureSkills();
-  colInit();for(const a of G.anchors)colCircle(a.x,a.z,a.k==='pole'?.22:a.k==='post'?.1:.35);colFromScene();setupAnimals();setupDog();startFord();
+  colInit();for(const a of G.anchors)colCircle(a.x,a.z,a.k==='pole'?.22:a.k==='post'?.1:.35,a.k);for(const q of G.solidCircles)colCircle(q.x,q.z,q.r,q.k);colFromScene();setupAnimals();setupDog();startFord();
   // particles
   const PN=800,pg=new THREE.BufferGeometry();G.P={n:PN,pos:new Float32Array(PN*3),col:new Float32Array(PN*3),vel:new Float32Array(PN*3),life:new Float32Array(PN),gr:new Float32Array(PN),i:0};
   pg.setAttribute('position',new THREE.BufferAttribute(G.P.pos,3));pg.setAttribute('color',new THREE.BufferAttribute(G.P.col,3));
@@ -4271,7 +4319,7 @@ function endScene(ok,reason){
   ['#hud-job','#hud-prompt','#hud-compass'].forEach(q=>{const e=$(q);if(e)e.style.display='none';});
   if(G.foot){G.foot=null;G.car.add(G.cam);setDriverVisible(true);}
   const c=G.c,C=G.cfg;G.running=false;G.floodT=0;audioOff();
-  const hours=c.t*20/3600+c.penalty;const r={ok,auto:false,hours,cost:0,springs:Math.round(c.springDmg),engine:Math.round(c.engDmg),water:c.waterUsed,fame:ok?2:0,courtesy:Math.min(3,G.courtesy||0),rude:Math.round((G.rude||0)*(S&&S.dog?.5:1)),note:'',gas:Math.max(0,(G.sup&&S?S.gas-G.sup.gas:0))};
+  const hours=c.t*20/3600+c.penalty;const r={ok,auto:false,hours,cost:+(G.crashCost||0).toFixed(2),springs:Math.round(c.springDmg),engine:Math.round(c.engDmg),water:c.waterUsed,fame:ok?2:0,courtesy:Math.min(3,G.courtesy||0),rude:Math.round((G.rude||0)*(S&&S.dog?.5:1)),note:'',gas:Math.max(0,(G.sup&&S?S.gas-G.sup.gas:0))};
   if(G.opt.lesson){r.lesson=true;}
   let title,body;
   if(reason==='done'){title='Through!';r.note={mud:'Drove the mud ourselves and came out the far side.',ford:'Crossed on the bar between the stakes.',grade:'Made the summit under our own power.',sand:'Crossed the soft sand without help.',lesson:'Finished the lesson.',road:`Drove a stretch of ${REG[C.region].name.replace(/^The /,'the ')} at the wheel.`,market:"Drove up Market Street to Lotta's Fountain through a cheering crowd."}[C.type];
