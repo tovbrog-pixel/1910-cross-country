@@ -39,6 +39,7 @@ h1,h2,h3{font-family:'Cinzel',Georgia,serif;font-weight:600;margin:0;line-height
 .btn.blue{background:radial-gradient(circle at 10px 50%,#fff1b8 0 1.5px,#9a722a 2.2px,#4a3210 3.2px,transparent 3.8px) padding-box,radial-gradient(circle at calc(100% - 10px) 50%,#fff1b8 0 1.5px,#9a722a 2.2px,#4a3210 3.2px,transparent 3.8px) padding-box,linear-gradient(180deg,#2c5287,#1d3a63 60%,#152b4b) padding-box,var(--brass) border-box}
 .btn[disabled]{filter:grayscale(.75) brightness(.92);opacity:.5;cursor:not-allowed;transform:none}
 .small{font-size:14px;color:var(--ink2)}
+.warn{color:#9b2d1f;margin:.3em 0}
 /* framed boxes: walnut frame, brass line, rivets */
 .frame{border:11px solid transparent;background:var(--rivets) border-box,linear-gradient(var(--ivory),var(--ivory)) padding-box,var(--wood) border-box;
   box-shadow:inset 0 0 0 2px #c9a04c,inset 0 0 0 3px #6b4a18,0 8px 22px rgba(0,0,0,.45)}
@@ -2127,7 +2128,7 @@ function closeModal(){$('#modal').classList.remove('on');}
 function initTitle(){
   $('#b-cont').hidden=!load();
   $('#b-new').onclick=()=>{setupInit();show('scr-setup');};
-  $('#b-cont').onclick=()=>{S=load();if(!S){$('#b-cont').hidden=true;return;}S.seen=S.seen||{};show('scr-map');renderMap();
+  $('#b-cont').onclick=()=>{S=load();if(!S){$('#b-cont').hidden=true;return;}S.seen=S.seen||{};if(S.cash<0){openTab(-S.cash,'merchants down the road');S.cash=0;}show('scr-map');renderMap();
     if(S.today){S.today=null;}};
   $('#b-lesson').onclick=()=>{audioInit();startScene(sceneCfg('lesson',{region:'ohio',name:'the lane behind the showroom'}),{lesson:true,carKey:S?S.car:'T'},()=>{show('scr-title');});};
   $('#b-notes').onclick=notes;$('#b-ledger').onclick=()=>modal('Ledger of journeys',ledgerHtml());
@@ -2245,7 +2246,7 @@ function renderMap(anim){
   $('#mapTitle').textContent=`${Math.round(S.stats.miles).toLocaleString()} miles driven`;
   $('#mapSub').textContent=`About ${Math.max(0,Math.round(remainingMiles())).toLocaleString()} miles to San Francisco`;
   const c=car();
-  $('#jStats').innerHTML=[['Cash',money(S.cash)],['Gasoline',`${S.gas.toFixed(1)} / ${S.gasCap} gal`],['Water cans',`${S.water.toFixed(0)} / ${S.waterCap} gal`],['Inner tubes',S.tubes],
+  $('#jStats').innerHTML=[['Cash',money(S.cash)],...(S.tab>0?[['Owed on credit',money(S.tab)]]:[]),...(S.hold&&S.hold.amt>0?[['Car held for',money(S.hold.amt)]]:[]),['Gasoline',`${S.gas.toFixed(1)} / ${S.gasCap} gal`],['Water cans',`${S.water.toFixed(0)} / ${S.waterCap} gal`],['Inner tubes',S.tubes],
     ['Patches',S.patches],['Planks',S.planks?'one set':'none'],['Block & tackle',S.tackle?'yes':'no'],['Fame',S.fame],['Regions driven',`${Object.keys(S.seen||{}).length} of 16`],['Car',c.short],['Crew',S.crew.map(r=>CREW[r].role).join(', ')]]
     .map(([a,b])=>`<div${a==='Crew'?' class="w"':''}><span>${a}</span><span>${esc(b)}</span></div>`).join('');
   $('#jBars').innerHTML=barRow('Tires',S.tires)+barRow('Springs',S.brokenSpring?0:S.springs)+barRow('Engine',S.engine)+barRow('Radiator',S.radiator)+barRow('Crew rest',100-S.fatigue);
@@ -2267,12 +2268,15 @@ function renderActions(){
   const town=inTown();const morn=S.morning>0?` <span class="small">(${S.morning.toFixed(1)} h already spent on repairs)</span>`:'';
   a.innerHTML=`<div class="two"><button class="btn pri" id="a-go">Drive on</button><button class="btn" id="a-hard">Dawn to dusk</button></div>
    <div class="two"><button class="btn" id="a-rest">Lay over a day</button><button class="btn" id="a-store" ${town&&n.size>=1?'':'disabled'}>Store &amp; repairs</button></div>
+   ${moneyPanel()}
    <button class="btn" id="a-album">Photograph album (${(S.album||[]).length})</button>
    <button class="btn blue" id="a-wheel">Take the wheel: ${esc(REG[curRegion()].name.replace(/^The /,''))}</button>
    <label class="small" style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" id="a-top" ${S.topup!==false?'checked':''} style="width:18px;height:18px"> Fill gasoline and water in every town we pass</label>
    <div class="small">Drive on: 11 hours on the road. Dawn to dusk: 13 hours, harder on car and crew.${morn}</div>`;
   $('#a-top').onchange=e=>{S.topup=e.target.checked;save();};
   $('#a-go').onclick=()=>startDay('steady');$('#a-wheel').onclick=()=>{audioInit();takeWheel();};$('#a-hard').onclick=()=>startDay('hard');$('#a-rest').onclick=layover;$('#a-store').onclick=store;$('#a-album').onclick=showAlbum;
+  if($('#a-wire')){$('#a-wire').onclick=wireHome;$('#a-work').onclick=findWork;}
+  if(town&&S.hold&&S.hold.amt>0){['#a-go','#a-hard','#a-wheel'].forEach(q=>$(q).disabled=true);checkStranded();}
 }
 
 /* ================= DAY SIMULATION ================= */
@@ -2280,7 +2284,7 @@ const dot=s=>/\.$/.test(s)?s:s+'.';
 const art=w=>(/^[aeiou]/i.test(w)?'an ':'a ')+w;
 function tlog(s){const T=S.today;T.log.push(`${clock(6+(T.total-T.hours))}: ${s.replace(/\.\./g,'.')}`);}
 function startDay(mode){
-  if(!S.next)return;
+  if(!S.next||(inTown()&&S.hold&&S.hold.amt>0))return;
   const hrs=(mode==='hard'?13:11)-S.morning;S.morning=0;
   S.today={mode,hours:hrs,total:mode==='hard'?13:11,log:[],muds:0,lost:0,from:carPos(),trail0:S.trail.length,startMiles:S.stats.miles};
   S.today.hours=hrs;S.today.total=hrs;
@@ -2331,11 +2335,14 @@ function arrive(){
   let f=n.size===3?4:n.size===2?2:1;if(has('corr'))f*=2;S.fame+=f;
   let line=`Reached ${n.name}. ${crowd}.`;
   if(S.topup!==false){const gp=GASP[n.reg]+(n.size===1?.05:0),need=Math.max(0,S.gasCap-S.gas),cost=+(need*gp).toFixed(2);
-    if(need>.5&&S.cash>=cost){S.gas=S.gasCap;S.cash-=cost;line+=` Filled ${need.toFixed(1)} gal of gasoline (${money(cost)}).`;}
+    if(need>.5){if(spend(cost,'the garage at '+n.name.split(',')[0])){S.gas=S.gasCap;line+=` Filled ${need.toFixed(1)} gal of gasoline (${money(cost)}).`;}
+      else{const gal=Math.floor(Math.max(0,S.cash)/gp*10)/10;if(gal>=1){const c2=+(gal*gp).toFixed(2);S.cash=+(S.cash-c2).toFixed(2);S.gas+=gal;line+=` Bought only ${gal.toFixed(1)} gal of gasoline, all we could pay for (${money(c2)}).`;}else line+=' No money for gasoline.';}}
     if(S.water<S.waterCap){S.water=S.waterCap;line+=' Filled the water cans.';}}
-  if(has('corr')&&n.size>=2){S.cash+=4;line+=' Doyle wired a dispatch to the papers (+$4).';}
+  if(has('corr')&&n.size>=2){line+=' Doyle wired a dispatch to the papers (+$4).';const il=income(4);if(il.length)line+=' '+il.join(' ');}
+  else{const st=settleTab();if(st)line+=' '+st;}
   if(!S.dog&&['iowa','prairie','platte','ohio'].includes(curRegion())&&n.size<=2&&chance(.22)){const dn=pick(['Rags','Buster','Shep','Patch','Duke','Biscuit']);S.dog={name:dn};line+=` A stray dog followed the car out of town and would not go home. We named him ${dn}.`;}
   if(T)tlog(line);
+  if(S.hold&&S.hold.amt>0&&T){tlog(`${holdWho().charAt(0).toUpperCase()+holdWho().slice(1)} followed us into town to collect. The constable says the car stays here until we pay ${money(S.hold.amt)}.`);T.hours=0;}
   if(!S.next&&T){tlog('Here the road divides. We stopped to decide which way to go.');T.hours=0;}
   return 'ok';
 }
@@ -2355,16 +2362,22 @@ function events(ter,wet,step){
     else{S.engine-=12;T.hours-=1.2;tlog('Radiator boiled dry with no water in the cans. We waited an hour for her to cool. The engine suffered for it.');}}
   // mud scene
   if(T.rain&&(ter==='poor'||ter==='dirt')&&T.muds<1&&chance(.2*step*2)){T.muds++;return done=>feature({type:'mud',name:pick(['A gumbo slough','A mud hole a quarter mile long','A sunken lane full of standing water and clay'])},done);}
-  if(wet&&ter==='poor'&&chance(.03*step)){T.hours-=1;S.cash-=2;S.stats.towed++;tlog('Stuck again in a low place. A farmer and his team pulled us out for $2.');}
+  if(wet&&ter==='poor'&&chance(.03*step)){if(spend(2,'a farmer')){T.hours-=1;S.stats.towed++;tlog('Stuck again in a low place. A farmer and his team pulled us out for $2.');}
+    else{T.hours-=2.5;S.springs=Math.max(0,S.springs-3);tlog('Stuck again in a low place. A farmer offered his team for $2, and we did not have it. Dug her out ourselves (2.5 h).');}}
   // lost (no Blue Book west of Omaha)
   if(['P','R','B'].includes(reg)&&T.lost<1&&chance((has('nav')?.03:.07)*step*(S.fatigue>70?1.5:1))){T.lost++;return lostEvent;}
   return null;
 }
 function engineDead(done){const T=S.today,leg=curLeg();const left=Math.round(leg.miles-S.mi);const cost=Math.round(4+left*.15);
-  S.cash-=cost;S.stats.towed++;tlog(`The engine gave out for good. A rancher's team towed us the last ${left} miles to ${N[S.next].name.split(',')[0]} for ${money(cost)}.`);
-  S.mi=leg.miles;arrive();S.engine=8;T.hours=0;modal('The engine gives out',`<p>The motor seized ${left} miles short of ${esc(N[S.node].name)}. A team of horses hauled the car into town for ${money(cost)}. She needs a garage or a long session with the mechanic before she runs well.</p>`,[{label:'Continue',fn:done}]);}
-function outOfGas(done){const T=S.today;S.gas=5;S.cash-=3;T.hours-=2.5;tlog('Ran dry. Walked to a farm and bought five gallons at 60 cents (2.5 h lost).');
-  modal('Out of gasoline',`<p>The motor sputtered and died. Two of you walked to the nearest farmhouse and came back with five gallons at 60 cents, after two and a half hours.</p>`,[{label:'Continue',fn:done}]);}
+  const how=charge(cost,'the rancher who towed us');S.stats.towed++;tlog(`The engine gave out for good. A rancher's team towed us the last ${left} miles to ${N[S.next].name.split(',')[0]} for ${money(cost)}.`);
+  S.mi=leg.miles;arrive();S.engine=8;T.hours=0;modal('The engine gives out',`<p>The motor seized ${left} miles short of ${esc(N[S.node].name)}. A team of horses hauled the car into town for ${money(cost)}.${how==='tab'?' He took our note on credit.':how==='hold'?' We could not pay him, so the constable holds the car until we do.':''} She needs a garage or a long session with the mechanic before she runs well.</p>`,[{label:'Continue',fn:done}]);}
+function outOfGas(done){const T=S.today;S.gas=5;
+  if(spend(3,'a farmer')){T.hours-=2.5;tlog('Ran dry. Walked to a farm and bought five gallons at 60 cents (2.5 h lost).');
+    modal('Out of gasoline',`<p>The motor sputtered and died. Two of you walked to the nearest farmhouse and came back with five gallons at 60 cents, after two and a half hours.</p>`,[{label:'Continue',fn:done}]);return;}
+  if(T.traded){S.gas=0;T.hours=0;S.fatigue=clamp(S.fatigue+6,0,100);tlog('Ran dry again with no money. The farmers we asked had traded all the gasoline they would spare. Sat by the road until morning, when one sold us five gallons for a day of hoeing.');S.gas=5;
+    modal('Out of gasoline again',`<p>Dry again, and nobody else will trade. The day is lost waiting by the road; in the morning a farmer lets you hoe his beans for five gallons.</p>`,[{label:'Continue',fn:done}]);return;}
+  T.traded=true;T.hours-=4.5;S.fatigue=clamp(S.fatigue+6,0,100);tlog('Ran dry with no money for gasoline. Split a cord of wood for a farmer in trade for five gallons (4.5 h lost).');
+  modal('Out of gasoline',`<p>The motor sputtered and died, and the purse is empty. The farmer at the nearest house traded five gallons for a cord of split wood. It took the rest of the morning.</p>`,[{label:'Continue',fn:done}]);}
 function lostEvent(done){
   const T=S.today;
   const opts=[{label:'Follow the telegraph poles (+1 h, sure)',fn:()=>{T.hours-=1;tlog('The tracks split three ways in the sage. We followed the telegraph line to the next station.');done();}},
@@ -2377,11 +2390,14 @@ function endDay(){
   if(leg&&S.mi>0&&leg.miles-S.mi<10&&N[S.next].size>=1){const rem=leg.miles-S.mi;advance(rem,'dirt',false);arrive();tlog('Pushed on the last few miles by lamplight.');S.fatigue+=5;}
   if(S.node==='sfo'&&S.mi===0)return marketFinale();
   const ppl=1+S.crew.length;
-  if(inTown()){const n=N[S.node];const cost=(n.size===3?2.5:n.size===2?1.5:.75)+(ppl-3)*.5;S.cash-=cost;S.fatigue=Math.max(0,S.fatigue-8);
+  if(inTown()){const n=N[S.node];const cost=+(((n.size===3?2.5:n.size===2?1.5:.75)+(ppl-3)*.5)*priceMult()).toFixed(2);
+    if(spend(cost,n.size===3?'the Commercial House':n.size===2?'the Union Hotel':'a farm family')){S.fatigue=Math.max(0,S.fatigue-8);
     tlog(`${n.size===3?'Rooms at the Commercial House':n.size===2?'Beds at the Union Hotel':'Supper and beds at a farmhouse that takes in travelers'}, ${money(cost)} for the party.`);}
+    else{S.fatigue+=3;tlog('No money and no credit for a room. The liveryman let us sleep in his hayloft.');}}
   else{S.fatigue+=3;tlog(pick(['Camped by the road under the stars.','Slept in the car with the side curtains buttoned against the wind.',"Pitched the tent in a farmer's pasture. He would not take a cent."]));}
   S.fatigue=clamp(S.fatigue+(T.mode==='hard'?9:3),0,100);
   S.wet=Math.max(0,S.wet-1);
+  {const tl=[];tabTick(tl);tl.forEach(x=>tlog(x));}
   const miles=Math.round(S.stats.miles-T.startMiles);
   addLog(`${dateStr(curDate())} · ${miles} mi`,T.log.length?T.log:['An ordinary day on the road.']);
   const from=T.from,via=S.trail.slice(T.trail0).map(id=>[MX(N[id].lon),MY(N[id].lat)]);
@@ -2391,9 +2407,90 @@ function layover(){
   const town=inTown();S.fatigue=Math.max(0,S.fatigue-(town?40:25));S.morning=0;
   const lines=[town?`Laid over in ${N[S.node].name.split(',')[0]}. Washed clothes, wrote letters, slept late.`:'Rested a day by the road. Tinkered with the car.'];
   if(has('mech')){S.engine=Math.min(100,S.engine+12);S.radiator=Math.min(100,S.radiator+8);lines.push('Gus tuned the motor and tightened every bolt he could reach.');}
-  if(town){const cost=N[S.node].size===3?2.5:N[S.node].size===2?1.5:.75;S.cash-=cost;lines.push(`Lodging, ${money(cost)}.`);}
-  S.wet=Math.max(0,S.wet-1);addLog(`${dateStr(curDate())} · laid over`,lines);S.day++;save();renderMap();
+  if(town){const cost=+((N[S.node].size===3?2.5:N[S.node].size===2?1.5:.75)*priceMult()).toFixed(2);if(spend(cost,'the hotel'))lines.push(`Lodging, ${money(cost)}.`);else lines.push('Slept in the livery loft. No money for a room.');}
+  tabTick(lines);S.wet=Math.max(0,S.wet-1);addLog(`${dateStr(curDate())} · laid over`,lines);S.day++;save();renderMap();
 }
+
+/* ---------- money: credit, holds on the car, wiring home, work, selling ---------- */
+/* Sources for the figures (game values are rounded from these):
+   Telegraphic money orders: 1 per cent up to 1,000 miles and 2 per cent beyond, plus the usual telegram
+   charge (Western Union blank, ECU digital collections). Harvest hands: $2 to $4 a day (Suits, "Hobos, Wheat
+   and Climate Precarity", UCL); Kansas 1903, 10s to 16s a day with board (Papers Past, Sept. 3, 1903).
+   Ordinary day labor at $1.25 a hand with board is a game estimate. */
+const WIRES=3;
+function tabOverdue(){return (S.tab||0)>0&&S.day-(S.tabDay??S.day)>7;}
+function creditLimit(){if(S.fame<12||tabOverdue())return 0;return Math.min(40,Math.floor(S.fame/4));}
+function creditLeft(){return Math.max(0,creditLimit()-(S.tab||0));}
+function priceMult(){return tabOverdue()?1.1:1;}
+function canAfford(x){return S.cash+creditLeft()>=x-1e-9;}
+function openTab(x,who){if(!(S.tab>0)){S.tabDay=S.day;S.tabWho=who;}S.tab=+((S.tab||0)+x).toFixed(2);}
+// a purchase you can decline: cash first, then the tab; false when you cannot cover it
+function spend(x,who){x=+(+x).toFixed(2);if(x<=0)return true;if(S.cash>=x){S.cash=+(S.cash-x).toFixed(2);return true;}
+  if(!canAfford(x))return false;const short=+(x-Math.max(0,S.cash)).toFixed(2);S.cash=0;openTab(short,who);return true;}
+// a bill you cannot walk away from: cash, then the tab, then a hold on the car until it is paid
+function charge(x,who){x=+(+x).toFixed(2);if(x<=0)return 'paid';if(S.cash>=x){S.cash=+(S.cash-x).toFixed(2);return 'paid';}
+  let rest=+(x-Math.max(0,S.cash)).toFixed(2);S.cash=0;const cr=Math.min(rest,creditLeft());if(cr>0){openTab(cr,who);rest=+(rest-cr).toFixed(2);}
+  if(rest<=0)return 'tab';S.hold=S.hold||{amt:0,who:[]};S.hold.amt=+(S.hold.amt+rest).toFixed(2);if(!S.hold.who.includes(who))S.hold.who.push(who);return 'hold';}
+const holdWho=()=>S.hold.who.length>1?S.hold.who.slice(0,-1).join(', ')+' and '+S.hold.who[S.hold.who.length-1]:S.hold.who[0];
+// money coming in pays the hold first, then the tab when we are in a town with a wire
+function income(x){S.cash=+(S.cash+x).toFixed(2);const out=[];
+  if(S.hold&&S.hold.amt>0&&S.cash>0){const p=Math.min(S.cash,S.hold.amt);S.cash=+(S.cash-p).toFixed(2);S.hold.amt=+(S.hold.amt-p).toFixed(2);
+    out.push(S.hold.amt>0?`Paid ${money(p)} to ${holdWho()}. We still owe ${money(S.hold.amt)}, and the car stays put until it is paid.`:`Paid off ${holdWho()} (${money(p)}). The car is ours to drive again.`);
+    if(S.hold.amt<=0)S.hold=null;}
+  const t=settleTab();if(t)out.push(t);return out;}
+function settleTab(){if(!(S.tab>0)||S.hold||!inTown()||S.cash<S.tab+3)return '';const p=S.tab;S.cash=+(S.cash-p).toFixed(2);const w=S.tabWho||'our creditors';S.tab=0;S.tabDay=null;S.tabWho=null;S.tabWarned=false;
+  return `Wired ${money(p)} to settle our account with ${w}.`;}
+// once a day: an overdue tab sours the road ahead
+function tabTick(lines){if(!tabOverdue())return;S.fame=Math.max(0,S.fame-1);
+  if(!S.tabWarned){S.tabWarned=true;lines.push(`Word of the ${money(S.tab)} we owe ${S.tabWho||'down the road'} has gone ahead of us by telegraph. No more credit, and prices are a dime on the dollar higher until we pay.`);}}
+function workSlots(){const n=N[S.node];return n.size===1?1:2;}
+function workLeft(){if(!inTown())return 0;return Math.max(0,workSlots()-((S.worked||{})[S.node]||0));}
+function harvestNow(){const d=curDate(),m=d.getUTCMonth(),dd=d.getUTCDate();const inSeason=(m===5&&dd>=15)||m===6||m===7||(m===8&&dd<=15);
+  return inSeason&&['mohawk','ohio','prairie','iowa','platte'].includes(N[S.node].region);}
+function workPlan(){const n=N[S.node],hv=harvestNow(),hands=1+S.crew.length,rate=hv?2.5:1.25;const parts=[];let pay=hands*rate;
+  parts.push(hv?`${hands} of us pitch bundles for the threshing crew at ${money(rate)} a hand, with board`:`${hands} of us take odd jobs about town at ${money(rate)} a hand, with board`);
+  if(has('mech')){pay+=3;parts.push(n.size>=2?'Gus works a day in the garage (+$3)':'Gus mends a farmer’s binder (+$3)');}
+  if(has('corr')&&n.size>=2){pay+=3;parts.push('Doyle writes a feature for the local paper (+$3)');}
+  if(has('nav')&&n.size>=2){pay+=1.5;parts.push('Clara copies deeds at the courthouse (+$1.50)');}
+  if(has('farm')&&hv){pay+=1;parts.push('Olaf runs the header and draws top wages (+$1)');}
+  return {pay:+pay.toFixed(2),parts,hv};}
+function findWork(){if(!workLeft())return;const w=workPlan();S.worked=S.worked||{};S.worked[S.node]=(S.worked[S.node]||0)+1;
+  const lines=[`Laid over in ${N[S.node].name.split(',')[0]} to earn our keep. ${w.parts.join('. ')}.`,`Earned ${money(w.pay)} and ate at the farmer’s table.`];
+  lines.push(...income(w.pay));S.fatigue=clamp(S.fatigue+8,0,100);S.morning=0;tabTick(lines);
+  addLog(`${dateStr(curDate())} · at work`,lines);S.day++;save();renderMap();}
+function wireFee(a){return +(1+a*.02).toFixed(2);}
+const WIRE_REPLY=['MONEY SENT. GOOD LUCK. HOME.','SENT. MIND THE PURSE THIS TIME. HOME.','LAST ONE. COME HOME OR GET THERE. HOME.'];
+function wireHome(){const used=S.wires||0,left=WIRES-used;if(!inTown()||left<=0)return;
+  const opts=[25,50].map(a=>({label:`Ask for ${money(a)} (fee ${money(wireFee(a))})`,cls:a===25?'pri':'',fn:()=>wireGo(a)}));
+  modal('Wire home for money',`<p>The station agent takes your message. The money comes back by telegraphic money order in the morning, less the fee, so you lay over tonight in ${esc(N[S.node].name.split(',')[0])}.</p><p class="small">${left===WIRES?'Home will answer three wires at most.':`Home will answer ${left} more wire${left>1?'s':''}.`} The papers will hear of it, and each wire costs a little fame.</p>`,[...opts,{label:'Never mind'}]);}
+function wireGo(a){const k=S.wires||0;S.wires=k+1;const fee=wireFee(a),net=+(a-fee).toFixed(2);const n=N[S.node];
+  const lines=[`Wired home for ${money(a)}. The answer came in the morning: "${WIRE_REPLY[k]}" Collected ${money(net)} after the fee.`];
+  const cost=+((n.size===3?2.5:n.size===2?1.5:.75)*priceMult()).toFixed(2);
+  lines.push(...income(net));
+  if(spend(cost,'the hotel'))lines.push(`Lodging, ${money(cost)}.`);else lines.push('Slept in the livery loft for nothing.');
+  S.fame=Math.max(0,S.fame-2);S.fatigue=Math.max(0,S.fatigue-25);S.morning=0;tabTick(lines);
+  addLog(`${dateStr(curDate())} · waiting on the wire`,lines);S.day++;save();renderMap();}
+function sellList(){const c=car();const L=[];
+  if(S.tubes>0)L.push({label:'A spare inner tube',price:2.5,fn:()=>{S.tubes--;}});
+  if(S.gasCap>c.tank)L.push({label:'A five-gallon gasoline can',price:.75,fn:()=>{S.gasCap-=5;S.gas=Math.min(S.gas,S.gasCap);}});
+  if(S.waterCap>0)L.push({label:'A two-gallon water can',price:.35,fn:()=>{S.waterCap-=2;S.water=Math.min(S.water,S.waterCap);}});
+  if(S.planks)L.push({label:'The planks',price:.75,fn:()=>{S.planks=0;}});
+  if(S.tackle)L.push({label:'The block and tackle',price:2,fn:()=>{S.tackle=false;}});
+  if(!S.noCamera)L.push({label:'The camera (no more photographs)',price:6,fn:()=>{S.noCamera=true;}});
+  return L;}
+function sellValue(){return sellList().reduce((a,b)=>a+b.price,0);}
+function sellItem(it){it.fn();const lines=income(it.price);addLog(`${dateStr(curDate())} · sold`,[`Sold ${it.label.replace(/ \(.*\)/,'').replace(/^A /,'a ').replace(/^The /,'the ')} for ${money(it.price)}.`,...lines]);save();}
+function canRaise(){return (S.wires||0)<WIRES||workLeft()>0||sellValue()>0;}
+function checkStranded(){if(S.finished||!inTown()||!S.hold||S.hold.amt<=0||canRaise())return false;
+  S.finished=true;S.stranded=N[S.node].name;if(!S.ledgered){S.ledgered=true;ledgerAdd();}
+  addLog(`${dateStr(curDate())} · stranded`,[`Stranded at ${S.stranded}, owing ${money(S.hold.amt)} to ${holdWho()}. Home will send no more, there is no work left in town, and we have nothing left to sell. The car stays in the livery barn.`]);
+  save();endScreen();return true;}
+function moneyPanel(){if(!inTown())return '';const n=N[S.node];const wl=WIRES-(S.wires||0),w=workPlan(),k=workLeft();
+  let st='';
+  if(S.hold&&S.hold.amt>0)st+=`<p class="warn"><b>The car is held.</b> We owe ${money(S.hold.amt)} to ${esc(holdWho())}, and the constable will not let her leave ${esc(n.name.split(',')[0])} until it is paid.</p>`;
+  if(S.tab>0)st+=`<p class="small">On credit: ${money(S.tab)} owed to ${esc(S.tabWho||'merchants')}${tabOverdue()?', overdue. Prices are higher and no one will extend more':`. Settle within ${Math.max(0,8-(S.day-S.tabDay))} days`}.</p>`;
+  else if(creditLimit()>0)st+=`<p class="small">Your fame is good for ${money(creditLimit())} of credit with the merchants.</p>`;
+  return `${st}<div class="two"><button class="btn" id="a-wire" ${wl>0?'':'disabled'}>Wire home${wl>0?` (${wl} left)`:' (none left)'}</button><button class="btn" id="a-work" ${k>0?'':'disabled'}>Work a day${k>0?`: about ${money(w.pay)}`:' (none left here)'}</button></div>`;}
 
 /* ---------- store ---------- */
 function store(){
@@ -2414,11 +2511,13 @@ function store(){
     {k:'engine',label:'Garage: overhaul the engine',price:Math.round(12*rp),ok:S.engine<90&&n.size>=3,fn:()=>{S.engine=100;},hours:6},
     {k:'tune',label:'Livery mechanic: tune the motor',price:+(4*rp).toFixed(2),ok:S.engine<80&&n.size>=2,fn:()=>{S.engine=Math.min(100,S.engine+30);},hours:2.5},
     {k:'rad',label:'Tinsmith: solder the radiator',price:+(3*rp).toFixed(2),ok:S.radiator<85,fn:()=>{S.radiator=100;},hours:2}];
-  const mech=has('mech')?.5:1;
-  const html=`<p>${esc(n.name)}: ${n.size===3?'a city with garages, a tire agency and every trade':n.size===2?'a good town with a livery mechanic, a blacksmith and a hardware store':'a village with a general store and a blacksmith'}. Gasoline here is ${Math.round(gp*100)} cents a gallon. Cash on hand: <b>${money(S.cash)}</b>.${has('mech')?' Gus lends a hand, so repairs take half the time.':''}</p>
-  <div class="storegrid">${items.map((it,i)=>it.h?`<h4>${it.h}</h4>`:`<span>${esc(it.label)}${it.hours?` <span class="small">(${(it.hours*mech).toFixed(1)} h)</span>`:''}</span><span class="p">${it.price?money(it.price):'free'}</span><button class="btn" data-i="${i}" ${it.ok&&S.cash>=it.price?'':'disabled'}>Buy</button>`).join('')}</div>`;
+  const pm=priceMult();items.forEach(it=>{if(it.price)it.price=+(it.price*pm).toFixed(2);});
+  const sells=sellList();const mech=has('mech')?.5:1;
+  const html=`<p>${esc(n.name)}: ${n.size===3?'a city with garages, a tire agency and every trade':n.size===2?'a good town with a livery mechanic, a blacksmith and a hardware store':'a village with a general store and a blacksmith'}. Gasoline here is ${Math.round(gp*100)} cents a gallon. Cash on hand: <b>${money(S.cash)}</b>${creditLeft()>0?`, and ${money(creditLeft())} of credit`:''}${pm>1?'. Word of your unpaid bill has reached here, and prices are higher':''}.${has('mech')?' Gus lends a hand, so repairs take half the time.':''}</p>
+  <div class="storegrid">${items.map((it,i)=>it.h?`<h4>${it.h}</h4>`:`<span>${esc(it.label)}${it.hours?` <span class="small">(${(it.hours*mech).toFixed(1)} h)</span>`:''}</span><span class="p">${it.price?money(it.price):'free'}</span><button class="btn" data-i="${i}" ${it.ok&&canAfford(it.price)?'':'disabled'}>Buy</button>`).join('')}${sells.length?`<h4>Sell or pawn (the storekeeper pays about half)</h4>${sells.map((it,i)=>`<span>${esc(it.label)}</span><span class="p">${money(it.price)}</span><button class="btn" data-s="${i}">Sell</button>`).join('')}`:''}</div>`;
   modal('Store & repairs',html,[{label:'Done'}]);
-  $('#mBody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];S.cash-=it.price;it.fn();if(it.hours)S.morning+=it.hours*mech;save();renderMap();store();});
+  $('#mBody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];if(!spend(it.price,'the merchants of '+n.name.split(',')[0]))return;it.fn();if(it.hours)S.morning+=it.hours*mech;save();renderMap();store();});
+  $('#mBody').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sellItem(sells[+b.dataset.s]);renderMap();if(!S.finished)store();});
 }
 
 /* ---------- Blue Book ---------- */
@@ -2460,7 +2559,7 @@ function blueBook(done){
 /* ---------- features & scenes from the map ---------- */
 function feature(f,done){
   const T=S.today;
-  if(f.type==='ferry'){const wait=+rand(.3,2).toFixed(1),cost=f.name.includes('bay')?.5:1.5;T.hours-=wait+.4;S.cash-=cost;tlog(`Crossed ${f.name} (${money(cost)}). Waited ${wait} h for the boat.`);return done();}
+  if(f.type==='ferry'){const wait=+rand(.3,2).toFixed(1),cost=f.name.includes('bay')?.5:1.5;T.hours-=wait+.4;if(spend(cost,'the ferryman'))tlog(`Crossed ${f.name} (${money(cost)}). Waited ${wait} h for the boat.`);else{T.hours-=1.2;tlog(`Crossed ${f.name}. With no fare to pay, we worked our passage loading freight (${(wait+1.6).toFixed(1)} h).`);}return done();}
   const reg=curReg(),mo=curDate().getUTCMonth(),date=curDate();
   const snow=f.type==='grade'&&f.name==='Donner Summit'&&(mo<5||(mo===5&&date.getUTCDate()<12));
   const ctx={reg,region:curRegion(),name:f.name,rain:T.rain||S.wet>0,heat:T.heat,snow};
@@ -2489,9 +2588,9 @@ function autoResolve(type,ctx){
 }
 function applyResult(r,f){
   const T=S.today;S.stats.scenes++;if(!r.auto&&!r.lesson)S.stats.driven++;if(!r.ok)S.stats.towed+=r.cost>0?1:0;
-  if(T)T.hours-=r.hours;S.cash-=r.cost;S.springs=Math.max(0,S.springs-r.springs);S.engine=Math.max(0,S.engine-r.engine);S.water=Math.max(0,S.water-r.water);
+  if(T)T.hours-=r.hours;const how=charge(r.cost,r.payee||'a farmer who pulled us out');S.springs=Math.max(0,S.springs-r.springs);S.engine=Math.max(0,S.engine-r.engine);S.water=Math.max(0,S.water-r.water);
   S.fame+=r.fame*(has('corr')?2:1);if(r.gas)S.gas=Math.max(0,S.gas-r.gas);
-  if(T)tlog(`${f.name.charAt(0).toUpperCase()+f.name.slice(1)}: ${r.note} (${r.hours.toFixed(1)} h${r.cost?', '+money(r.cost):''}).`);
+  if(T)tlog(`${f.name.charAt(0).toUpperCase()+f.name.slice(1)}: ${r.note} (${r.hours.toFixed(1)} h${r.cost?', '+money(r.cost):''}).${how==='tab'?' Put it on credit.':how==='hold'?' We could not pay it all, so the bill follows us.':''}`);
 }
 function marketFinale(){
   const T=S.today;
@@ -2502,22 +2601,32 @@ function marketFinale(){
 function takeWheel(){
   const rg=curRegion(),mo=curDate().getUTCMonth(),dd=curDate().getUTCDate();
   startScene(sceneCfg('road',{region:rg,rain:S.wet>0,snow:rg==='sierra'&&(mo<5||(mo===5&&dd<12)),heat:(['P','B','R'].includes(REG[rg].zone)&&mo>=6)?1.5:1}),{carKey:S.car},r=>{
-    const first=!S.seen[rg];S.seen[rg]=1;if(first&&r.ok)S.fame+=has('corr')?2:1;S.fame+=(r.courtesy||0)-(r.rude||0);S.springs=Math.max(0,S.springs-r.springs);S.engine=Math.max(0,S.engine-r.engine);S.cash-=r.cost;
-    addLog(`${dateStr(curDate())} · at the wheel`,[r.ok?`Took the wheel ourselves through ${REG[rg].name.replace(/^The /,'the ')}.`:`Took the wheel through ${REG[rg].name.replace(/^The /,'the ')} until we had to send for help (${money(r.cost)}).`]);
+    const first=!S.seen[rg];S.seen[rg]=1;if(first&&r.ok)S.fame+=has('corr')?2:1;S.fame+=(r.courtesy||0)-(r.rude||0);S.springs=Math.max(0,S.springs-r.springs);S.engine=Math.max(0,S.engine-r.engine);const how=charge(r.cost,r.payee||'a farmer who pulled us out');
+    addLog(`${dateStr(curDate())} · at the wheel`,[r.ok?`Took the wheel ourselves through ${REG[rg].name.replace(/^The /,'the ')}.`:`Took the wheel through ${REG[rg].name.replace(/^The /,'the ')} until we had to send for help (${money(r.cost)}).`,...(how==='tab'?['Put the bill on credit.']:how==='hold'?[`Could not pay it all. We owe ${money(S.hold.amt)}, and the car is held until we pay.`]:[])]);
     save();show('scr-map');renderMap();});
 }
+function endWire(){$('#e-new').onclick=()=>{clearSave();setupInit();show('scr-setup');};$('#e-title').onclick=()=>{$('#b-cont').hidden=true;clearSave();show('scr-title');};}
+function strandedScreen(){const days=S.day+1;
+  $('#endBody').innerHTML=`<h2>Stranded at ${esc(S.stranded)}</h2><p style="font-size:20px;font-family:'IM Fell English',serif;font-style:italic">${S.carName?`The ${esc(S.carName)}`:'The car'} sits in the livery barn, held for a debt of ${money(S.hold?S.hold.amt:0)}, ${Math.max(0,Math.round(remainingMiles())).toLocaleString()} miles short of San Francisco.</p>
+   <p>${days} days from Broadway. Home sent all it would, there was no more work in town, and nothing was left to sell. The journey ends here.</p>
+   <div class="stats" style="max-width:560px"><div><span>Miles driven</span><span>${Math.round(S.stats.miles).toLocaleString()}</span></div><div><span>Fame</span><span>${S.fame}</span></div><div><span>Punctures</span><span>${S.stats.punct}</span></div><div><span>Times towed</span><span>${S.stats.towed}</span></div></div>
+   <div class="startrow"><button class="btn pri" id="e-new">A new journey</button><button class="btn" id="e-title">Title</button></div>
+   <h3>The photograph album</h3>${albumHtml(S.album)}<h3>Ledger of journeys</h3><div style="max-width:760px">${ledgerHtml()}</div>
+   <h3>The journal</h3><div class="log" style="max-width:70ch">${S.log.slice(0,12).map(e=>`<div class="day"><h4>${esc(e.t)}</h4>${e.l.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`).join('')}</div>`;
+  show('scr-end');endWire();}
 function finishTrip(){
   S.finished=true;const T=S.today;if(!S.ledgered){S.ledgered=true;ledgerAdd();}
   if(T){tlog('Rolled off the ferry at the foot of Market Street. Bells, whistles, and a crowd!');addLog(`${dateStr(curDate())} · San Francisco`,T.log);S.today=null;}
   save();endScreen();
 }
 function endScreen(){
+  if(S.stranded)return strandedScreen();
   const days=S.day+1;const condition=(S.tires+S.springs+S.engine+S.radiator)/4;
-  const score=Math.max(0,Math.round(2200-days*22+S.cash+S.fame*4+condition*3+(days<=59?250:0)));
+  const score=Math.max(0,Math.round(2200-days*22+S.cash-(S.tab||0)*2+S.fame*4+condition*3+(days<=59?250:0)));
   const rank=days<=42?'Pathfinder of the Transcontinental':days<=52?'Ahead of Mrs. Ramsey':days<=59?'Equal to Mrs. Ramsey':days<=70?'Seasoned Motorist':'Stout of Heart';
   $('#endBody').innerHTML=`<h2>San Francisco, ${esc(dateStr(curDate()))}</h2>${S.carName?`<p style="font-family:'IM Fell English',serif;font-size:18px">The ${esc(S.carName)} rolls off the ferry.</p>`:''}
    <p style="font-size:20px;font-family:'IM Fell English',serif;font-style:italic">${days} days from Broadway. Mrs. Ramsey took 59.</p>
-   <div class="stats" style="max-width:560px"><div><span>Miles driven</span><span>${Math.round(S.stats.miles).toLocaleString()}</span></div><div><span>Cash left</span><span>${money(S.cash)}</span></div>
+   <div class="stats" style="max-width:560px"><div><span>Miles driven</span><span>${Math.round(S.stats.miles).toLocaleString()}</span></div><div><span>Cash left</span><span>${money(S.cash)}</span></div>${S.tab>0?`<div><span>Still owed on credit</span><span>${money(S.tab)}</span></div>`:''}
    <div><span>Fame</span><span>${S.fame}</span></div><div><span>Car condition</span><span>${Math.round(condition)} / 100</span></div>
    <div><span>Hard stretches driven yourself</span><span>${S.stats.driven} of ${S.stats.scenes}</span></div><div><span>Punctures</span><span>${S.stats.punct}</span></div>
    <div><span>Wrong turns</span><span>${S.stats.wrong}</span></div><div><span>Times towed</span><span>${S.stats.towed}</span></div></div>
@@ -2527,7 +2636,7 @@ function endScreen(){
    <h3>Ledger of journeys</h3><div style="max-width:760px">${ledgerHtml()}</div>
    <h3>The journal</h3><div class="log" style="max-width:70ch">${S.log.slice(0,12).map(e=>`<div class="day"><h4>${esc(e.t)}</h4>${e.l.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`).join('')}</div>`;
   show('scr-end');
-  $('#e-new').onclick=()=>{clearSave();setupInit();show('scr-setup');};$('#e-title').onclick=()=>{$('#b-cont').hidden=true;clearSave();show('scr-title');};
+  endWire();
 }
 
 /* ================= AUDIO ================= */
@@ -3669,7 +3778,7 @@ function rigRope(a){const c=G.c;const ap=new THREE.Vector3(a.x,groundAt(a.x,a.z,
   c.pushDir=d.dot(fw)>=0?1:-1;c.pushT=8;c.pushF=1900;c.penalty+=.25;G.job.byHand=true;G.hands=G.hands.filter(h=>h!=='rope');
   const g=new THREE.BufferGeometry().setFromPoints([ap,ap]);G.rope=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xc8b48a}));G.rope.userData.a=ap;G.scene.add(G.rope);
   say(`Rope tied off to the ${a.k==='pole'?'telegraph pole':a.k==='post'?'fence post':'tree'}. The crew hauls on the falls!`,3);}
-function askTeam(){const c=G.c;if(S&&S.cash<2){say('The farmer wants two dollars, and you are short.',2.5);return;}if(S)S.cash-=2;c.penalty+=.8;c.pushDir=null;c.pushT=10;c.pushF=2600;G.job.byHand=true;
+function askTeam(){const c=G.c;if(S&&!spend(2,'a farmer')){say('The farmer wants two dollars, and you have neither the money nor the credit.',2.5);return;}c.penalty+=.8;c.pushDir=null;c.pushT=10;c.pushF=2600;G.job.byHand=true;
   say('The farmer brings his team down and hitches them to the front axle. Two dollars well spent.',3.5);spawnTeam();}
 /* ---- spots ---- */
 function L2W(x,y,z){return G.car.localToWorld(new THREE.Vector3(x,y,z));}
@@ -3752,7 +3861,7 @@ function updateJobs(dt){const c=G.c,J0=G.job;updateAnimals(dt);updateTeam(dt);up
     if(G.cjob)h+=`<div class="cur">${esc(CREW[G.cjob.role].who.split(' ')[0])} (${SKN[G.cjob.lv]}) is ${G.cjob.phase==='work'?'at work: '+Math.min(100,Math.round(G.cjob.wt/G.cjob.work*100))+'%':G.cjob.phase==='back'?'climbing back aboard':'fetching what is needed'}</div>`;
     h+=`<div class="hand">${G.foot?'':'X: climb down &nbsp; '}${G.cjob?'':'J: hand it to the crew'}</div>`;jb.innerHTML=h;jb.style.display='block';}}
 /* ---- camera ---- */
-function snapPhoto(){const c=G.c;if(!G.foot&&Math.abs(c.v)>.6){say('Stop the car to take a photograph.',1.5);return;}
+function snapPhoto(){const c=G.c;if(S&&S.noCamera){say('You sold the camera.',1.5);return;}if(!G.foot&&Math.abs(c.v)>.6){say('Stop the car to take a photograph.',1.5);return;}
   G.R.render(G.scene,G.cam);let url;try{const src=G.R.domElement,w=360,h=Math.round(w*src.height/src.width),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(src,0,0,w,h);url=cv.toDataURL('image/jpeg',.72);}catch(e){url=null;}
   const fl=$('#flash');fl.style.transition='none';fl.style.opacity='1';requestAnimationFrame(()=>{fl.style.transition='opacity .6s';fl.style.opacity='0';});noiseBurst(2600,2,.35,.05);
   if(!S||G.opt.lesson||!url){say('Click. A fine plate, but this is only a lesson.',2);return;}
@@ -3765,10 +3874,10 @@ function showAlbum(){modal('The photograph album',albumHtml(S&&S.album));}
 /* ---- ledger ---- */
 const LEDGERKEY='o2o-ledger';
 function ledgerLoad(){try{return JSON.parse(localStorage.getItem(LEDGERKEY)||'[]');}catch(e){return [];}}
-function ledgerAdd(){const L=ledgerLoad();const days=S.day+1;L.unshift({name:S.carName||CARS[S.car].short,car:CARS[S.car].short,start:dateStr(new Date(Date.UTC(1910,S.sm,S.sd))),days,cash:+S.cash.toFixed(2),fame:S.fame,punct:S.stats.punct,level:S.level||'touring',vsRamsey:days-59});
+function ledgerAdd(){const L=ledgerLoad();const days=S.day+1;L.unshift({name:S.carName||CARS[S.car].short,car:CARS[S.car].short,start:dateStr(new Date(Date.UTC(1910,S.sm,S.sd))),days,cash:+S.cash.toFixed(2),fame:S.fame,punct:S.stats.punct,level:S.level||'touring',vsRamsey:days-59,stranded:S.stranded||null});
   try{localStorage.setItem(LEDGERKEY,JSON.stringify(L.slice(0,25)));}catch(e){}}
 function ledgerHtml(){const L=ledgerLoad();if(!L.length)return '<p>No journeys finished yet.</p>';
-  return `<table class="ledger"><tr><th>Car</th><th>Level</th><th>Days</th><th>Against Ramsey</th><th>Cash</th><th>Fame</th></tr>${L.map(r=>`<tr><td>${esc(r.name)} <span class="small">(${esc(r.car)})</span></td><td>${r.level==='pathfinder'?'Pathfinder':'Touring'}</td><td>${r.days}</td><td>${r.vsRamsey<0?`${-r.vsRamsey} days ahead`:r.vsRamsey>0?`${r.vsRamsey} days behind`:'even'}</td><td>${money(r.cash)}</td><td>${r.fame}</td></tr>`).join('')}</table>`;}
+  return `<table class="ledger"><tr><th>Car</th><th>Level</th><th>Days</th><th>Against Ramsey</th><th>Cash</th><th>Fame</th></tr>${L.map(r=>`<tr><td>${esc(r.name)} <span class="small">(${esc(r.car)})</span></td><td>${r.level==='pathfinder'?'Pathfinder':'Touring'}</td><td>${r.days}</td><td>${r.stranded?`stranded at ${esc(r.stranded.split(',')[0])}`:r.vsRamsey<0?`${-r.vsRamsey} days ahead`:r.vsRamsey>0?`${r.vsRamsey} days behind`:'even'}</td><td>${money(r.cash)}</td><td>${r.fame}</td></tr>`).join('')}</table>`;}
 function plateTex(name){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#f2d98e');g.addColorStop(.5,'#c49a45');g.addColorStop(1,'#7a5a22');x.fillStyle=g;x.fillRect(0,0,512,128);
   x.strokeStyle='#5a3e12';x.lineWidth=6;x.strokeRect(6,6,500,116);x.fillStyle='#3a2810';for(const [px,py] of [[22,22],[490,22],[22,106],[490,106]]){x.beginPath();x.arc(px,py,6,0,7);x.fill();}
   x.font='italic 56px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(255,240,200,.5)';x.fillText(name,258,68);x.fillStyle='#2a1a08';x.fillText(name,256,66);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t;}
@@ -4319,14 +4428,14 @@ function endScene(ok,reason){
   ['#hud-job','#hud-prompt','#hud-compass'].forEach(q=>{const e=$(q);if(e)e.style.display='none';});
   if(G.foot){G.foot=null;G.car.add(G.cam);setDriverVisible(true);}
   const c=G.c,C=G.cfg;G.running=false;G.floodT=0;audioOff();
-  const hours=c.t*20/3600+c.penalty;const r={ok,auto:false,hours,cost:+(G.crashCost||0).toFixed(2),springs:Math.round(c.springDmg),engine:Math.round(c.engDmg),water:c.waterUsed,fame:ok?2:0,courtesy:Math.min(3,G.courtesy||0),rude:Math.round((G.rude||0)*(S&&S.dog?.5:1)),note:'',gas:Math.max(0,(G.sup&&S?S.gas-G.sup.gas:0))};
+  const hours=c.t*20/3600+c.penalty;const r={ok,auto:false,hours,cost:+(G.crashCost||0).toFixed(2),springs:Math.round(c.springDmg),engine:Math.round(c.engDmg),water:c.waterUsed,fame:ok?2:0,courtesy:Math.min(3,G.courtesy||0),rude:Math.round((G.rude||0)*(S&&S.dog?.5:1)),note:'',gas:Math.max(0,(G.sup&&S?S.gas-G.sup.gas:0)),payee:(G.crashCost||0)>0?'the people we damaged':null};
   if(G.opt.lesson){r.lesson=true;}
   let title,body;
   if(reason==='done'){title='Through!';r.note={mud:'Drove the mud ourselves and came out the far side.',ford:'Crossed on the bar between the stakes.',grade:'Made the summit under our own power.',sand:'Crossed the soft sand without help.',lesson:'Finished the lesson.',road:`Drove a stretch of ${REG[C.region].name.replace(/^The /,'the ')} at the wheel.`,market:"Drove up Market Street to Lotta's Fountain through a cheering crowd."}[C.type];
     if(C.type==='market'){r.fame=Math.max(1,4+Math.round(c.cheers/2)-c.bumps);r.note+=c.bumps?` We bumped ${c.bumps===1?'one thing':c.bumps+' things'} on the way.`:'';}
     body=C.type==='market'?`<p>${esc(r.note)}</p><p class="res">The crowd adds ${r.fame*(S&&S.crew.includes('corr')?2:1)} to your fame.</p>`:C.type==='road'?`<p>${esc(r.note)}</p>`:`<p>${esc(r.note)}</p><p class="res">Time on this stretch: ${hours.toFixed(1)} hours.${r.springs?` Springs took a beating (−${r.springs}).`:''}${r.engine?` Engine strain (−${r.engine}).`:''}${r.water?` Water used: ${r.water} gal.`:''}</p>`;}
   else if(reason==='lesson'){title='Lesson over';body='<p>You know enough to get into trouble. Good luck out there.</p>';}
-  else{const tow={help:C.type==='grade'||C.type==='sand'?[4,2]:[3,2.5],flood:[5,4],cliff:[15,6]}[reason]||[3,2.5];r.cost=tow[0];r.hours+=tow[1];
+  else{const tow={help:C.type==='grade'||C.type==='sand'?[4,2]:[3,2.5],flood:[5,4],cliff:[15,6]}[reason]||[3,2.5];r.cost=+(r.cost+tow[0]).toFixed(2);r.payee=r.payee?r.payee+' and the teamster who hauled us out':'the teamster who hauled us out';r.hours+=tow[1];
     if(reason==='flood'){r.engine+=8;r.note='Drowned the magneto in the river. Towed out and dried the coils by a fire.';}
     else if(reason==='cliff'){r.springs+=30;r.engine+=5;r.note='Slid off the outside edge and down the slope. A freighter with a ten-mule team hauled us back up.';}
     else r.note=C.type==='grade'||C.type==='sand'?'Sent a rider for help. A team came out and dragged us through.':"A farmer's team hauled us through.";
