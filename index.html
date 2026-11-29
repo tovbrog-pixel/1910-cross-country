@@ -160,6 +160,17 @@ h1,h2,h3{font-family:'Cinzel',Georgia,serif;font-weight:600;margin:0;line-height
 #hud-lesson{left:50%;top:14px;transform:translateX(-50%);max-width:min(560px,58vw);font-size:16px;line-height:1.4;display:none;padding:10px 16px;color:#f1e8cf;border:4px solid transparent;border-radius:6px;font-family:'Sorts Mill Goudy',serif;
   background:var(--rivets) padding-box,linear-gradient(180deg,#2c5287,#1d3a63 60%,#152b4b) padding-box,var(--brass) border-box;box-shadow:inset 0 0 0 2px #e9d9ae,0 4px 10px rgba(0,0,0,.5)}
 #hud-center{left:50%;top:42%;transform:translate(-50%,-50%);font-size:22px;display:none;text-align:center}
+#hud-job{left:14px;top:132px;max-width:330px;display:none;padding:10px 14px;color:#f3e7c6;font:14px/1.45 'Sorts Mill Goudy',serif;border:4px solid transparent;border-radius:6px;background:linear-gradient(#2b2117e8,#1c150ee8) padding-box,var(--brass) border-box;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+#hud-job b{display:block;font:700 13px 'Cinzel',serif;letter-spacing:.08em;text-transform:uppercase;color:#ecd38a;margin-bottom:4px}
+#hud-job div{margin:2px 0}#hud-job .done{opacity:.55}#hud-job .cur{color:#fff6d8}#hud-job i{display:block;margin-left:16px;font-size:12.5px;color:#c9b27a}#hud-job .hand{margin-top:6px;font-size:12.5px;color:#c9b27a}
+#hud-prompt{left:50%;top:60%;transform:translateX(-50%);display:none;padding:8px 18px;font:15px 'Sorts Mill Goudy',serif;color:#1e140a;background:linear-gradient(#f8f0d8,#ecdfbd);border:2px solid #8c6626;border-radius:4px;box-shadow:0 3px 8px rgba(0,0,0,.45);min-width:220px;text-align:center}
+#hud-prompt .pb{height:8px;margin-top:6px;border:1px solid #6b4a1a;border-radius:4px;background:#fffaf0;overflow:hidden}#hud-prompt .pb b{display:block;height:100%;background:#3d5a2a}
+#hud-compass{left:50%;top:14px;transform:translateX(-50%);display:none;padding:6px 14px;font:700 14px 'Cinzel',serif;color:#ecd38a;background:linear-gradient(#2b2117e8,#1c150ee8);border:2px solid #c9a04c;border-radius:20px}
+#hud-compass .ar{display:inline-block;font-size:22px;margin-right:8px;transition:transform .1s}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;max-height:60vh;overflow:auto}.album figure{margin:0;padding:6px 6px 4px;background:#fbf6e8;box-shadow:0 2px 6px rgba(0,0,0,.3)}.album img{width:100%;display:block;filter:sepia(.35)}.album figcaption{font:italic 13px 'IM Fell English',serif;margin-top:4px}
+table.ledger{border-collapse:collapse;width:100%;font-size:15px}table.ledger th,table.ledger td{border-bottom:1px solid #b8a27a;padding:4px 8px;text-align:left}
+.su input.nm{font:20px 'IM Fell English',serif;padding:6px 10px;border:2px solid #8c6626;border-radius:4px;background:#fbf6e8;min-width:280px}
 #pause{position:absolute;inset:0;background:rgba(10,6,2,.55);display:none;align-items:center;justify-content:center}
 #pause.on{display:flex}
 #pause .mbox{max-width:480px}
@@ -181,6 +192,7 @@ h1,h2,h3{font-family:'Cinzel',Georgia,serif;font-weight:600;margin:0;line-height
         <button class="btn" id="b-cont" hidden>Continue journey</button>
         <button class="btn blue" id="b-lesson">Driving lesson</button>
         <button class="btn" id="b-notes">Historical notes</button>
+        <button class="btn" id="b-ledger">Past journeys</button>
       </div>
       <p class="small" style="margin-top:16px">Best with a keyboard and mouse. Sound can be turned off with M while driving.</p>
     </div>
@@ -1896,6 +1908,10 @@ h1,h2,h3{font-family:'Cinzel',Georgia,serif;font-weight:600;margin:0;line-height
     <div class="cards" id="crewCards"></div>
     <h3>Departure</h3>
     <div class="cards" id="dateCards"></div>
+    <h3>How hard a trip?</h3>
+    <div class="cards" id="levelCards"></div>
+    <h3>Name your car</h3>
+    <input class="nm" id="carName" maxlength="24" placeholder="for the brass plate on the dash">
     <h3>Supplies for the road</h3>
     <div class="shop" id="setupShop"></div>
     <div class="cashline">Cash remaining: <b id="setupCash">$300.00</b></div>
@@ -1932,6 +1948,10 @@ h1,h2,h3{font-family:'Cinzel',Georgia,serif;font-weight:600;margin:0;line-height
   <div class="hud" id="hud-keys"></div>
   <div class="hud" id="hud-lesson"></div>
   <div class="hud" id="hud-center"></div>
+  <div class="hud" id="hud-job"></div>
+  <div class="hud" id="hud-prompt"></div>
+  <div class="hud" id="hud-compass"></div>
+  <div id="flash"></div>
   <div id="pause"><div class="mbox"><h2>Pulled over</h2><p id="pauseTxt">The motor idles while you think.</p><div class="mbtns" id="pauseBtns"></div></div></div>
 </section>
 
@@ -2087,7 +2107,7 @@ function newGame(opt){
     tubes:opt.buy.tube,patches:opt.buy.patch*3,planks:opt.buy.plank,tackle:opt.buy.tackle>0,
     tires:100,springs:100,engine:100,radiator:100,brokenSpring:false,fatigue:0,fame:0,
     node:'nyc',next:'pou',mi:0,wet:0,done:{},trail:['nyc'],morning:0,today:null,
-    log:[],stats:{miles:0,scenes:0,driven:0,towed:0,punct:0,wrong:0},seen:{},finished:false};
+    log:[],stats:{miles:0,scenes:0,driven:0,towed:0,punct:0,wrong:0},seen:{},finished:false,level:opt.level||'touring',carName:opt.carName||'',album:[],handJobs:{},photoRegions:{}};
   S.gas=c.tank+opt.buy.gascan*5;
   addLog('Departure',[`Left the Maxwell showroom on Broadway in the ${c.name} with ${S.crew.map(r=>CREW[r].who+' ('+CREW[r].role.toLowerCase()+')').join(' and ')}. A small crowd and one photographer saw us off.`]);
 }
@@ -2110,7 +2130,7 @@ function initTitle(){
   $('#b-cont').onclick=()=>{S=load();if(!S){$('#b-cont').hidden=true;return;}S.seen=S.seen||{};show('scr-map');renderMap();
     if(S.today){S.today=null;}};
   $('#b-lesson').onclick=()=>{audioInit();startScene(sceneCfg('lesson',{region:'ohio',name:'the lane behind the showroom'}),{lesson:true,carKey:S?S.car:'T'},()=>{show('scr-title');});};
-  $('#b-notes').onclick=notes;
+  $('#b-notes').onclick=notes;$('#b-ledger').onclick=()=>modal('Ledger of journeys',ledgerHtml());
 }
 function notes(){
   modal('Historical notes',`
@@ -2124,7 +2144,7 @@ function notes(){
 }
 
 /* ---------- setup ---------- */
-const SETUP={car:'M',crew:['mech','nav'],start:2,buy:{tube:1,patch:1,gascan:1,watercan:2,plank:0,tackle:0}};
+const SETUP={car:'M',crew:['mech','nav'],start:2,level:'touring',carName:'',buy:{tube:1,patch:1,gascan:1,watercan:2,plank:0,tackle:0}};
 const BUY=[{k:'tube',label:'Spare inner tube',price:5,max:4},{k:'patch',label:'Tire patch kit (3 patches)',price:.5,max:4},
   {k:'gascan',label:'Five-gallon gasoline can',price:1.5,max:3},{k:'watercan',label:'Two-gallon water can',price:.75,max:5},
   {k:'plank',label:'Set of planks for sand',price:1.5,max:1},{k:'tackle',label:'Block and tackle with rope',price:4,max:1}];
@@ -2137,6 +2157,10 @@ function setupInit(){
     if(i>=0)SETUP.crew.splice(i,1);else{SETUP.crew.push(k);if(SETUP.crew.length>2)SETUP.crew.shift();}setupInit();});
   const dc=$('#dateCards');dc.innerHTML=STARTS.map((s,i)=>`<button class="card ${SETUP.start===i?'sel':''}" data-d="${i}"><b>${s.label}</b>${s.note}</button>`).join('');
   dc.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{SETUP.start=+b.dataset.d;setupInit();});
+  const LV=[{k:'touring',t:'Touring',d:'One key fixes most troubles. When you walk, a compass points to the tools you need.'},{k:'pathfinder',t:'Pathfinder',d:'Punctures and mud are jobs on foot: fetch the tools, carry them, do each step. No compass. The crew can finish a job once you have done it by hand.'}];
+  const lc=$('#levelCards');lc.innerHTML=LV.map(l=>`<button class="card ${SETUP.level===l.k?'sel':''}" data-lv="${l.k}"><b>${l.t}</b>${l.d}</button>`).join('');
+  lc.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{SETUP.level=b.dataset.lv;setupInit();});
+  const nm=$('#carName');nm.value=SETUP.carName;nm.oninput=()=>{SETUP.carName=nm.value;};
   const sh=$('#setupShop');sh.innerHTML=BUY.map(b=>`<span>${b.label} <span class="small">(${money(b.price)}${b.k==='tube'||b.k==='patch'||b.k==='gascan'?', first one included':b.k==='watercan'?', first two included':''})</span></span><button class="btn" data-m="${b.k}" aria-label="Fewer">−</button><span class="q">${SETUP.buy[b.k]}</span><button class="btn" data-p="${b.k}" aria-label="More">+</button>`).join('');
   sh.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{SETUP.buy[e.dataset.m]=Math.max(0,SETUP.buy[e.dataset.m]-1);setupInit();});
   sh.querySelectorAll('[data-p]').forEach(e=>e.onclick=()=>{const b=BUY.find(x=>x.k===e.dataset.p);if(SETUP.buy[b.k]<b.max){SETUP.buy[b.k]++;if(setupCash()<0)SETUP.buy[b.k]--;}setupInit();});
@@ -2146,7 +2170,7 @@ function setupInit(){
 }
 function initSetup(){
   $('#b-back').onclick=()=>show('scr-title');
-  $('#b-start').onclick=()=>{audioInit();clearSave();newGame({car:SETUP.car,crew:[...SETUP.crew],start:STARTS[SETUP.start],cash:setupCash(),buy:{...SETUP.buy}});save();show('scr-map');renderMap();};
+  $('#b-start').onclick=()=>{audioInit();clearSave();newGame({car:SETUP.car,crew:[...SETUP.crew],start:STARTS[SETUP.start],cash:setupCash(),buy:{...SETUP.buy},level:SETUP.level,carName:SETUP.carName.trim()});save();show('scr-map');renderMap();};
 }
 
 /* ================= MAP ================= */
@@ -2243,11 +2267,12 @@ function renderActions(){
   const town=inTown();const morn=S.morning>0?` <span class="small">(${S.morning.toFixed(1)} h already spent on repairs)</span>`:'';
   a.innerHTML=`<div class="two"><button class="btn pri" id="a-go">Drive on</button><button class="btn" id="a-hard">Dawn to dusk</button></div>
    <div class="two"><button class="btn" id="a-rest">Lay over a day</button><button class="btn" id="a-store" ${town&&n.size>=1?'':'disabled'}>Store &amp; repairs</button></div>
+   <button class="btn" id="a-album">Photograph album (${(S.album||[]).length})</button>
    <button class="btn blue" id="a-wheel">Take the wheel: ${esc(REG[curRegion()].name.replace(/^The /,''))}</button>
    <label class="small" style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" id="a-top" ${S.topup!==false?'checked':''} style="width:18px;height:18px"> Fill gasoline and water in every town we pass</label>
    <div class="small">Drive on: 11 hours on the road. Dawn to dusk: 13 hours, harder on car and crew.${morn}</div>`;
   $('#a-top').onchange=e=>{S.topup=e.target.checked;save();};
-  $('#a-go').onclick=()=>startDay('steady');$('#a-wheel').onclick=()=>{audioInit();takeWheel();};$('#a-hard').onclick=()=>startDay('hard');$('#a-rest').onclick=layover;$('#a-store').onclick=store;
+  $('#a-go').onclick=()=>startDay('steady');$('#a-wheel').onclick=()=>{audioInit();takeWheel();};$('#a-hard').onclick=()=>startDay('hard');$('#a-rest').onclick=layover;$('#a-store').onclick=store;$('#a-album').onclick=showAlbum;
 }
 
 /* ================= DAY SIMULATION ================= */
@@ -2480,7 +2505,7 @@ function takeWheel(){
     save();show('scr-map');renderMap();});
 }
 function finishTrip(){
-  S.finished=true;const T=S.today;
+  S.finished=true;const T=S.today;if(!S.ledgered){S.ledgered=true;ledgerAdd();}
   if(T){tlog('Rolled off the ferry at the foot of Market Street. Bells, whistles, and a crowd!');addLog(`${dateStr(curDate())} · San Francisco`,T.log);S.today=null;}
   save();endScreen();
 }
@@ -2488,7 +2513,7 @@ function endScreen(){
   const days=S.day+1;const condition=(S.tires+S.springs+S.engine+S.radiator)/4;
   const score=Math.max(0,Math.round(2200-days*22+S.cash+S.fame*4+condition*3+(days<=59?250:0)));
   const rank=days<=42?'Pathfinder of the Transcontinental':days<=52?'Ahead of Mrs. Ramsey':days<=59?'Equal to Mrs. Ramsey':days<=70?'Seasoned Motorist':'Stout of Heart';
-  $('#endBody').innerHTML=`<h2>San Francisco, ${esc(dateStr(curDate()))}</h2>
+  $('#endBody').innerHTML=`<h2>San Francisco, ${esc(dateStr(curDate()))}</h2>${S.carName?`<p style="font-family:'IM Fell English',serif;font-size:18px">The ${esc(S.carName)} rolls off the ferry.</p>`:''}
    <p style="font-size:20px;font-family:'IM Fell English',serif;font-style:italic">${days} days from Broadway. Mrs. Ramsey took 59.</p>
    <div class="stats" style="max-width:560px"><div><span>Miles driven</span><span>${Math.round(S.stats.miles).toLocaleString()}</span></div><div><span>Cash left</span><span>${money(S.cash)}</span></div>
    <div><span>Fame</span><span>${S.fame}</span></div><div><span>Car condition</span><span>${Math.round(condition)} / 100</span></div>
@@ -2496,6 +2521,8 @@ function endScreen(){
    <div><span>Wrong turns</span><span>${S.stats.wrong}</span></div><div><span>Times towed</span><span>${S.stats.towed}</span></div></div>
    <h3>Score ${score.toLocaleString()} · ${rank}</h3>
    <div class="startrow"><button class="btn pri" id="e-new">A new journey</button><button class="btn" id="e-title">Title</button></div>
+   <h3>The photograph album</h3>${albumHtml(S.album)}
+   <h3>Ledger of journeys</h3><div style="max-width:760px">${ledgerHtml()}</div>
    <h3>The journal</h3><div class="log" style="max-width:70ch">${S.log.slice(0,12).map(e=>`<div class="day"><h4>${esc(e.t)}</h4>${e.l.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`).join('')}</div>`;
   show('scr-end');
   $('#e-new').onclick=()=>{clearSave();setupInit();show('scr-setup');};$('#e-title').onclick=()=>{$('#b-cont').hidden=true;clearSave();show('scr-title');};
@@ -2576,10 +2603,10 @@ function initGL(){
     if(k==='escape'){togglePause();return;}
     if(G.paused)return;
     K[k]=true;if(e.repeat)return;
-    if(k==='x'){toggleFoot();return;}if(G.foot&&!['h','m','k'].includes(k))return;
+    if(k==='x'){toggleFoot();return;}if(k==='q'){snapPhoto();return;}if(k==='j'){crewFinish();return;}if(G.foot){if(k==='e')interact();if(!['h','m','k'].includes(k))return;}
     if(k===' ')crank();else if(k==='g')shiftLow();else if(k==='r')shiftRev();else if(k==='e')stopEngine();else if(k==='f')pourWater();
     else if(k==='c')crewPush();else if(k==='p')layPlanks();else if(k==='b')useTackle();else if(k==='h'){honk();G.honkT=G.c.t;const c=G.c;if(G.cfg.type==='market'&&c.honkCD<=0){c.honkCD=1.4;c.cheers=Math.min(14,c.cheers+1);say(pick(['Hats in the air all along the curb!','A cheer rolls up the street.','Somebody starts a brass band playing.','Newsboys run alongside, shouting the news.']),1.8);}}else if(k==='m'){AU.on=!AU.on;say(AU.on?'Sound on.':'Sound off.',1.5);}
-    else if(k==='v'){G.look.yaw=0;G.look.pitch=-.11;}else if(k==='k'){const e2=$('#hud-keys');e2.style.display=e2.style.display==='none'?'':'none';}});
+    else if(k==='v'){G.look.yaw=G.yaw0||0;G.look.pitch=-.11;}else if(k==='k'){const e2=$('#hud-keys');e2.style.display=e2.style.display==='none'?'':'none';}});
   window.addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false;});
   window.addEventListener('blur',()=>{for(const k in K)K[k]=false;});
   const cv=$('#gl');
@@ -2587,7 +2614,7 @@ function initGL(){
   cv.addEventListener('pointermove',e=>{if(!G.look.drag)return;if(G.foot){G.foot.h-=(e.clientX-G.look.lx)*.004;G.foot.p=clamp(G.foot.p-(e.clientY-G.look.ly)*.004,-1.3,1.2);G.look.lx=e.clientX;G.look.ly=e.clientY;return;}G.look.yaw-= (e.clientX-G.look.lx)*.004;G.look.pitch-=(e.clientY-G.look.ly)*.004;
     G.look.yaw=clamp(G.look.yaw,-2.4,2.4);G.look.pitch=clamp(G.look.pitch,-1.1,.8);G.look.lx=e.clientX;G.look.ly=e.clientY;});
   cv.addEventListener('pointerup',()=>{G.look.drag=false;cv.style.cursor='grab';});
-  cv.addEventListener('dblclick',()=>{G.look.yaw=0;G.look.pitch=-.11;});
+  cv.addEventListener('dblclick',()=>{G.look.yaw=G.yaw0||0;G.look.pitch=-.11;});
 }
 function disposeScene(sc){sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose();});}});}
 
@@ -2816,7 +2843,7 @@ function buildScenery(C,scene){
     for(let t=0;t<n;t++){let s,lat;if(clusters&&chance(.6)){const k=pick(clusters);s=k.s+rand(-35,35);lat=k.lat+rand(-25,25);}else{s=rand(0,Ln);lat=(chance(.5)?1:-1)*(5.5+rand(0,1)**1.4*130);}
       if(C.type==='grade'&&lat>0&&lat<9)continue;if(Math.abs(lat)<5.5||blockedAt(s,lat))continue;if(C.lake&&lat>C.lake-8)continue;if(C.canal&&lat<-11&&lat>-27)continue;if(C.sideRiver&&lat<-48)continue;
       const o=pt(s,lat);if(!okSpot(o,C))continue;const sc=rand(.75,1.45)*(tt==='pine'&&C.type==='grade'?1.2:1);list.push({x:o.x,y:o.y-.1,z:o.z,s:sc,sy:sc*rand(.9,1.15),ry:rand(0,6.3),k:rand(.85,1.15)});}
-    if(['pine','decid','cotton','oak'].includes(tt))instTree(scene,tt,list);else instGeo(scene,treeGeo(tt),list,{mat:addSway(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9}),.012,2.5)});}
+    list.forEach(q=>{G.anchors.push({x:q.x,z:q.z,k:'tree'});G.brush.push({x:q.x,z:q.z});});if(['pine','decid','cotton','oak'].includes(tt))instTree(scene,tt,list);else instGeo(scene,treeGeo(tt),list,{mat:addSway(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9}),.012,2.5)});}
   if(C.river){const rv=C.river,list=[];for(let t=0;t<70;t++){const s=rand(rv.s0-30,rv.s1+30),lat=(chance(.5)?1:-1)*rand(12,90),o=pt(s,lat);if(o.depth>.05)continue;const sc=rand(1,1.6);list.push({x:o.x,y:o.y-.1,z:o.z,s:sc,ry:rand(0,6),k:rand(.9,1.1)});}instTree(scene,C.reg==='P'||C.reg==='B'?'cotton':'decid',list);}
   // grass tufts
   if(L.tufts&&!['salt','alkali'].includes(C.off)){const n=L.tufts*2.6*(C.type==='grade'?.6:1),list=[];
@@ -2836,7 +2863,7 @@ function buildScenery(C,scene){
     if(cg.length)instGeo(scene,crossQuad(.7,.42),cg,{mat:addSway(new THREE.MeshStandardMaterial({map:grassTex(),alphaTest:.42,roughness:1}),.08,0),shadow:false});
     if(st.length)instGeo(scene,blobG(1,7,1),st,{mat:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}),shadow:false});}
   // sage, boulders
-  if(L.sage){const list=[];for(let t=0;t<L.sage*1.6;t++){const s=rand(0,Ln),lat=(chance(.5)?1:-1)*rand(3.6,130);if(C.type==='grade'&&lat>0)continue;if(blockedAt(s,lat))continue;const o=pt(s,lat);if(o.depth>.05)continue;const sc=rand(.5,1.3);list.push({x:o.x,y:o.y,z:o.z,s:sc,ry:rand(0,6),k:rand(.85,1.15)});}instGeo(scene,treeGeo('sage'),list,{shadow:false});}
+  if(L.sage){const list=[];for(let t=0;t<L.sage*1.6;t++){const s=rand(0,Ln),lat=(chance(.5)?1:-1)*rand(3.6,130);if(C.type==='grade'&&lat>0)continue;if(blockedAt(s,lat))continue;const o=pt(s,lat);if(o.depth>.05)continue;const sc=rand(.5,1.3);list.push({x:o.x,y:o.y,z:o.z,s:sc,ry:rand(0,6),k:rand(.85,1.15)});if(Math.abs(lat)<40)G.brush.push({x:o.x,z:o.z});}instGeo(scene,treeGeo('sage'),list,{shadow:false});}
   if(L.boulders||C.type==='grade'){const list=[];const piles=Math.round((L.boulders||60)/6);for(let p2=0;p2<piles;p2++){const s=rand(0,Ln),lat=C.type==='grade'?-rand(3.6,30):(chance(.5)?1:-1)*rand(8,120);const n=Math.floor(rand(2,9));
       for(let k=0;k<n;k++){const o=pt(s+rand(-6,6),lat+rand(-5,5));if(o.depth>.05||Math.abs(lat)<4)continue;const sc=rand(.6,3.2)*(k===0?1.4:1);list.push({x:o.x,y:o.y+sc*.1,z:o.z,s:sc,sy:sc*rand(.6,1),ry:rand(0,6),k:rand(.85,1.1),c:C.canyon?0xc08060:0xffffff});}}
     instGeo(scene,treeGeo('boulder'),list);}
@@ -2856,13 +2883,13 @@ function buildScenery(C,scene){
       if(L.fence==='wire'){posts.push({x:o.x,y:o.y+.55,z:o.z,ry:rand(-.1,.1)});const pp=[o.x,o.y,o.z];if(pv)for(const hh of [.55,.95])fw.push(pv[0],pv[1]+hh,pv[2],pp[0],pp[1]+hh,pp[2]);pv=pp;}
       else if(L.fence==='stone'){for(const [yy,off,sc] of [[.1,0,1],[.1,.5,1],[.36,.25,.8],[.36,.75,.8],[.56,.5,.6]]){if(sc<.7&&chance(.4))continue;const o2=pt(s+off+rand(-.12,.12),side*5.2+rand(-.15,.15));stones.push({x:o2.x,y:o2.y+yy,z:o2.z,ry:rand(0,6.3),rx:rand(-.25,.25),sx:rand(.48,.66)*sc,sy:rand(.26,.36)*sc,sz:rand(.42,.58)*sc,c:pick([0xf0ece4,0xe0dcd2,0xece2cc,0xd4d0c8,0xe8e0d0,0xc8ccc0]),k:rand(.68,1)});}}
       else{const zz=(Math.round(s/3)%2?1:-1);const o2=pt(s,side*(5.2+zz*.35));for(const hh of [.3,.65,1.0])rails.push({x:o2.x,y:o2.y+hh,z:o2.z,ry:o.a+zz*.3,k:rand(.85,1.1)});}}}
-    instGeo(scene,new THREE.BoxGeometry(.1,1.1,.1),posts,{mat:new THREE.MeshStandardMaterial({color:0x6a5a44,roughness:1})});
+    instGeo(scene,new THREE.BoxGeometry(.1,1.1,.1),posts,{mat:new THREE.MeshStandardMaterial({color:0x6a5a44,roughness:1})});posts.forEach((q,i)=>{if(i%2===0)G.anchors.push({x:q.x,z:q.z,k:'post'});});rails.forEach((q,i)=>{if(i%3===0)G.railSpots.push({x:q.x,z:q.z});});
     if(fw.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(fw,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x4a443a})));}
     instGeo(scene,treeGeo('boulder'),stones,{flat:true});
     instGeo(scene,new THREE.BoxGeometry(.09,.09,3.3),rails,{mat:new THREE.MeshStandardMaterial({color:0x6b5a44,roughness:1})});}
   // telegraph poles
   const poles=[],arms=[],wires=[];const plat=C.type==='grade'?-4.2:7.5;let prev=null;
-  for(let s=4;s<Ln;s+=34){const o=pt(s,plat);if(o.depth>0.3){prev=null;continue;}poles.push({x:o.x,y:o.y+3.6,z:o.z});arms.push({x:o.x,y:o.y+6.7,z:o.z,ry:o.a});
+  for(let s=4;s<Ln;s+=34){const o=pt(s,plat);if(o.depth>0.3){prev=null;continue;}poles.push({x:o.x,y:o.y+3.6,z:o.z});G.anchors.push({x:o.x,z:o.z,k:'pole'});arms.push({x:o.x,y:o.y+6.7,z:o.z,ry:o.a});
     const ends=[-.7,-.25,.25,.7].map(u2=>({x:o.x-Math.cos(o.a)*u2,y:o.y+6.85,z:o.z+Math.sin(o.a)*u2}));
     if(prev){for(let w=0;w<4;w++){const A=prev[w],B=ends[w];for(let q=0;q<8;q++){const t0=q/8,t1=(q+1)/8,sag=t=>-.6*4*t*(1-t);wires.push(lerp(A.x,B.x,t0),lerp(A.y,B.y,t0)+sag(t0),lerp(A.z,B.z,t0),lerp(A.x,B.x,t1),lerp(A.y,B.y,t1)+sag(t1),lerp(A.z,B.z,t1));}}}
     prev=ends;}
@@ -3597,6 +3624,134 @@ function updateDriverArms(){const car=G.car,u=car.userData;if(!u.arms||!u.arms.l
     pole.set(a.sd*.9,-.5,-.1);E.copy(ik2(S,W,.3,.27,pole));
     orientLimb(a.up,S,E);orientLimb(a.lo,E,W);a.el.position.copy(E);});}
 
+/* ======== PHASE 1: levels, jobs on foot, camera, ledger ======== */
+function lvl(){return (S&&!(G.opt&&G.opt.lesson))?(S.level||'touring'):'touring';}
+function sideName(sx){return sx>0?'left':'right';}
+const WHEELS=[[1,1.25,'front'],[-1,1.25,'front'],[1,-1.15,'rear'],[-1,-1.15,'rear']];
+function carSd(){return Math.sign(G.car.userData.dx)||1;}
+function ITEM(k){const sd=carSd(),s=sideName(sd),o=sideName(-sd);return {
+  jack:{name:'the jack',where:`toolbox, ${s} running board`},irons:{name:'the tire irons',where:`toolbox, ${s} running board`},
+  tube:{name:'a spare tube',where:`toolbox, ${s} running board`},patch:{name:'the patch kit',where:`toolbox, ${s} running board`},
+  pump:{name:'the tire pump',where:`under the front seat, ${o} side`},grass:{name:'an armful of grass',where:'any grassy ground off the road'},
+  planks:{name:'the planks',where:'under the rear of the frame'},rope:{name:'the rope and blocks',where:`under the rear seat, ${s} side`},
+  rail:{name:'a fence rail',where:'a rail fence along the road'},brush:{name:'an armful of brush',where:'brush or trees off the road'}}[k];}
+function canCrewFinish(kind){return lvl()==='touring'||(S&&S.handJobs&&S.handJobs[kind]);}
+function jobInit(){G.flat=null;G.flatDone=false;G.flatDist=0;G.job=null;G.hands=[];G.act=null;G.rope=null;G.stuckT=0;G.freeT=0;
+  G.yaw0=-(Math.sign(G.car.userData.dx)||1)*.087;G.look.yaw=G.yaw0;
+  if(!G.glints){G.glints=[];}G.glints=[];for(let i=0;i<4;i++){const m=new THREE.SpriteMaterial({map:softTex(),color:0xffe9a0,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});const sp=new THREE.Sprite(m);sp.scale.set(.5,.5,1);sp.visible=false;G.scene.add(sp);G.glints.push(sp);}}
+/* ---- puncture ---- */
+function tubeItem(){if(!S||G.opt.lesson)return 'tube';return S.tubes>0?'tube':S.patches>0?'patch':'grass';}
+function startPuncture(){const c=G.c;const wi=Math.floor(rand(0,4));G.flat=wi;G.flatDone=true;G.flatDist=0;const w=G.car.userData.wheels[wi];w.scale.set(1,.86,1);w.position.y-=.055;
+  noiseBurst(300,.8,.9,.25);const [sx,,fr]=WHEELS[wi];
+  const ti=tubeItem();const tl=ti==='tube'?'Fit a spare tube':ti==='patch'?'Patch the tube':'Stuff the tire with grass';
+  G.job={kind:'puncture',wheel:wi,i:0,placed:[],byHand:false,steps:[{label:'Jack up the axle',item:'jack',dur:2.5},{label:'Pry the tire off the rim',item:'irons',dur:3.5},{label:tl,item:ti,dur:3.5},
+    ...(ti==='grass'?[]:[{label:'Pump the tire up',item:'pump',dur:4.5}]),{label:'Lower the jack and stow the tools',item:null,dur:2}],title:`Puncture, ${sideName(sx)} ${fr} wheel`};
+  say(`Bang! A puncture on the ${sideName(sx)} ${fr} wheel. Stop and climb down with X.`+(canCrewFinish('puncture')?' Or press J and let the crew change it.':''),5);}
+function finishPuncture(byCrew){const J=G.job,c=G.c,w=G.car.userData.wheels[J.wheel];w.scale.set(1,1,1);w.position.y+=.055;G.flat=null;
+  const it=J.steps[2].item;if(S&&!G.opt.lesson){if(it==='tube')S.tubes=Math.max(0,S.tubes-1);else if(it==='patch')S.patches=Math.max(0,S.patches-1);else{S.tires=Math.max(0,S.tires-20);G.limp=true;}S.stats.punct++;}
+  if(byCrew){c.penalty+=it==='grass'?.6:.9;say(`${who('mech')} and the crew change the tube while you stretch your legs. Back on the road.`,3.5);}
+  else{c.penalty+=.2;if(S){S.handJobs=S.handJobs||{};S.handJobs.puncture=true;}say(it==='grass'?'Stuffed with grass. She will crawl to the next town.':'The tire is up and the tools are stowed. Climb in with X.',3.5);}
+  G.hands=[];G.job=null;}
+/* ---- mud ---- */
+function startMud(){G.job={kind:'mud',title:'Stuck fast',byHand:false,laid:0};
+  if(lvl()==='pathfinder')say('Stuck fast. Climb down with X: lay planks, rails or brush under the drive wheels, rig the rope to a post, or fetch a farmer\'s team.'+(canCrewFinish('mud')?' J: crew frees her.':''),6);}
+function endMud(){const J=G.job;if(J&&J.byHand&&S){S.handJobs=S.handJobs||{};S.handJobs.mud=true;}if(G.rope){G.scene.remove(G.rope);G.rope=null;}G.job=null;G.hands=[];say('She is free!',2);}
+function wedgeUnderWheel(sx,what){const c=G.c,J=G.job;const lp=new THREE.Vector3(sx*.74,0,-1.15);const p=G.car.localToWorld(lp.clone());const gq=groundAt(p.x,p.z,c.i);
+  const s0=gq.s-1.6,s1=gq.s+2.2;G.planks.push({s0,s1});c.sink=Math.max(0,c.sink-(what==='planks'?.7:.32));c.penalty+=.08;J.byHand=true;J.laid++;
+  const m=new THREE.MeshStandardMaterial({color:what==='brush'?0x6a6a3a:0x8a6a44,roughness:1});
+  const n=what==='planks'?2:1;for(let k=0;k<n;k++){const side=what==='planks'?(k?.72:-.72):sx*.72;const pp=worldAt(gq.s+.3,side);const h=groundAt(pp.x,pp.z,gq.i).h;
+    const g=what==='brush'?new THREE.BoxGeometry(.6,.12,1.4):what==='rail'?new THREE.CylinderGeometry(.05,.05,3.2,6):new THREE.BoxGeometry(.32,.05,3.8);const ms=new THREE.Mesh(g,m);if(what==='rail'){ms.rotation.x=Math.PI/2;}ms.position.set(pp.x,h+.05,pp.z);ms.rotation.y=pp.a;G.scene.add(ms);}
+  say(what==='planks'?'Planks down under both drive wheels. Climb in and ease her up onto them.':what==='rail'?'A rail wedged under the wheel. One more on the other side helps.':'Brush packed under the wheel. Give her gentle throttle.',3);}
+function rigRope(a){const c=G.c;const ap=new THREE.Vector3(a.x,groundAt(a.x,a.z,c.i).h+.8,a.z);const fw=new THREE.Vector3(Math.sin(c.a),0,Math.cos(c.a));const d=ap.clone().sub(new THREE.Vector3(c.x,ap.y,c.z));
+  c.pushDir=d.dot(fw)>=0?1:-1;c.pushT=8;c.pushF=1900;c.penalty+=.25;G.job.byHand=true;G.hands=G.hands.filter(h=>h!=='rope');
+  const g=new THREE.BufferGeometry().setFromPoints([ap,ap]);G.rope=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xc8b48a}));G.rope.userData.a=ap;G.scene.add(G.rope);
+  say(`Rope tied off to the ${a.k==='pole'?'telegraph pole':a.k==='post'?'fence post':'tree'}. The crew hauls on the falls!`,3);}
+function askTeam(){const c=G.c;if(S&&S.cash<2){say('The farmer wants two dollars, and you are short.',2.5);return;}if(S)S.cash-=2;c.penalty+=.8;c.pushDir=null;c.pushT=10;c.pushF=2600;G.job.byHand=true;
+  say('The farmer brings his team down and hitches them to the front axle. Two dollars well spent.',3.5);}
+/* ---- spots ---- */
+function L2W(x,y,z){return G.car.localToWorld(new THREE.Vector3(x,y,z));}
+function jobSpots(){const J=G.job,c=G.c,sd=carSd(),out=[];if(!J)return out;const need=neededItems();
+  const src=(id,items,pos,label)=>{const want=items.filter(it=>need.includes(it)&&!G.hands.includes(it));if(!want.length)return;out.push({pos,glint:true,label:G.hands.length>=2||(want[0]==='planks'&&G.hands.length)?`Your hands are full (${label})`:`E: take ${ITEM(want[0]).name}`,act:G.hands.length>=2||(want[0]==='planks'&&G.hands.length)?null:()=>{G.hands.push(want[0]);clickSnd();}});};
+  src('toolbox',['jack','irons','tube','patch'],L2W(sd*1.2,0,-.55),'the toolbox');
+  src('seat',['pump'],L2W(-sd*1.2,0,-.35),'under the seat');
+  if(J.kind==='puncture'){const [sx,z]=WHEELS[J.wheel];const st=J.steps[J.i];const pos=L2W(sx*1.25,0,z);
+    if(st){const ok=!st.item||G.hands.includes(st.item);out.push({pos,glint:ok,label:ok?`E: ${st.label.toLowerCase()}`:`Needs ${ITEM(st.item).name} (${ITEM(st.item).where})`,dur:ok?st.dur:0,
+      act:ok?()=>{if(st.item){G.hands.splice(G.hands.indexOf(st.item),1);}J.i++;J.byHand=true;if(J.i>=J.steps.length)finishPuncture(false);}:null});}
+    if(need.includes('grass')&&!G.hands.includes('grass')&&G.foot){const gq=groundAt(G.foot.x,G.foot.z,G.foot.gi);if(Math.abs(gq.lat)>G.cfg.rw+1.2)out.push({pos:new THREE.Vector3(G.foot.x,G.foot.y,G.foot.z),label:'E: pull an armful of grass',dur:2,act:()=>G.hands.push('grass'),near:true});}}
+  else if(J.kind==='mud'){
+    if(G.sup.planks&&!J.planksUsed&&!G.hands.includes('planks'))out.push({pos:L2W(0,0,-2.35),glint:true,label:G.hands.length?'Put down what you carry to take the planks':'E: take the planks',act:G.hands.length?null:()=>{G.hands.push('planks');clickSnd();}});
+    if(G.sup.tackle&&!J.ropeUsed&&!G.hands.includes('rope'))out.push({pos:L2W(sd*1.2,0,-1.35),glint:true,label:G.hands.length>=2?'Your hands are full':'E: take the rope and blocks',act:G.hands.length>=2?null:()=>{G.hands.push('rope');clickSnd();}});
+    for(const sx of [1,-1]){const pos=L2W(sx*1.2,0,-1.15);const h=G.hands.find(x=>x==='planks'||x==='rail'||x==='brush');
+      out.push({pos,glint:!!h,label:h?`E: ${h==='planks'?'lay the planks under the drive wheels':h==='rail'?'wedge the rail under the wheel':'pack the brush under the wheel'}`:'A drive wheel: bring planks, a rail or brush',dur:h?2.5:0,act:h?()=>{G.hands.splice(G.hands.indexOf(h),1);if(h==='planks'){J.planksUsed=true;G.sup.planks=0;}wedgeUnderWheel(sx,h);}:null});}
+    if(G.foot){const fp=new THREE.Vector3(G.foot.x,0,G.foot.z);
+      const near=(arr,r)=>{let b=null,bd=r*r;for(const a of arr){const d=(a.x-fp.x)**2+(a.z-fp.z)**2;if(d<bd){bd=d;b=a;}}return b;};
+      if(G.hands.length<2){const r=near(G.railSpots,1.8);if(r)out.push({pos:new THREE.Vector3(r.x,0,r.z),label:'E: pull a rail off the fence',dur:2,act:()=>{G.hands.push('rail');noiseBurst(500,2,.3,.1);}});
+        const b=near(G.brush,1.8);if(b)out.push({pos:new THREE.Vector3(b.x,0,b.z),label:'E: cut an armful of brush',dur:2.5,act:()=>{G.hands.push('brush');noiseBurst(1800,1,.2,.15);}});}
+      if(G.hands.includes('rope')){const a=near(G.anchors,1.9);if(a){const dc=Math.hypot(a.x-c.x,a.z-c.z);out.push({pos:new THREE.Vector3(a.x,0,a.z),glint:true,label:dc>27?'Too far: the rope reaches 30 yards':`E: tie the rope off to the ${a.k==='pole'?'telegraph pole':a.k==='post'?'post':'tree'}`,dur:dc>27?0:3,act:dc>27?null:()=>{J.ropeUsed=true;rigRope(a);}});}}
+      const f=near(G.farms,9);if(f&&!J.teamUsed)out.push({pos:new THREE.Vector3(f.x,0,f.z),glint:true,label:'E: ask the farmer for his team ($2)',dur:3,act:()=>{J.teamUsed=true;askTeam();}});}}
+  return out;}
+function neededItems(){const J=G.job;if(!J)return [];if(J.kind==='puncture')return J.steps.slice(J.i).map(s=>s.item).filter(Boolean);
+  const n=[];if(G.sup.planks&&!J.planksUsed)n.push('planks');if(G.sup.tackle&&!J.ropeUsed)n.push('rope');return n;}
+function clickSnd(){noiseBurst(1200,3,.25,.05);}
+function interact(){if(G.act||!G.foot)return;const sp=G.nearSpot;if(!sp||!sp.act)return;if(sp.dur){G.act={sp,t:0,t0:performance.now(),dur:sp.dur,x:G.foot.x,z:G.foot.z};}else sp.act();}
+function crewFinish(){const J=G.job;if(!J){say('Nothing needs fixing just now.',1.5);return;}
+  if(!canCrewFinish(J.kind)){say('Do this one by hand first. After that the crew can finish it with J.',3);return;}
+  if(J.kind==='puncture'){if(Math.abs(G.c.v)>.8){say('Stop the car first.',1.5);return;}finishPuncture(true);}
+  else{const c=G.c;c.sink=.15;c.pushDir=null;c.pushT=4;c.pushF=1600;c.penalty+=.5;say('The crew digs out the wheels and shoves. She rolls!',3);G.job.byHand=false;}}
+/* ---- per-frame ---- */
+function updateJobs(dt){const c=G.c,J0=G.job;
+  if(G.flat!=null){if(Math.abs(c.v)>2.4)c.v*=1-dt*1.6;if(Math.abs(c.v)>.5){G.flatDist+=Math.abs(c.v)*dt;if(G.flatDist>80&&!G.rimHit){G.rimHit=true;if(S&&!G.opt.lesson)S.tires=Math.max(0,S.tires-15);say('Driving on the flat is cutting the tire to ribbons.',3);}if(chance(dt*Math.abs(c.v)*.8))noiseBurst(140,1,.25,.06);}}
+  if(G.limp&&Math.abs(c.v)>6)c.v*=1-dt*1.2;
+  if(!G.job&&!G.flatDone&&!G.opt.lesson&&G.cfg.type!=='market'&&Math.abs(c.v)>3&&c.s>40&&!G.foot){const rate={poor:.0007,dirt:.0005,desert:.0005,mountain:.0006,sand:.0003,macadam:.00018,ballast:.0005}[G.curSurf]||0;if(Math.random()<rate*Math.abs(c.v)*dt*1.4)startPuncture();}
+  if(!G.job&&c.sink>=.9&&!G.opt.lesson){G.stuckT+=dt;if(G.stuckT>.4)startMud();}else if(!G.job)G.stuckT=0;
+  if(G.job&&G.job.kind==='mud'){if(c.sink<.15&&Math.abs(c.v)>1.2){G.freeT+=dt;if(G.freeT>.8)endMud();}else G.freeT=0;}
+  if(G.rope){if(c.pushT<=0){G.scene.remove(G.rope);G.rope=null;}else{const h=toWorld(0,.5,c.pushDir<0?-1.9:1.9);G.rope.geometry.setFromPoints([h,G.rope.userData.a]);}}
+  // spots, prompt, glints
+  const spots=G.job&&G.foot?jobSpots():[];let best=null,bd=2.2*2.2;
+  if(G.foot)for(const s of spots){const d=s.near?0:(s.pos.x-G.foot.x)**2+(s.pos.z-G.foot.z)**2;if(d<bd){bd=d;best=s;}}
+  G.nearSpot=best;
+  if(G.act){const A=G.act;if(!G.foot||Math.hypot(G.foot.x-A.x,G.foot.z-A.z)>1.2){G.act=null;}else{A.t=(performance.now()-A.t0)/1000;if(A.t>=A.dur){G.act=null;A.sp.act&&A.sp.act();}}}
+  const pr=$('#hud-prompt');if(G.act){pr.style.display='block';pr.innerHTML=`${esc(G.act.sp.label.replace(/^E: /,''))}<div class="pb"><b style="width:${Math.min(100,G.act.t/G.act.dur*100)}%"></b></div>`;}
+  else if(best){pr.style.display='block';pr.textContent=best.label;}else pr.style.display='none';
+  const gl=spots.filter(s=>s.glint&&!s.near);const pf=lvl()==='pathfinder';let gi=0;
+  for(const s of gl){if(gi>=G.glints.length)break;const d=G.foot?Math.hypot(s.pos.x-G.foot.x,s.pos.z-G.foot.z):99;if(pf&&d>9)continue;const g=G.glints[gi++];g.visible=true;
+    const gh=groundAt(s.pos.x,s.pos.z,c.i).h;g.position.set(s.pos.x,gh+.9,s.pos.z);g.material.opacity=.45+.35*Math.sin(c.t*5+gi);}
+  for(;gi<G.glints.length;gi++)G.glints[gi].visible=false;
+  // compass (Touring)
+  const cp=$('#hud-compass');if(!pf&&G.foot&&G.job){const tgt=gl.length?gl.reduce((a,b)=>Math.hypot(a.pos.x-G.foot.x,a.pos.z-G.foot.z)<Math.hypot(b.pos.x-G.foot.x,b.pos.z-G.foot.z)?a:b):null;
+    if(tgt){const ta=Math.atan2(tgt.pos.x-G.foot.x,tgt.pos.z-G.foot.z),rel=wrapA(ta-G.foot.h),yd=Math.round(Math.hypot(tgt.pos.x-G.foot.x,tgt.pos.z-G.foot.z)*1.094);
+      cp.style.display='block';cp.innerHTML=`<span class="ar" style="transform:rotate(${(-rel).toFixed(2)}rad)">&#x2191;</span><span>${yd} yd</span>`;}else cp.style.display='none';}else cp.style.display='none';
+  // checklist
+  const jb=$('#hud-job');if(!G.job){jb.style.display='none';}else{const J=G.job;let h=`<b>${esc(J.title)}</b>`;
+    if(J.kind==='puncture')h+=J.steps.map((s,k)=>`<div class="${k<J.i?'done':k===J.i?'cur':''}">${k<J.i?'&#10003;':k===J.i?'&#9656;':'&middot;'} ${esc(s.label)}${s.item&&k>=J.i?`<i>${esc(ITEM(s.item).name)}: ${esc(ITEM(s.item).where)}</i>`:''}</div>`).join('');
+    else{h+=`<div class="cur">Free the drive wheels, any way you can:</div>`;
+      if(G.sup.planks&&!J.planksUsed)h+=`<div>&middot; Planks <i>${esc(ITEM('planks').where)}</i></div>`;
+      h+=`<div>&middot; Fence rails or brush <i>along the road</i></div>`;if(G.sup.tackle&&!J.ropeUsed)h+=`<div>&middot; Block and tackle <i>rope ${esc(ITEM('rope').where)}; tie to a pole, post or tree within 30 yd</i></div>`;
+      if(G.farms.length&&!J.teamUsed)h+=`<div>&middot; A farmer's team <i>at a farmhouse, $2</i></div>`;h+=`<div>&middot; C: crew push, weaker in this mud</div>`;}
+    h+=`<div class="hand">In hand: ${G.hands.length?G.hands.map(x=>esc(ITEM(x).name)).join(', '):'nothing'}</div>`;
+    h+=`<div class="hand">${G.foot?'':'X: climb down &nbsp; '}${canCrewFinish(J.kind)?'J: let the crew do it':'J: unlocks after you do it by hand'}</div>`;jb.innerHTML=h;jb.style.display='block';}}
+/* ---- camera ---- */
+function snapPhoto(){const c=G.c;if(!G.foot&&Math.abs(c.v)>.6){say('Stop the car to take a photograph.',1.5);return;}
+  G.R.render(G.scene,G.cam);let url;try{const src=G.R.domElement,w=360,h=Math.round(w*src.height/src.width),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(src,0,0,w,h);url=cv.toDataURL('image/jpeg',.72);}catch(e){url=null;}
+  const fl=$('#flash');fl.style.transition='none';fl.style.opacity='1';requestAnimationFrame(()=>{fl.style.transition='opacity .6s';fl.style.opacity='0';});noiseBurst(2600,2,.35,.05);
+  if(!S||G.opt.lesson||!url){say('Click. A fine plate, but this is only a lesson.',2);return;}
+  S.album=S.album||[];if(S.album.length>=36){say('The album is full: 36 plates.',2);return;}
+  const reg=G.cfg.region,cap=`${REG[reg]?REG[reg].name:G.cfg.title}, ${dateStr(curDate())}`;S.album.push({img:url,cap});S.photoRegions=S.photoRegions||{};
+  if(!S.photoRegions[reg]){S.photoRegions[reg]=1;S.fame+=1;say('Click. A fine plate of '+(REG[reg]?REG[reg].name:'the road')+'. The papers will want this one (+1 fame).',3);}else say(`Click. Plate ${S.album.length} in the album.`,1.8);save();}
+function albumHtml(list){if(!list||!list.length)return '<p>No photographs yet. Press Q while stopped or on foot to take one.</p>';
+  return `<div class="album">${list.map(p=>`<figure><img src="${p.img}" alt="${esc(p.cap)}"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}</div>`;}
+function showAlbum(){modal('The photograph album',albumHtml(S&&S.album));}
+/* ---- ledger ---- */
+const LEDGERKEY='o2o-ledger';
+function ledgerLoad(){try{return JSON.parse(localStorage.getItem(LEDGERKEY)||'[]');}catch(e){return [];}}
+function ledgerAdd(){const L=ledgerLoad();const days=S.day+1;L.unshift({name:S.carName||CARS[S.car].short,car:CARS[S.car].short,start:dateStr(new Date(Date.UTC(1910,S.sm,S.sd))),days,cash:+S.cash.toFixed(2),fame:S.fame,punct:S.stats.punct,level:S.level||'touring',vsRamsey:days-59});
+  try{localStorage.setItem(LEDGERKEY,JSON.stringify(L.slice(0,25)));}catch(e){}}
+function ledgerHtml(){const L=ledgerLoad();if(!L.length)return '<p>No journeys finished yet.</p>';
+  return `<table class="ledger"><tr><th>Car</th><th>Level</th><th>Days</th><th>Against Ramsey</th><th>Cash</th><th>Fame</th></tr>${L.map(r=>`<tr><td>${esc(r.name)} <span class="small">(${esc(r.car)})</span></td><td>${r.level==='pathfinder'?'Pathfinder':'Touring'}</td><td>${r.days}</td><td>${r.vsRamsey<0?`${-r.vsRamsey} days ahead`:r.vsRamsey>0?`${r.vsRamsey} days behind`:'even'}</td><td>${money(r.cash)}</td><td>${r.fame}</td></tr>`).join('')}</table>`;}
+function plateTex(name){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#f2d98e');g.addColorStop(.5,'#c49a45');g.addColorStop(1,'#7a5a22');x.fillStyle=g;x.fillRect(0,0,512,128);
+  x.strokeStyle='#5a3e12';x.lineWidth=6;x.strokeRect(6,6,500,116);x.fillStyle='#3a2810';for(const [px,py] of [[22,22],[490,22],[22,106],[490,106]]){x.beginPath();x.arc(px,py,6,0,7);x.fill();}
+  x.font='italic 56px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(255,240,200,.5)';x.fillText(name,258,68);x.fillStyle='#2a1a08';x.fillText(name,256,66);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t;}
+
 /* ---- the car ---- */
 function wheel(r){const g=new THREE.Group(),spin=new THREE.Group();g.add(spin);
   const tire=new THREE.Mesh(new THREE.TorusGeometry(r-.045,.05,12,40),new THREE.MeshStandardMaterial({color:0x1d1b19,roughness:.95}));tire.rotation.y=Math.PI/2;spin.add(tire);
@@ -3709,6 +3864,7 @@ function buildCar(def){
   // crew
   const roles=(G.sup&&G.sup.crew&&G.sup.crew.length)?G.sup.crew:['mech','nav'];const p1=crewFigure(roles[0]);p1.g.position.set(-dx,-.08,-.5);g.add(p1.g);const p2=crewFigure(roles[1]||'farm');p2.g.position.set(.3,-.04,-1.42);g.add(p2.g);g.userData.crew=[p1,p2];
   buildDriver(g,swSpin,dx,def);
+  {const nm=(S&&S.carName&&!(G.opt&&G.opt.lesson))?S.carName:def.short;const pl=new THREE.Mesh(new THREE.PlaneGeometry(.3,.075),new THREE.MeshStandardMaterial({map:plateTex(nm),metalness:.25,roughness:.45,emissive:0x2a1e08}));pl.position.set(-dx*.12,.85,.468);pl.rotation.y=Math.PI;pl.rotation.x=.12;g.add(pl);}
   return g;
 }
 
@@ -3716,7 +3872,7 @@ function buildCar(def){
 function startScene(C,opt,cb){
   initGL();audioInit();
   if(G.scene)disposeScene(G.scene);
-  const scene=new THREE.Scene();G.scene=scene;G.cfg=C;G.planks=[];G.people=[];G.horses=[];G.traffic=[];G.animals=[];G.trains=[];G.dogs=[];G.chickens=[];G.parked=[];G.plows=[];G.farms=[];G.courtesy=0;G.rude=0;G.vcm=null;G.foot=null;G.honkT=0;G.crowd=null;G.windmills=[];G.water=null;G.riffle=null;G.cb=cb;G.opt=opt;
+  const scene=new THREE.Scene();G.scene=scene;G.cfg=C;G.planks=[];G.people=[];G.horses=[];G.traffic=[];G.animals=[];G.trains=[];G.dogs=[];G.chickens=[];G.parked=[];G.plows=[];G.farms=[];G.courtesy=0;G.rude=0;G.vcm=null;G.foot=null;G.anchors=[];G.railSpots=[];G.brush=[];G.limp=false;G.rimHit=false;G.honkT=0;G.crowd=null;G.windmills=[];G.water=null;G.riffle=null;G.cb=cb;G.opt=opt;
   const def=CARS[opt.carKey||'T'];G.def=def;
   G.sup=S&&!opt.lesson?{water:S.water,planks:S.planks,tackle:S.tackle,gas:S.gas,crew:S.crew}:{water:4,planks:1,tackle:true,gas:def.tank,crew:['mech','farm']};
   const rain=C.rain,L=C.look,skyT=C.snow?'snow':rain?'rain':L.sky;
@@ -3740,7 +3896,7 @@ function startScene(C,opt,cb){
     for(let i=0;i<nC;i++){const m=new THREE.SpriteMaterial({map:ct,transparent:true,depthWrite:false,fog:false,opacity:rain?.95:rand(.7,.95),color:rain?0x8e959a:skyT==='snow'?0xd8dde2:0xffffff});
       const sp=new THREE.Sprite(m);const a=rand(0,6.3),r=rand(400,2600);sp.position.set(B.cx+Math.cos(a)*r,(rain?240:rand(380,720))+B.avg,B.cz+Math.sin(a)*r);const w=rand(380,900)*(rain?1.5:1);sp.scale.set(w,w*rand(.3,.45),1);scene.add(sp);}}
   const carG=buildCar(def);scene.add(carG);G.car=carG;
-  carG.add(G.cam);G.cam.position.set(carG.userData.dx,1.62,-.45);G.look.yaw=0;G.look.pitch=-.11;
+  carG.add(G.cam);G.cam.position.set(carG.userData.dx,1.62,-.45);jobInit();G.look.pitch=-.11;
   // particles
   const PN=800,pg=new THREE.BufferGeometry();G.P={n:PN,pos:new Float32Array(PN*3),col:new Float32Array(PN*3),vel:new Float32Array(PN*3),life:new Float32Array(PN),gr:new Float32Array(PN),i:0};
   pg.setAttribute('position',new THREE.BufferAttribute(G.P.pos,3));pg.setAttribute('color',new THREE.BufferAttribute(G.P.col,3));
@@ -3756,7 +3912,7 @@ function startScene(C,opt,cb){
   const g0=groundAt(G.c.x,G.c.z,s0);G.c.y=g0.h;
   // HUD
   $('#hud-top').innerHTML=`<b>${esc(C.title)}</b>${esc(C.goal)}`;
-  $('#hud-keys').innerHTML=`<kbd>Space</kbd>crank &nbsp; <kbd>W</kbd>throttle &nbsp; <kbd>S</kbd>brake &nbsp; <kbd>A</kbd><kbd>D</kbd>steer<br><kbd>G</kbd>low / high gear &nbsp; <kbd>R</kbd>reverse &nbsp; <kbd>E</kbd>stop motor<br><kbd>F</kbd>pour water &nbsp; <kbd>C</kbd>crew push &nbsp; <kbd>P</kbd>planks &nbsp; <kbd>B</kbd>block &amp; tackle<br><kbd>H</kbd>horn &nbsp; <kbd>M</kbd>sound &nbsp; drag to look, <kbd>V</kbd>ahead &nbsp; <kbd>X</kbd>get out / in &nbsp; <kbd>K</kbd>hide keys &nbsp; <kbd>Esc</kbd>pause`;
+  $('#hud-keys').innerHTML=`<kbd>Space</kbd>crank &nbsp; <kbd>W</kbd>throttle &nbsp; <kbd>S</kbd>brake &nbsp; <kbd>A</kbd><kbd>D</kbd>steer<br><kbd>G</kbd>low / high gear &nbsp; <kbd>R</kbd>reverse &nbsp; <kbd>E</kbd>stop motor<br><kbd>F</kbd>pour water &nbsp; <kbd>C</kbd>crew push &nbsp; <kbd>P</kbd>planks &nbsp; <kbd>B</kbd>block &amp; tackle<br><kbd>H</kbd>horn &nbsp; <kbd>M</kbd>sound &nbsp; drag to look, <kbd>V</kbd>ahead &nbsp; <kbd>X</kbd>get out / in &nbsp; <kbd>E</kbd>use (on foot) &nbsp; <kbd>J</kbd>crew job &nbsp; <kbd>Q</kbd>photograph<br><kbd>K</kbd>hide keys &nbsp; <kbd>Esc</kbd>pause`;
   $('#hud-keys').style.display='';
   $('#hud-lesson').style.display=opt.lesson?'block':'none';$('#hud-say').style.display='none';$('#hud-center').style.display='none';
   $('#pause').classList.remove('on');G.paused=false;
@@ -3781,9 +3937,9 @@ function pourWater(){const c=G.c,s=G.sup;if(Math.abs(c.v)>.5){say('Stop the car 
   if(s.water<1){say('The water cans are empty.',2);return;}if(c.rad>.95&&c.temp<90){say('The radiator is full.',1.6);return;}
   s.water-=1;c.waterUsed+=1;c.rad=1;c.temp=Math.max(40,c.temp-14);c.penalty+=.12;say(`${who('mech')} pours a gallon into the radiator. It hisses and spits.`,2.5);}
 function crewPush(){const c=G.c;if(Math.abs(c.v)>1.2){say('Slow down first.',1.5);return;}if(c.pushT>0)return;if(c.sink<.2&&c.depth<.3&&Math.abs(c.slope)<.06){say('She rolls fine. The crew push is for mud, sand and hills.',2.5);return;}
-  const strong=(G.sup.crew||[]).includes('farm');c.pushT=5;c.pushF=strong?1300:800;c.penalty+=.1;if(S&&!G.opt.lesson)S.fatigue=Math.min(100,S.fatigue+2);
+  const strong=(G.sup.crew||[]).includes('farm');c.pushT=5;c.pushF=(strong?1300:800)*(lvl()==='pathfinder'?.6:1);c.penalty+=.1;if(S&&!G.opt.lesson)S.fatigue=Math.min(100,S.fatigue+2);
   say(strong?'Olaf sets his shoulder to the back of the car. "Now! Give her gas, easy!"':'Everyone out to push. "Now! Easy on the gas!"',3);}
-function layPlanks(){const c=G.c;if(!G.sup.planks){say('You have no planks.',2);return;}if(Math.abs(c.v)>.8){say('Stop to lay planks.',1.5);return;}
+function layPlanks(){const c=G.c;if(!G.sup.planks){say('You have no planks.',2);return;}if(lvl()==='pathfinder'){say('Climb down with X and carry the planks from the rear of the frame to the drive wheels.',3);return;}if(Math.abs(c.v)>.8){say('Stop to lay planks.',1.5);return;}
   const dir=c.gear==='rev'?-1:1;const s0=c.s+dir*(-.5),s1=c.s+dir*7.5;const a=Math.min(s0,s1),b=Math.max(s0,s1);G.planks.push({s0:a,s1:b});c.sink=Math.min(c.sink,.35);c.penalty+=.15;
   const m=new THREE.MeshStandardMaterial({color:0x9c7a4c,roughness:.9});
   for(const side of [-.72,.72]){const mid=(a+b)/2,p=worldAt(mid,side);const h=groundAt(p.x,p.z,Math.round(mid)).h;const pl=new THREE.Mesh(new THREE.BoxGeometry(.32,.05,b-a),m);pl.position.set(p.x,h+.06,p.z);pl.rotation.y=p.a;pl.receiveShadow=true;G.scene.add(pl);}
@@ -3796,7 +3952,7 @@ function toggleFoot(){const c=G.c,car=G.car,u=car.userData;
     G.foot={x:p.x,z:p.z,y:gq.h,h:c.a+G.look.yaw,p:G.look.pitch,bob:0,gi:gq.i};G.scene.add(G.cam);setDriverVisible(false);
     say('You climb down to stretch your legs. W A S D to walk, Shift to hurry, X by the car to climb back in.',3.5);}
   else{const lp=car.worldToLocal(new THREE.Vector3(G.foot.x,G.foot.y+.8,G.foot.z));if(Math.hypot(lp.x,lp.z*.6)>2.6){say('Walk back to the car to climb in.',1.6);return;}
-    G.foot=null;car.add(G.cam);G.cam.position.set(u.dx,1.62,-.45);G.look.yaw=0;G.look.pitch=-.11;setDriverVisible(true);say('Back behind the wheel.',1.2);}
+    G.foot=null;car.add(G.cam);G.cam.position.set(u.dx,1.62,-.45);G.look.yaw=G.yaw0||0;G.look.pitch=-.11;setDriverVisible(true);say('Back behind the wheel.',1.2);}
   for(const k in G.keys)G.keys[k]=false;}
 function updateFoot(dt){const f=G.foot,K=G.keys,c=G.c,car=G.car;const sp=K['shift']?5:1.8;
   const mv=((K['w']||K['arrowup'])?1:0)-((K['s']||K['arrowdown'])?1:0),st=((K['d']||K['arrowright'])?1:0)-((K['a']||K['arrowleft'])?1:0);
@@ -3808,7 +3964,7 @@ function updateFoot(dt){const f=G.foot,K=G.keys,c=G.c,car=G.car;const sp=K['shif
   const gq=groundAt(f.x,f.z,f.gi);f.y=lerp(f.y,gq.h-Math.min(gq.depth,.5)*.0,Math.min(1,dt*12));
   G.cam.position.set(f.x,f.y+1.6+(L>0?Math.sin(f.bob*2)*.025:0),f.z);G.cam.rotation.set(f.p,f.h+Math.PI,0,'YXZ');
   if(L>0&&AU.ctx&&AU.on&&Math.floor(f.bob/Math.PI)!==f.lastStep){f.lastStep=Math.floor(f.bob/Math.PI);noiseBurst(gq.depth>.05?700:420,1.5,.1,.07);}}
-function useTackle(){const c=G.c;if(!G.sup.tackle){say('You have no block and tackle.',2);return;}if(Math.abs(c.v)>.8||c.pushT>0)return;if(c.sink<.35&&c.depth<.3){say('She is not stuck. The block and tackle hauls a mired car out.',2.5);return;}
+function useTackle(){const c=G.c;if(!G.sup.tackle){say('You have no block and tackle.',2);return;}if(lvl()==='pathfinder'){say('Climb down with X, take the rope from under the rear seat and tie it off to a pole, post or tree.',3);return;}if(Math.abs(c.v)>.8||c.pushT>0)return;if(c.sink<.35&&c.depth<.3){say('She is not stuck. The block and tackle hauls a mired car out.',2.5);return;}
   const anchors=G.cfg.farm||G.cfg.type==='ford'||G.cfg.type==='lesson'||G.cfg.type==='grade';if(!anchors){say('Nothing out here to anchor the rope to.',2);return;}
   c.pushT=7;c.pushF=1900;c.penalty+=.25;say(`${who('farm')} runs the rope to a fence post. Everyone hauls on the falls.`,3);}
 function togglePause(){if(!G.running)return;G.paused=!G.paused;const p=$('#pause');p.classList.toggle('on',G.paused);
@@ -3840,7 +3996,7 @@ function physics(dt){
   const traction=mu*N*.55*(1-c.sink*.35);
   let drive=power,spin=0;if(drive>traction&&drive>0){spin=(drive-traction)/drive;drive=traction*.85;}c.spin=spin;
   const dir=c.gear==='rev'?-1:1;let F=drive*dir;
-  if(c.pushT>0&&Math.abs(c.v)>1.6){c.pushT=0;say('She is rolling. The crew climbs back aboard.',2);}if(c.pushT>0){c.pushT-=dt;F+=c.pushF*(c.gear==='rev'?-1:1);if(spin<.15)c.sink=Math.max(0,c.sink-dt*.22);}
+  if(c.pushT>0&&Math.abs(c.v)>1.6){c.pushT=0;say('She is rolling. The crew climbs back aboard.',2);}if(c.pushT>0){c.pushT-=dt;F+=c.pushF*(c.pushDir||(c.gear==='rev'?-1:1));if(c.pushT<=0)c.pushDir=null;if(spin<.15)c.sink=Math.max(0,c.sink-dt*.22);}
   const depth=gq.depth;
   const crr=sp.crr+c.sink*.3+(depth>.05?depth*.12:0);
   const roll=crr*N,grade=def.mass*9.81*slope/Math.sqrt(1+slope*slope),aero=.35*c.v*Math.abs(c.v),water=depth>.12?140*depth*c.v*Math.abs(c.v):0;
@@ -3940,6 +4096,7 @@ function loop(){
   car.userData.sw.rotation.z=c.steer*2.6;
   G.cam.rotation.set(G.look.pitch,Math.PI+G.look.yaw,0,'YXZ');
   if(G.foot)updateFoot(dt);
+  updateJobs(dt);
   // sun follows
   {const fo=G.foot||c;G.sun.position.set(fo.x+G.sunDir.x*110,fo.y+G.sunDir.y*110,fo.z+G.sunDir.z*110);G.sun.target.position.set(fo.x,fo.y,fo.z);G.sky.position.set(fo.x,0,fo.z);}
   // particles
@@ -3969,6 +4126,7 @@ function loop(){
   G.R.render(G.scene,G.cam);
 }
 function endScene(ok,reason){
+  ['#hud-job','#hud-prompt','#hud-compass'].forEach(q=>{const e=$(q);if(e)e.style.display='none';});
   if(G.foot){G.foot=null;G.car.add(G.cam);setDriverVisible(true);}
   const c=G.c,C=G.cfg;G.running=false;G.floodT=0;audioOff();
   const hours=c.t*20/3600+c.penalty;const r={ok,auto:false,hours,cost:0,springs:Math.round(c.springDmg),engine:Math.round(c.engDmg),water:c.waterUsed,fame:ok?2:0,courtesy:Math.min(3,G.courtesy||0),rude:G.rude||0,note:'',gas:Math.max(0,(G.sup&&S?S.gas-G.sup.gas:0))};
@@ -3995,7 +4153,7 @@ function endScene(ok,reason){
 
 /* ================= BOOT ================= */
 initTitle();initSetup();
-window.__o2o={get S(){return S;},G,N,startScene,sceneCfg,TOTAL,startDay,renderMap};
+window.__o2o={get S(){return S;},G,N,startScene,sceneCfg,TOTAL,startDay,renderMap,newGame,jobs:{startPuncture,startMud,interact,crewFinish,snapPhoto,jobSpots,updateJobs}};
 }
 </script>
 </body>
