@@ -24,3 +24,14 @@ Each region has its own 3D landscape. "Take the wheel" on the journal drives a s
 Open `index.html` in a desktop browser. It needs an internet connection for three.js (cdnjs) and the fonts (Google Fonts). Keyboard and mouse recommended.
 
 By Tov Binyamin Brog.
+
+## Realism pass 2
+
+- Trees carry leaf and needle cards with alpha-cut textures, so their shadows dapple the road.
+- Grass grows on the crown between the ruts; loose stones lie along the shoulders.
+- New England walls are stacked from smaller fieldstones in two courses with a capstone row.
+- Each scene runs at an hour of the day, with sun angle, warmth and shadow length to match.
+- Cars and wagons raise dust plumes on dry roads.
+- The cockpit adds a louvered hood with a brass hinge, curved fenders, tufted leather and a floorboard with pedals, plus a Model T spark and throttle quadrant.
+- The running boards carry a spare tire, a toolbox and a Prest-O-Lite acetylene tank.
+- Wind, gravel crunch and birdsong play under the engine.
