@@ -2157,7 +2157,7 @@ function setupInit(){
     if(i>=0)SETUP.crew.splice(i,1);else{SETUP.crew.push(k);if(SETUP.crew.length>2)SETUP.crew.shift();}setupInit();});
   const dc=$('#dateCards');dc.innerHTML=STARTS.map((s,i)=>`<button class="card ${SETUP.start===i?'sel':''}" data-d="${i}"><b>${s.label}</b>${s.note}</button>`).join('');
   dc.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{SETUP.start=+b.dataset.d;setupInit();});
-  const LV=[{k:'touring',t:'Touring',d:'One key fixes most troubles. When you walk, a compass points to the tools you need.'},{k:'pathfinder',t:'Pathfinder',d:'Punctures and mud are jobs on foot: fetch the tools, carry them, do each step. No compass. The crew can finish a job once you have done it by hand.'}];
+  const LV=[{k:'touring',t:'Touring',d:'One key fixes most troubles, and J sends your best hand to do a job at double speed. When you walk, a compass points to the tools you need.'},{k:'pathfinder',t:'Pathfinder',d:'Punctures, mud, boil-overs and fords are jobs on foot: fetch the tools, carry them, do each step. No compass. Hand a job to a companion with J and watch; a green hand is slow and may botch it.'}];
   const lc=$('#levelCards');lc.innerHTML=LV.map(l=>`<button class="card ${SETUP.level===l.k?'sel':''}" data-lv="${l.k}"><b>${l.t}</b>${l.d}</button>`).join('');
   lc.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{SETUP.level=b.dataset.lv;setupInit();});
   const nm=$('#carName');nm.value=SETUP.carName;nm.oninput=()=>{SETUP.carName=nm.value;};
@@ -2334,11 +2334,13 @@ function arrive(){
     if(need>.5&&S.cash>=cost){S.gas=S.gasCap;S.cash-=cost;line+=` Filled ${need.toFixed(1)} gal of gasoline (${money(cost)}).`;}
     if(S.water<S.waterCap){S.water=S.waterCap;line+=' Filled the water cans.';}}
   if(has('corr')&&n.size>=2){S.cash+=4;line+=' Doyle wired a dispatch to the papers (+$4).';}
+  if(!S.dog&&['iowa','prairie','platte','ohio'].includes(curRegion())&&n.size<=2&&chance(.22)){const dn=pick(['Rags','Buster','Shep','Patch','Duke','Biscuit']);S.dog={name:dn};line+=` A stray dog followed the car out of town and would not go home. We named him ${dn}.`;}
   if(T)tlog(line);
   if(!S.next&&T){tlog('Here the road divides. We stopped to decide which way to go.');T.hours=0;}
   return 'ok';
 }
 function events(ter,wet,step){
+  checkFaults();
   const T=S.today,c=car(),reg=curReg(),r=ROUGH[ter]*(T.mode==='hard'?1.4:1);
   // puncture
   if(chance(.024*step*r*(1+(100-S.tires)/50))){S.stats.punct++;
@@ -2600,10 +2602,11 @@ function initGL(){
   const K=G.keys;
   window.addEventListener('keydown',e=>{if(!G.running)return;const k=e.key.toLowerCase();
     if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+    if(G.choose){if(k==='1'||k==='2'){const r=G.choose[+k-1];if(r)startCrewJob(r);}if(['1','2','escape'].includes(k)){G.choose=null;$('#hud-prompt').style.display='none';}return;}
     if(k==='escape'){togglePause();return;}
     if(G.paused)return;
     K[k]=true;if(e.repeat)return;
-    if(k==='x'){toggleFoot();return;}if(k==='q'){snapPhoto();return;}if(k==='j'){crewFinish();return;}if(G.foot){if(k==='e')interact();if(!['h','m','k'].includes(k))return;}
+    if(k==='x'){toggleFoot();return;}if(k==='q'){snapPhoto();return;}if(k==='j'){crewChoose();return;}if(G.foot){if(k==='e')interact();if(!['h','m','k'].includes(k))return;}
     if(k===' ')crank();else if(k==='g')shiftLow();else if(k==='r')shiftRev();else if(k==='e')stopEngine();else if(k==='f')pourWater();
     else if(k==='c')crewPush();else if(k==='p')layPlanks();else if(k==='b')useTackle();else if(k==='h'){honk();G.honkT=G.c.t;const c=G.c;if(G.cfg.type==='market'&&c.honkCD<=0){c.honkCD=1.4;c.cheers=Math.min(14,c.cheers+1);say(pick(['Hats in the air all along the curb!','A cheer rolls up the street.','Somebody starts a brass band playing.','Newsboys run alongside, shouting the news.']),1.8);}}else if(k==='m'){AU.on=!AU.on;say(AU.on?'Sound on.':'Sound off.',1.5);}
     else if(k==='v'){G.look.yaw=G.yaw0||0;G.look.pitch=-.11;}else if(k==='k'){const e2=$('#hud-keys');e2.style.display=e2.style.display==='none'?'':'none';}});
@@ -3634,7 +3637,7 @@ function ITEM(k){const sd=carSd(),s=sideName(sd),o=sideName(-sd);return {
   tube:{name:'a spare tube',where:`toolbox, ${s} running board`},patch:{name:'the patch kit',where:`toolbox, ${s} running board`},
   pump:{name:'the tire pump',where:`under the front seat, ${o} side`},grass:{name:'an armful of grass',where:'any grassy ground off the road'},
   planks:{name:'the planks',where:'under the rear of the frame'},rope:{name:'the rope and blocks',where:`under the rear seat, ${s} side`},
-  rail:{name:'a fence rail',where:'a rail fence along the road'},brush:{name:'an armful of brush',where:'brush or trees off the road'}}[k];}
+  rail:{name:'a fence rail',where:'a rail fence along the road'},brush:{name:'an armful of brush',where:'brush or trees off the road'},can:{name:'a full water can',where:'rear of the car'},ecan:{name:'an empty water can',where:'rear of the car'},oilcloth:{name:'the oilcloth',where:`toolbox, ${s} running board`},stick:{name:'a stick',where:'brush or trees by the bank'}}[k];}
 function canCrewFinish(kind){return lvl()==='touring'||(S&&S.handJobs&&S.handJobs[kind]);}
 function jobInit(){G.flat=null;G.flatDone=false;G.flatDist=0;G.job=null;G.hands=[];G.act=null;G.rope=null;G.stuckT=0;G.freeT=0;
   G.yaw0=-(Math.sign(G.car.userData.dx)||1)*.087;G.look.yaw=G.yaw0;
@@ -3646,15 +3649,15 @@ function startPuncture(){const c=G.c;const wi=Math.floor(rand(0,4));G.flat=wi;G.
   const ti=tubeItem();const tl=ti==='tube'?'Fit a spare tube':ti==='patch'?'Patch the tube':'Stuff the tire with grass';
   G.job={kind:'puncture',wheel:wi,i:0,placed:[],byHand:false,steps:[{label:'Jack up the axle',item:'jack',dur:2.5},{label:'Pry the tire off the rim',item:'irons',dur:3.5},{label:tl,item:ti,dur:3.5},
     ...(ti==='grass'?[]:[{label:'Pump the tire up',item:'pump',dur:4.5}]),{label:'Lower the jack and stow the tools',item:null,dur:2}],title:`Puncture, ${sideName(sx)} ${fr} wheel`};
-  say(`Bang! A puncture on the ${sideName(sx)} ${fr} wheel. Stop and climb down with X.`+(canCrewFinish('puncture')?' Or press J and let the crew change it.':''),5);}
-function finishPuncture(byCrew){const J=G.job,c=G.c,w=G.car.userData.wheels[J.wheel];w.scale.set(1,1,1);w.position.y+=.055;G.flat=null;
+  say(`Bang! A puncture on the ${sideName(sx)} ${fr} wheel. Stop and climb down with X, or press J to hand it to the crew.`,5);}
+function finishPuncture(byCrew,quiet){const J=G.job,c=G.c,w=G.car.userData.wheels[J.wheel];w.scale.set(1,1,1);w.position.y+=.055;G.flat=null;
   const it=J.steps[2].item;if(S&&!G.opt.lesson){if(it==='tube')S.tubes=Math.max(0,S.tubes-1);else if(it==='patch')S.patches=Math.max(0,S.patches-1);else{S.tires=Math.max(0,S.tires-20);G.limp=true;}S.stats.punct++;}
-  if(byCrew){c.penalty+=it==='grass'?.6:.9;say(`${who('mech')} and the crew change the tube while you stretch your legs. Back on the road.`,3.5);}
+  if(quiet){}else if(byCrew){c.penalty+=it==='grass'?.6:.9;say(`${who('mech')} and the crew change the tube while you stretch your legs. Back on the road.`,3.5);}
   else{c.penalty+=.2;if(S){S.handJobs=S.handJobs||{};S.handJobs.puncture=true;}say(it==='grass'?'Stuffed with grass. She will crawl to the next town.':'The tire is up and the tools are stowed. Climb in with X.',3.5);}
   G.hands=[];G.job=null;}
 /* ---- mud ---- */
 function startMud(){G.job={kind:'mud',title:'Stuck fast',byHand:false,laid:0};
-  if(lvl()==='pathfinder')say('Stuck fast. Climb down with X: lay planks, rails or brush under the drive wheels, rig the rope to a post, or fetch a farmer\'s team.'+(canCrewFinish('mud')?' J: crew frees her.':''),6);}
+  if(lvl()==='pathfinder')say('Stuck fast. Climb down with X: lay planks, rails or brush under the drive wheels, rig the rope to a post, or fetch a farmer\'s team. J hands it to the crew.',6);}
 function endMud(){const J=G.job;if(J&&J.byHand&&S){S.handJobs=S.handJobs||{};S.handJobs.mud=true;}if(G.rope){G.scene.remove(G.rope);G.rope=null;}G.job=null;G.hands=[];say('She is free!',2);}
 function wedgeUnderWheel(sx,what){const c=G.c,J=G.job;const lp=new THREE.Vector3(sx*.74,0,-1.15);const p=G.car.localToWorld(lp.clone());const gq=groundAt(p.x,p.z,c.i);
   const s0=gq.s-1.6,s1=gq.s+2.2;G.planks.push({s0,s1});c.sink=Math.max(0,c.sink-(what==='planks'?.7:.32));c.penalty+=.08;J.byHand=true;J.laid++;
@@ -3667,7 +3670,7 @@ function rigRope(a){const c=G.c;const ap=new THREE.Vector3(a.x,groundAt(a.x,a.z,
   const g=new THREE.BufferGeometry().setFromPoints([ap,ap]);G.rope=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xc8b48a}));G.rope.userData.a=ap;G.scene.add(G.rope);
   say(`Rope tied off to the ${a.k==='pole'?'telegraph pole':a.k==='post'?'fence post':'tree'}. The crew hauls on the falls!`,3);}
 function askTeam(){const c=G.c;if(S&&S.cash<2){say('The farmer wants two dollars, and you are short.',2.5);return;}if(S)S.cash-=2;c.penalty+=.8;c.pushDir=null;c.pushT=10;c.pushF=2600;G.job.byHand=true;
-  say('The farmer brings his team down and hitches them to the front axle. Two dollars well spent.',3.5);}
+  say('The farmer brings his team down and hitches them to the front axle. Two dollars well spent.',3.5);spawnTeam();}
 /* ---- spots ---- */
 function L2W(x,y,z){return G.car.localToWorld(new THREE.Vector3(x,y,z));}
 function jobSpots(){const J=G.job,c=G.c,sd=carSd(),out=[];if(!J)return out;const need=neededItems();
@@ -3678,6 +3681,17 @@ function jobSpots(){const J=G.job,c=G.c,sd=carSd(),out=[];if(!J)return out;const
     if(st){const ok=!st.item||G.hands.includes(st.item);out.push({pos,glint:ok,label:ok?`E: ${st.label.toLowerCase()}`:`Needs ${ITEM(st.item).name} (${ITEM(st.item).where})`,dur:ok?st.dur:0,
       act:ok?()=>{if(st.item){G.hands.splice(G.hands.indexOf(st.item),1);}J.i++;J.byHand=true;if(J.i>=J.steps.length)finishPuncture(false);}:null});}
     if(need.includes('grass')&&!G.hands.includes('grass')&&G.foot){const gq=groundAt(G.foot.x,G.foot.z,G.foot.gi);if(Math.abs(gq.lat)>G.cfg.rw+1.2)out.push({pos:new THREE.Vector3(G.foot.x,G.foot.y,G.foot.z),label:'E: pull an armful of grass',dur:2,act:()=>G.hands.push('grass'),near:true});}}
+  else if(J.kind==='boil'){const cs=L2W(-sd*1.1,0,-1.9);
+    if(!J.hasWater&&!G.hands.includes('can')&&!G.hands.includes('ecan'))out.push({pos:cs,glint:true,label:G.hands.length>=2?'Your hands are full':G.sup.water>=1?'E: take a full water can':'E: take an empty can',act:G.hands.length>=2?null:()=>{G.hands.push(G.sup.water>=1?'can':'ecan');clickSnd();}});
+    if(G.hands.includes('ecan')&&G.foot){const src=waterSourceNear(G.foot);if(src)out.push({pos:new THREE.Vector3(G.foot.x,G.foot.y,G.foot.z),near:true,label:`E: fill the can at ${src}`,dur:3,act:()=>{G.hands[G.hands.indexOf('ecan')]='can';J.fromStream=true;}});}
+    if(G.hands.includes('can'))J.hasWater=true;
+    const rp=L2W(0,0,2.4);if(G.hands.includes('can')){const hot=c.temp>=88;out.push({pos:rp,glint:true,label:hot?'E: open the radiator cap (she is still very hot)':'E: pour the water into the radiator',dur:hot?.5:3,
+      act:()=>{if(hot){c.penalty+=.2;noiseBurst(4000,1,.5,.6);say('Scalded! A jet of steam from the cap. Wait for her to cool.',3);return;}G.hands.splice(G.hands.indexOf('can'),1);if(J.fromStream){c.rad=1;c.temp=Math.max(40,c.temp-22);}else coolRadiator(true);
+        c.penalty+=.1;if(S){S.handJobs=S.handJobs||{};S.handJobs.boil=true;}say('She drinks it down with a hiss. Ready to go.',2.5);G.job=null;G.hands=[];}});}}
+  else if(J.kind==='ford'){if(!G.coilCovered&&!G.hands.includes('oilcloth'))src('toolbox',['oilcloth'],L2W(sd*1.2,0,-.55),'the toolbox');
+    if(G.hands.includes('oilcloth'))out.push({pos:L2W(sd*1.15,0,1.0),glint:true,label:'E: wrap the coil box in oilcloth',dur:2.5,act:()=>{G.hands.splice(G.hands.indexOf('oilcloth'),1);G.coilCovered=true;say('The coil box is wrapped tight. Water will have a harder time drowning her.',3);}});
+    if(G.foot&&!G.depthChecked){const fp=new THREE.Vector3(G.foot.x,0,G.foot.z);if(!G.hands.includes('stick')&&G.hands.length<2){let b=null,bd=3.2;for(const q of G.brush){const d=Math.hypot(q.x-fp.x,q.z-fp.z);if(d<bd){bd=d;b=q;}}if(b)out.push({pos:new THREE.Vector3(b.x,0,b.z),label:'E: cut a sounding stick',dur:1.5,act:()=>G.hands.push('stick')});}
+      if(G.hands.includes('stick')){const gq=groundAt(G.foot.x,G.foot.z,G.foot.gi);if(gq.depth>.12)out.push({pos:fp,near:true,label:'E: sound the depth with the stick',dur:2.5,act:()=>{G.depthChecked=true;G.hands.splice(G.hands.indexOf('stick'),1);say(fordReport(),4);}});}}}
   else if(J.kind==='mud'){
     if(G.sup.planks&&!J.planksUsed&&!G.hands.includes('planks'))out.push({pos:L2W(0,0,-2.35),glint:true,label:G.hands.length?'Put down what you carry to take the planks':'E: take the planks',act:G.hands.length?null:()=>{G.hands.push('planks');clickSnd();}});
     if(G.sup.tackle&&!J.ropeUsed&&!G.hands.includes('rope'))out.push({pos:L2W(sd*1.2,0,-1.35),glint:true,label:G.hands.length>=2?'Your hands are full':'E: take the rope and blocks',act:G.hands.length>=2?null:()=>{G.hands.push('rope');clickSnd();}});
@@ -3688,9 +3702,9 @@ function jobSpots(){const J=G.job,c=G.c,sd=carSd(),out=[];if(!J)return out;const
       if(G.hands.length<2){const r=near(G.railSpots,1.8);if(r)out.push({pos:new THREE.Vector3(r.x,0,r.z),label:'E: pull a rail off the fence',dur:2,act:()=>{G.hands.push('rail');noiseBurst(500,2,.3,.1);}});
         const b=near(G.brush,1.8);if(b)out.push({pos:new THREE.Vector3(b.x,0,b.z),label:'E: cut an armful of brush',dur:2.5,act:()=>{G.hands.push('brush');noiseBurst(1800,1,.2,.15);}});}
       if(G.hands.includes('rope')){const a=near(G.anchors,1.9);if(a){const dc=Math.hypot(a.x-c.x,a.z-c.z);out.push({pos:new THREE.Vector3(a.x,0,a.z),glint:true,label:dc>27?'Too far: the rope reaches 30 yards':`E: tie the rope off to the ${a.k==='pole'?'telegraph pole':a.k==='post'?'post':'tree'}`,dur:dc>27?0:3,act:dc>27?null:()=>{J.ropeUsed=true;rigRope(a);}});}}
-      const f=near(G.farms,9);if(f&&!J.teamUsed)out.push({pos:new THREE.Vector3(f.x,0,f.z),glint:true,label:'E: ask the farmer for his team ($2)',dur:3,act:()=>{J.teamUsed=true;askTeam();}});}}
+      const f=near(G.farms,10);if(f&&!J.teamUsed)out.push({pos:new THREE.Vector3(G.foot.x,0,G.foot.z),near:true,label:'E: ask the farmer for his team ($2)',dur:3,act:()=>{J.teamUsed=true;askTeam();}});}}
   return out;}
-function neededItems(){const J=G.job;if(!J)return [];if(J.kind==='puncture')return J.steps.slice(J.i).map(s=>s.item).filter(Boolean);
+function neededItems(){const J=G.job;if(!J)return [];if(J.kind==='puncture')return J.steps.slice(J.i).map(s=>s.item).filter(Boolean);if(J.kind==='ford')return G.coilCovered?[]:['oilcloth'];if(J.kind==='boil')return [];
   const n=[];if(G.sup.planks&&!J.planksUsed)n.push('planks');if(G.sup.tackle&&!J.ropeUsed)n.push('rope');return n;}
 function clickSnd(){noiseBurst(1200,3,.25,.05);}
 function interact(){if(G.act||!G.foot)return;const sp=G.nearSpot;if(!sp||!sp.act)return;if(sp.dur){G.act={sp,t:0,t0:performance.now(),dur:sp.dur,x:G.foot.x,z:G.foot.z};}else sp.act();}
@@ -3699,11 +3713,14 @@ function crewFinish(){const J=G.job;if(!J){say('Nothing needs fixing just now.',
   if(J.kind==='puncture'){if(Math.abs(G.c.v)>.8){say('Stop the car first.',1.5);return;}finishPuncture(true);}
   else{const c=G.c;c.sink=.15;c.pushDir=null;c.pushT=4;c.pushF=1600;c.penalty+=.5;say('The crew digs out the wheels and shoves. She rolls!',3);G.job.byHand=false;}}
 /* ---- per-frame ---- */
-function updateJobs(dt){const c=G.c,J0=G.job;
+function updateJobs(dt){const c=G.c,J0=G.job;updateAnimals(dt);updateTeam(dt);updateCrewJob(dt);updateDog(dt);
+  G.liftV=lerp(G.liftV||0,(G.job&&G.job.kind==='puncture'&&(G.job.i>=1||(G.cjob&&G.cjob.phase!=='walk')))?1:0,Math.min(1,dt*2.5));
+  if(!G.job&&c.temp>=100&&!G.opt.lesson&&!G.boilJobT){G.boilJobT=1;startBoil();}if(c.temp<90)G.boilJobT=0;
+  if(G.job&&G.job.kind==='ford'&&G.cfg.river&&c.s>G.cfg.river.s1+4){G.job=null;G.hands=[];}
   if(G.flat!=null){if(Math.abs(c.v)>2.4)c.v*=1-dt*1.6;if(Math.abs(c.v)>.5){G.flatDist+=Math.abs(c.v)*dt;if(G.flatDist>80&&!G.rimHit){G.rimHit=true;if(S&&!G.opt.lesson)S.tires=Math.max(0,S.tires-15);say('Driving on the flat is cutting the tire to ribbons.',3);}if(chance(dt*Math.abs(c.v)*.8))noiseBurst(140,1,.25,.06);}}
   if(G.limp&&Math.abs(c.v)>6)c.v*=1-dt*1.2;
   if(!G.job&&!G.flatDone&&!G.opt.lesson&&G.cfg.type!=='market'&&Math.abs(c.v)>3&&c.s>40&&!G.foot){const rate={poor:.0007,dirt:.0005,desert:.0005,mountain:.0006,sand:.0003,macadam:.00018,ballast:.0005}[G.curSurf]||0;if(Math.random()<rate*Math.abs(c.v)*dt*1.4)startPuncture();}
-  if(!G.job&&c.sink>=.9&&!G.opt.lesson){G.stuckT+=dt;if(G.stuckT>.4)startMud();}else if(!G.job)G.stuckT=0;
+  if((!G.job||G.job.optional)&&c.sink>=.9&&!G.opt.lesson){G.stuckT+=dt;if(G.stuckT>.4)startMud();}else if(!G.job)G.stuckT=0;
   if(G.job&&G.job.kind==='mud'){if(c.sink<.15&&Math.abs(c.v)>1.2){G.freeT+=dt;if(G.freeT>.8)endMud();}else G.freeT=0;}
   if(G.rope){if(c.pushT<=0){G.scene.remove(G.rope);G.rope=null;}else{const h=toWorld(0,.5,c.pushDir<0?-1.9:1.9);G.rope.geometry.setFromPoints([h,G.rope.userData.a]);}}
   // spots, prompt, glints
@@ -3711,7 +3728,7 @@ function updateJobs(dt){const c=G.c,J0=G.job;
   if(G.foot)for(const s of spots){const d=s.near?0:(s.pos.x-G.foot.x)**2+(s.pos.z-G.foot.z)**2;if(d<bd){bd=d;best=s;}}
   G.nearSpot=best;
   if(G.act){const A=G.act;if(!G.foot||Math.hypot(G.foot.x-A.x,G.foot.z-A.z)>1.2){G.act=null;}else{A.t=(performance.now()-A.t0)/1000;if(A.t>=A.dur){G.act=null;A.sp.act&&A.sp.act();}}}
-  const pr=$('#hud-prompt');if(G.act){pr.style.display='block';pr.innerHTML=`${esc(G.act.sp.label.replace(/^E: /,''))}<div class="pb"><b style="width:${Math.min(100,G.act.t/G.act.dur*100)}%"></b></div>`;}
+  const pr=$('#hud-prompt');if(G.choose){}else if(G.act){pr.style.display='block';pr.innerHTML=`${esc(G.act.sp.label.replace(/^E: /,''))}<div class="pb"><b style="width:${Math.min(100,G.act.t/G.act.dur*100)}%"></b></div>`;}
   else if(best){pr.style.display='block';pr.textContent=best.label;}else pr.style.display='none';
   const gl=spots.filter(s=>s.glint&&!s.near);const pf=lvl()==='pathfinder';let gi=0;
   for(const s of gl){if(gi>=G.glints.length)break;const d=G.foot?Math.hypot(s.pos.x-G.foot.x,s.pos.z-G.foot.z):99;if(pf&&d>9)continue;const g=G.glints[gi++];g.visible=true;
@@ -3724,12 +3741,16 @@ function updateJobs(dt){const c=G.c,J0=G.job;
   // checklist
   const jb=$('#hud-job');if(!G.job){jb.style.display='none';}else{const J=G.job;let h=`<b>${esc(J.title)}</b>`;
     if(J.kind==='puncture')h+=J.steps.map((s,k)=>`<div class="${k<J.i?'done':k===J.i?'cur':''}">${k<J.i?'&#10003;':k===J.i?'&#9656;':'&middot;'} ${esc(s.label)}${s.item&&k>=J.i?`<i>${esc(ITEM(s.item).name)}: ${esc(ITEM(s.item).where)}</i>`:''}</div>`).join('');
+    else if(J.kind==='boil'){const c2=G.c;h+=`<div class="${c2.temp<88?'done':'cur'}">${c2.temp<88?'&#10003;':'&#9656;'} Let her cool (now ${Math.round(c2.temp)}&deg;, open below 88&deg;)</div>`;
+      h+=`<div class="${J.hasWater?'done':'cur'}">${J.hasWater?'&#10003;':'&#9656;'} Get water<i>${G.sup.water>=1?'water cans: rear of the car':'cans are empty: fill one at a stream, windmill tank or farm pump'}</i></div><div class="cur">&#9656; Pour it into the radiator<i>front of the car</i></div>`;}
+    else if(J.kind==='ford'){h+=`<div class="${G.depthChecked?'done':'cur'}">${G.depthChecked?'&#10003;':'&middot;'} Wade in and sound the depth<i>a stick: brush or trees by the bank</i></div><div class="${G.coilCovered?'done':'cur'}">${G.coilCovered?'&#10003;':'&middot;'} Wrap the coil box in oilcloth<i>oilcloth: toolbox; coil box: front of the car</i></div><div class="hand">Both are optional. Then cross between the stakes.</div>`;}
     else{h+=`<div class="cur">Free the drive wheels, any way you can:</div>`;
       if(G.sup.planks&&!J.planksUsed)h+=`<div>&middot; Planks <i>${esc(ITEM('planks').where)}</i></div>`;
       h+=`<div>&middot; Fence rails or brush <i>along the road</i></div>`;if(G.sup.tackle&&!J.ropeUsed)h+=`<div>&middot; Block and tackle <i>rope ${esc(ITEM('rope').where)}; tie to a pole, post or tree within 30 yd</i></div>`;
       if(G.farms.length&&!J.teamUsed)h+=`<div>&middot; A farmer's team <i>at a farmhouse, $2</i></div>`;h+=`<div>&middot; C: crew push, weaker in this mud</div>`;}
     h+=`<div class="hand">In hand: ${G.hands.length?G.hands.map(x=>esc(ITEM(x).name)).join(', '):'nothing'}</div>`;
-    h+=`<div class="hand">${G.foot?'':'X: climb down &nbsp; '}${canCrewFinish(J.kind)?'J: let the crew do it':'J: unlocks after you do it by hand'}</div>`;jb.innerHTML=h;jb.style.display='block';}}
+    if(G.cjob)h+=`<div class="cur">${esc(CREW[G.cjob.role].who.split(' ')[0])} (${SKN[G.cjob.lv]}) is ${G.cjob.phase==='work'?'at work: '+Math.min(100,Math.round(G.cjob.wt/G.cjob.work*100))+'%':G.cjob.phase==='back'?'climbing back aboard':'fetching what is needed'}</div>`;
+    h+=`<div class="hand">${G.foot?'':'X: climb down &nbsp; '}${G.cjob?'':'J: hand it to the crew'}</div>`;jb.innerHTML=h;jb.style.display='block';}}
 /* ---- camera ---- */
 function snapPhoto(){const c=G.c;if(!G.foot&&Math.abs(c.v)>.6){say('Stop the car to take a photograph.',1.5);return;}
   G.R.render(G.scene,G.cam);let url;try{const src=G.R.domElement,w=360,h=Math.round(w*src.height/src.width),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(src,0,0,w,h);url=cv.toDataURL('image/jpeg',.72);}catch(e){url=null;}
@@ -3751,6 +3772,126 @@ function ledgerHtml(){const L=ledgerLoad();if(!L.length)return '<p>No journeys f
 function plateTex(name){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#f2d98e');g.addColorStop(.5,'#c49a45');g.addColorStop(1,'#7a5a22');x.fillStyle=g;x.fillRect(0,0,512,128);
   x.strokeStyle='#5a3e12';x.lineWidth=6;x.strokeRect(6,6,500,116);x.fillStyle='#3a2810';for(const [px,py] of [[22,22],[490,22],[22,106],[490,106]]){x.beginPath();x.arc(px,py,6,0,7);x.fill();}
   x.font='italic 56px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(255,240,200,.5)';x.fillText(name,258,68);x.fillStyle='#2a1a08';x.fillText(name,256,66);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t;}
+
+/* ======== COLLISIONS ======== */
+function colInit(){G.colGrid=new Map();G.colCell=10;}
+function colAdd(o){const C=G.colCell,r=o.R;for(let ix=Math.floor((o.x-r)/C);ix<=Math.floor((o.x+r)/C);ix++)for(let iz=Math.floor((o.z-r)/C);iz<=Math.floor((o.z+r)/C);iz++){const k=ix+','+iz;let a=G.colGrid.get(k);if(!a){a=[];G.colGrid.set(k,a);}a.push(o);}}
+function colCircle(x,z,r){colAdd({t:'c',x,z,r,R:r});}
+function colBox(x,z,a,hw,hd){colAdd({t:'b',x,z,a,hw,hd,ca:Math.cos(a),sa:Math.sin(a),R:Math.hypot(hw,hd)});}
+function colQuery(x,z,r){const C=G.colCell,out=new Set();for(let ix=Math.floor((x-r)/C);ix<=Math.floor((x+r)/C);ix++)for(let iz=Math.floor((z-r)/C);iz<=Math.floor((z+r)/C);iz++){const a=G.colGrid.get(ix+','+iz);if(a)for(const o of a)out.add(o);}return out;}
+/* push a circle out of everything it overlaps; returns {x,z,hit} */
+function colResolve(x,z,r,extra){let hit=false;const list=[...colQuery(x,z,r+2),...(extra||[])];
+  for(let it=0;it<2;it++)for(const o of list){if(o.t==='c'){const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz),m=r+o.r;if(d<m&&d>1e-4){x=o.x+dx/d*m;z=o.z+dz/d*m;hit=true;}}
+    else{const dx=x-o.x,dz=z-o.z;const lx=dx*o.ca-dz*o.sa,lz=dx*o.sa+dz*o.ca;const cx=clamp(lx,-o.hw,o.hw),cz=clamp(lz,-o.hd,o.hd);let ex=lx-cx,ez=lz-cz,d=Math.hypot(ex,ez);
+      if(d<r){let nx,nz,pen;if(d>1e-4){nx=ex/d;nz=ez/d;pen=r-d;}else{const px=o.hw-Math.abs(lx),pz=o.hd-Math.abs(lz);if(px<pz){nx=Math.sign(lx)||1;nz=0;pen=px+r;}else{nx=0;nz=Math.sign(lz)||1;pen=pz+r;}}
+        const wx=nx*o.ca+nz*o.sa,wz=-nx*o.sa+nz*o.ca;x+=wx*pen;z+=wz*pen;hit=true;}}}
+  return {x,z,hit};}
+/* gather solid buildings from the scene into oriented boxes */
+function colFromScene(){const inv=new THREE.Matrix4(),m=new THREE.Matrix4(),b=new THREE.Box3(),tmp=new THREE.Box3(),q=new THREE.Quaternion(),pos=new THREE.Vector3(),sc=new THREE.Vector3();
+  G.scene.updateMatrixWorld(true);G.scene.traverse(o=>{if(!o.userData.solid)return;inv.copy(o.matrixWorld).invert();b.makeEmpty();
+    o.traverse(ch=>{if(!ch.isMesh||!ch.geometry)return;if(!ch.geometry.boundingBox)ch.geometry.computeBoundingBox();m.multiplyMatrices(inv,ch.matrixWorld);tmp.copy(ch.geometry.boundingBox).applyMatrix4(m);b.union(tmp);});
+    if(b.isEmpty())return;o.matrixWorld.decompose(pos,q,sc);const e=new THREE.Euler().setFromQuaternion(q,'YXZ');const c=b.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld);
+    const hw=(b.max.x-b.min.x)/2*sc.x,hd=(b.max.z-b.min.z)/2*sc.z;if(hw<.3&&hd<.3)return;colBox(c.x,c.z,e.y,hw*.97,hd*.97);});}
+/* car against the world */
+function carCollide(dt){const c=G.c;if(!G.colGrid)return;const fx=Math.sin(c.a),fz=Math.cos(c.a);let px=0,pz=0,hit=false;const dyn=G.dynCol||[];
+  for(const off of [1.3,0,-1.3]){const x=c.x+fx*off,z=c.z+fz*off;const r=colResolve(x,z,.82,dyn);if(r.hit){px+=r.x-x;pz+=r.z-z;hit=true;}}
+  if(hit){c.x+=px*.7;c.z+=pz*.7;const sp=Math.abs(c.v);if(sp>2.2&&(!G.crashT||c.t-G.crashT>1.5)){G.crashT=c.t;c.springDmg+=sp*2.5;noiseBurst(180,1,.9,.2);say(sp>6?'Crunch! That will cost you a spring.':'Bump. Mind the obstacles.',2);}
+    const d=Math.hypot(px,pz);if(d>1e-4){const along=(px*fx+pz*fz)/d;if(along*c.v<0)c.v*=-.15;else c.v*=.6;}}}
+function footCollide(f){if(!G.colGrid)return;const r=colResolve(f.x,f.z,.32,G.dynCol||[]);f.x=r.x;f.z=r.z;}
+/* ======== FARM TEAM AND JACK ======== */
+function spawnTeam(){const T={horses:[makeHorse(null,true),makeHorse(null,true)],traces:[],t:0};T.horses.forEach(h=>G.scene.add(h.g));
+  T.farmer=makePerson({coat:pick(CL.work),hat:'straw',overalls:0x3a4a6a});T.farmer.state='walk';G.scene.add(T.farmer.g);
+  const m=new THREE.LineBasicMaterial({color:0x2a2018});for(let i=0;i<4;i++){const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);const l=new THREE.Line(g,m);G.scene.add(l);T.traces.push(l);}G.team=T;}
+function updateTeam(dt){const T=G.team;if(!T)return;const c=G.c;T.t+=dt;const pulling=c.pushT>0;if(!pulling){T.leave=(T.leave||0)+dt;}
+  const sp=pulling?Math.max(.6,Math.abs(c.v)):T.leave?1.3:0;
+  T.horses.forEach((h,i)=>{const sx=i?-.55:.55;const p=toWorld(sx,0,4.3+(T.leave||0)*1.3);const gq=groundAt(p.x,p.z,c.i);h.g.position.set(p.x,gq.h,p.z);h.g.rotation.y=c.a;animHorse(h,T.t,sp,dt);});
+  const fp=toWorld(1.6,0,4.6+(T.leave||0)*1.3);T.farmer.g.position.set(fp.x,groundAt(fp.x,fp.z,c.i).h,fp.z);T.farmer.g.rotation.y=c.a;T.farmer.state=sp>.1?'walk':'idle';animPerson(T.farmer,T.t);
+  T.traces.forEach((l,i)=>{l.visible=pulling;if(!pulling)return;const sx=(i<2?.55:-.55)+(i%2?.18:-.18);l.geometry.setFromPoints([toWorld(sx,1.05,3.6),toWorld(sx*.6,.55,1.95)]);});
+  if(T.leave>6){T.horses.forEach(h=>G.scene.remove(h.g));G.scene.remove(T.farmer.g);T.traces.forEach(l=>G.scene.remove(l));G.team=null;}}
+/* ======== CREW SKILLS AND HANDING OFF ======== */
+const SKILL0={mech:{puncture:2,mud:1,boil:2,ford:1},farm:{puncture:0,mud:2,boil:1,ford:1},nav:{puncture:0,mud:0,boil:1,ford:1},corr:{puncture:0,mud:0,boil:0,ford:0}};
+const SKN=['green','fair','expert'],SKMULT=[2.5,1.6,1];
+function skillOf(role,job){if(!S||!S.skills)return SKILL0[role]?SKILL0[role][job]:0;const v=(S.skills[role]||{})[job];return v==null?(SKILL0[role]||{})[job]||0:v;}
+function ensureSkills(){if(!S)return;S.skills=S.skills||{};S.skillXP=S.skillXP||{};S.faults=S.faults||[];for(const r of S.crew){S.skills[r]=S.skills[r]||{...SKILL0[r]};S.skillXP[r]=S.skillXP[r]||{};}}
+function crewRoles(){return (G.sup&&G.sup.crew)||[];}
+function crewChoose(){const J=G.job;if(!J){say('Nothing needs fixing just now.',1.5);return;}if(G.cjob){say('The crew is already at it.',1.5);return;}
+  if(J.kind==='puncture'&&Math.abs(G.c.v)>.8){say('Stop the car first.',1.5);return;}
+  const roles=crewRoles();if(!roles.length)return;
+  if(lvl()==='touring'){const best=roles.slice().sort((a,b)=>skillOf(b,J.kind)-skillOf(a,J.kind))[0];startCrewJob(best);return;}
+  G.choose=roles;const pr=$('#hud-prompt');pr.style.display='block';
+  pr.innerHTML='Who takes this job?<br>'+roles.map((r,i)=>`<b>${i+1}</b>: ${esc(CREW[r].who.split(' ')[0])}, ${CREW[r].role.toLowerCase()} (${SKN[skillOf(r,J.kind)]})`).join(' &nbsp; ')+'<br><span class="small">Esc to cancel</span>';}
+function seatPos(role){const u=G.car.userData;const i=crewRoles().indexOf(role);return i===0?L2W(-carSd()*1.25,0,-.5):L2W(carSd()*1.25,0,-1.4);}
+function startCrewJob(role){G.choose=null;const J=G.job;const lv=skillOf(role,J.kind),mult=SKMULT[lv]*(lvl()==='touring'?.5:1);
+  const base={puncture:16,mud:12,boil:9,ford:10}[J.kind]||12;const P=crewFigure(role);P.state='walk';G.scene.add(P.g);
+  const u=G.car.userData,i=crewRoles().indexOf(role);if(u.crew&&u.crew[i])u.crew[i].g.visible=false;
+  const sd=carSd();let route=[seatPos(role)];
+  if(J.kind==='puncture'){const [sx,z]=WHEELS[J.wheel];route.push(L2W(sd*1.25,0,-.55),L2W(sx*1.3,0,z));}
+  else if(J.kind==='mud'){const [b]=[...(G.brush.length?[G.brush.reduce((a,q)=>Math.hypot(q.x-G.c.x,q.z-G.c.z)<Math.hypot(a.x-G.c.x,a.z-G.c.z)?q:a)]:[])];if(b&&Math.hypot(b.x-G.c.x,b.z-G.c.z)<30)route.push(new THREE.Vector3(b.x+.6,0,b.z));route.push(L2W(sd*1.3,0,-1.15));}
+  else if(J.kind==='boil'){route.push(L2W(-sd*1.1,0,-1.9),L2W(0,0,2.5));}
+  else if(J.kind==='ford'){route.push(L2W(0,0,2.6),L2W(0,0,7));}
+  G.cjob={role,P,lv,mult,route,leg:0,work:base*mult,t:0,phase:'walk',hours:{puncture:.9,mud:.6,boil:.35,ford:.4}[J.kind]*SKMULT[lv]*(lvl()==='touring'?.7:1)};
+  P.g.position.copy(route[0]);say(`${CREW[role].who.split(' ')[0]} climbs down to see to it (${SKN[lv]}).`,2.5);}
+function updateCrewJob(dt){const Q=G.cjob;if(!Q)return;const P=Q.P,c=G.c;Q.t+=dt;
+  if(Q.phase==='walk'||Q.phase==='back'){const tgt=Q.phase==='back'?Q.route[0]:Q.route[Q.leg+1];const p=P.g.position;const dx=tgt.x-p.x,dz=tgt.z-p.z,d=Math.hypot(dx,dz);
+    if(d<.25){if(Q.phase==='back'){finishCrewJob();return;}Q.leg++;if(Q.leg>=Q.route.length-1){Q.phase='work';Q.wt=0;P.state='work';}}
+    else{const st=Math.min(d,1.35*dt*(Q.phase==='back'?1.2:1));p.x+=dx/d*st;p.z+=dz/d*st;P.g.rotation.y=Math.atan2(dx,dz);P.state='walk';}
+    p.y=groundAt(p.x,p.z,c.i).h;}
+  else if(Q.phase==='work'){Q.wt+=dt;const tg=Q.route[Q.route.length-1];P.g.rotation.y=Math.atan2(c.x-tg.x,c.z-tg.z);if(Q.wt>=Q.work){applyCrewJob();Q.phase='back';}}
+  animPerson(P,Q.t);}
+function applyCrewJob(){const Q=G.cjob,J=G.job,c=G.c;if(!J)return;const role=Q.role,nm=CREW[role].who.split(' ')[0];
+  const botch=Math.random()<[.3,.1,.03][Q.lv];
+  if(J.kind==='puncture'){finishPuncture(true,true);c.penalty+=Q.hours;say(`${nm} has the tire back up.`,2.5);if(botch&&S){S.faults.push({kind:'reflat',at:S.stats.miles+rand(5,20),who:nm});}}
+  else if(J.kind==='mud'){c.sink=.12;c.pushDir=null;c.pushT=4;c.pushF=1500;c.penalty+=Q.hours;say(`${nm} packs brush under the wheels and puts a shoulder to her. Throttle now!`,3);}
+  else if(J.kind==='boil'){coolRadiator(false);c.penalty+=Q.hours;if(botch)c.temp=Math.min(110,c.temp+18);say(botch?`${nm} filled her too fast. She is still steaming.`:`${nm} tops up the radiator.`,2.5);G.job=null;}
+  else if(J.kind==='ford'){G.coilCovered=true;G.depthChecked=true;c.penalty+=Q.hours;say(`${nm} waded the bar with a stick and wrapped the coil box. ${fordReport()}`,4);G.job=null;}
+  if(S){ensureSkills();const X=S.skillXP[role];X[J.kind]=(X[J.kind]||0)+1;const lv=S.skills[role][J.kind]||0;if((lv===0&&X[J.kind]>=5)||(lv===1&&X[J.kind]>=12)){S.skills[role][J.kind]=lv+1;setTimeout(()=>say(`${nm} is getting the hang of it: now ${SKN[lv+1]} at ${J.kind==='boil'?'boil-overs':J.kind==='mud'?'mud':J.kind==='ford'?'fords':'punctures'}.`,3),2600);}}}
+function finishCrewJob(){const Q=G.cjob;G.scene.remove(Q.P.g);const u=G.car.userData,i=crewRoles().indexOf(Q.role);if(u.crew&&u.crew[i])u.crew[i].g.visible=true;G.cjob=null;}
+/* faults that surface later on the road (journal) */
+function checkFaults(){if(!S||!S.faults||!S.faults.length)return;const T=S.today;const due=S.faults.filter(f=>S.stats.miles>=f.at);if(!due.length)return;S.faults=S.faults.filter(f=>S.stats.miles<f.at);
+  for(const f of due){if(f.kind==='reflat'){S.stats.punct++;if(S.tubes>0)S.tubes--;else if(S.patches>0)S.patches--;else S.tires=Math.max(0,S.tires-20);if(T)T.hours-=.7;tlog(`The patch ${f.who} put on gave out. Another flat, and an hour lost.`);}}}
+/* ======== BOIL-OVER ======== */
+function coolRadiator(byPlayer){const c=G.c,s=G.sup;if(s.water>=1){s.water-=1;c.waterUsed+=1;}c.rad=1;c.temp=Math.max(40,c.temp-22);}
+function startBoil(){G.job={kind:'boil',title:'Boiling over',i:0,cooled:false,hasWater:false};say('She is boiling! Stop and let her cool, then fetch water. Climb down with X'+(crewRoles().length?', or J for the crew.':'.'),5);}
+function waterSourceNear(f){const gq=groundAt(f.x,f.z,f.gi);if(gq.depth>.08)return 'the stream';for(const w of G.windmills){const p=w.getWorldPosition(new THREE.Vector3());if(Math.hypot(p.x-f.x,p.z-f.z)<5)return 'the windmill tank';}
+  for(const fm of G.farms)if(Math.hypot(fm.x-f.x,fm.z-f.z)<12)return "the farm pump";return null;}
+/* ======== FORD ======== */
+function fordReport(){const C=G.cfg,rv=C.river;if(!rv)return '';const mid=(rv.s0+rv.s1)/2;let best=9,worst=0;for(let lat=-3;lat<=3;lat+=.5){const p=worldAt(mid,lat);const d=groundAt(p.x,p.z,Math.round(mid)).depth;if(Math.abs(lat)<1.5)best=Math.min(best,d);worst=Math.max(worst,d);}
+  return `About ${Math.round(best*39.4)} inches on the bar, ${Math.round(worst*39.4)} off it.`;}
+function startFord(){if(G.cfg.type!=='ford')return;G.job={kind:'ford',title:'The ford ahead',optional:true};}
+/* ======== ANIMALS ======== */
+function setupAnimals(){const C=G.cfg,R=C.region;G.herd=null;G.holes=[];G.snakes=[];if(G.opt.lesson||C.type==='market')return;
+  if(['platte','highplains','laramie','reddesert','prairie'].includes(R)&&C.type==='road'&&chance(.55)){const s=C.vill?rand(150,Math.max(160,C.vill[0]-45)):rand(260,Math.min(480,C.L-80)),side=chance(.5)?1:-1;const cows=[];
+    for(let i=0;i<16;i++){const a=makeCow(pick([0x6a4028,0x3a2418,0x8a5a38,0x2a2018,0xa07850]));const lat=side*rand(8,22),ss=s+rand(-10,10);const p=worldAt(ss,lat);a.g.position.set(p.x,groundAt(p.x,p.z,Math.round(ss)).h,p.z);G.scene.add(a.g);cows.push({a,s:ss,lat,dir:-side,v:rand(.45,.75)});}
+    const rid=makeRider({hat:'stetson'});G.scene.add(rid.g);G.herd={cows,rider:rid,s,side};}
+  if(['highplains','platte','laramie','prairie'].includes(R)&&C.type==='road'){const m=new THREE.MeshBasicMaterial({color:0x1a120a}),mm=new THREE.MeshStandardMaterial({color:0x9a8460,roughness:1});
+    for(let i=0;i<22;i++){const s=rand(60,C.L-30),lat=(chance(.5)?1:-1)*rand(.35,1.4);const p=worldAt(s,lat),h=groundAt(p.x,p.z,Math.round(s)).h;const hole=new THREE.Mesh(new THREE.CircleGeometry(.13,10),m);hole.rotation.x=-Math.PI/2;hole.position.set(p.x,h+.03,p.z);G.scene.add(hole);
+      const mound=new THREE.Mesh(new THREE.SphereGeometry(.3,10,6,0,Math.PI*2,0,Math.PI/2),mm);mound.scale.y=.35;mound.position.set(p.x+.25,h,p.z);G.scene.add(mound);G.holes.push({x:p.x,z:p.z,hit:false});}}
+  if(['reddesert','saltdesert','basin','fortymile','wasatch'].includes(R)){const mat=new THREE.MeshStandardMaterial({color:0x8a7450,roughness:.8});
+    for(let i=0;i<3;i++){const b=G.brush.length?pick(G.brush):null;if(!b)break;const g=new THREE.Group();for(let k=0;k<3;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(.14-k*.035,.03,6,14),mat);t.rotation.x=Math.PI/2;t.position.y=.03+k*.05;g.add(t);}
+      const hd=new THREE.Mesh(new THREE.SphereGeometry(.035,6,4),mat);hd.position.set(.02,.2,.05);g.add(hd);const p={x:b.x+.7,z:b.z};g.position.set(p.x,groundAt(p.x,p.z).h,p.z);G.scene.add(g);G.snakes.push({g,x:p.x,z:p.z,rT:0});}}}
+function updateAnimals(dt){const c=G.c;G.dynCol=[];
+  if(G.herd){const H=G.herd;const honk=G.honkT&&c.t-G.honkT<2;let mx=0,mz=0;
+    for(const w of H.cows){const near=Math.hypot(w.a.g.position.x-c.x,w.a.g.position.z-c.z)<35;const moving=near||w.started;if(near)w.started=true;
+      if(moving&&Math.abs(w.lat)<26){w.lat+=w.dir*w.v*(honk?2.4:1)*dt;}const p=worldAt(w.s,w.lat);w.a.g.position.set(p.x,groundAt(p.x,p.z,Math.round(w.s)).h,p.z);w.a.g.rotation.y=p.a+(w.dir>0?-Math.PI/2:Math.PI/2);
+      animCow(w.a,c.t,moving?w.v:0);G.dynCol.push({t:'c',x:p.x,z:p.z,r:.75,R:.75});mx+=p.x;mz+=p.z;}
+    const n=H.cows.length,rp=worldAt(H.s-14,H.cows.reduce((a,w)=>a+w.lat,0)/n-H.side*-4);H.rider.g.position.set(rp.x,groundAt(rp.x,rp.z).h,rp.z);H.rider.g.rotation.y=rp.a+Math.PI/2*(H.side>0?-1:1);
+    const near=H.cows.some(w=>Math.abs(w.lat)<4)&&Math.hypot(mx/n-c.x,mz/n-c.z)<40;if(near&&!H.told){H.told=true;say('A herd is crossing the road. Wait, or sound the horn to hurry them.',3.5);if(S&&S.dog)bark(10);}}
+  if(G.holes&&Math.abs(c.v)>3){for(const sx of [-.74,.74]){const p=toWorld(sx,0,1.25);for(const h of G.holes){if(!h.hit&&Math.hypot(h.x-p.x,h.z-p.z)<.3){h.hit=true;c.springDmg+=6;noiseBurst(160,1,.7,.15);
+      if(!G.job&&!G.flatDone&&chance(.3))startPuncture();else say('Thump! A prairie dog hole. Watch the road.',2);}}}}
+  if(G.foot&&G.snakes)for(const s of G.snakes){const d=Math.hypot(s.x-G.foot.x,s.z-G.foot.z);s.g.rotation.y+=dt*.5;
+    if(d<5){s.rT-=dt;if(s.rT<=0){s.rT=.12;noiseBurst(5200,4,.18,.1);}if(!s.told){s.told=true;say('A rattlesnake, coiled by the brush!',2.5);if(S&&S.dog)bark(3);}}
+    if(d<1.1){const ux=(G.foot.x-s.x)/d,uz=(G.foot.z-s.z)/d;G.foot.x+=ux*1.6;G.foot.z+=uz*1.6;G.c.penalty+=.1;say('It struck at your boot and missed by an inch.',3);}}}
+/* ======== THE DOG ======== */
+function setupDog(){G.dogP=null;if(!S||!S.dog||G.opt.lesson)return;const d=makeDog();d.g.scale.setScalar(.9);G.car.add(d.g);d.g.position.set(.3*carSd(),.82,-1.3);G.dogP={d,onFoot:false,t:0};}
+function updateDog(dt){const D=G.dogP;if(!D)return;const c=G.c;D.t+=dt;
+  if(G.foot&&!D.onFoot){D.onFoot=true;G.car.remove(D.d.g);G.scene.add(D.d.g);const p=L2W(-carSd()*1.3,0,-1.2);D.d.g.position.set(p.x,groundAt(p.x,p.z,c.i).h,p.z);}
+  if(!G.foot&&D.onFoot){D.onFoot=false;G.scene.remove(D.d.g);G.car.add(D.d.g);D.d.g.position.set(.3*carSd(),.82,-1.3);D.d.g.rotation.set(0,0,0);}
+  if(D.onFoot){const f=G.foot,p=D.d.g.position;const tx=f.x-Math.sin(f.h)*1.2+Math.cos(f.h)*.8,tz=f.z-Math.cos(f.h)*1.2-Math.sin(f.h)*.8;const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);let sp=0;
+    if(d>.4){sp=Math.min(d*2.2,6);p.x+=dx/d*sp*dt;p.z+=dz/d*sp*dt;D.d.g.rotation.y=Math.atan2(dx,dz);}p.y=groundAt(p.x,p.z,c.i).h;animDog(D.d,D.t,sp);}
+  else animDog(D.d,D.t,0);}
+
+{const _h=house;house=function(o){const g=_h(o);g.userData.solid=true;return g;};const _b=barn;barn=function(a,b){const g=_b(a,b);g.userData.solid=true;return g;};
+ const _s=storefront;storefront=function(o){const g=_s(o);g.userData.solid=true;return g;};const _w=waterTower;waterTower=function(){const g=_w();g.userData.solid=true;return g;};const _e=elevator;elevator=function(){const g=_e();g.userData.solid=true;return g;};}
 
 /* ---- the car ---- */
 function wheel(r){const g=new THREE.Group(),spin=new THREE.Group();g.add(spin);
@@ -3896,7 +4037,8 @@ function startScene(C,opt,cb){
     for(let i=0;i<nC;i++){const m=new THREE.SpriteMaterial({map:ct,transparent:true,depthWrite:false,fog:false,opacity:rain?.95:rand(.7,.95),color:rain?0x8e959a:skyT==='snow'?0xd8dde2:0xffffff});
       const sp=new THREE.Sprite(m);const a=rand(0,6.3),r=rand(400,2600);sp.position.set(B.cx+Math.cos(a)*r,(rain?240:rand(380,720))+B.avg,B.cz+Math.sin(a)*r);const w=rand(380,900)*(rain?1.5:1);sp.scale.set(w,w*rand(.3,.45),1);scene.add(sp);}}
   const carG=buildCar(def);scene.add(carG);G.car=carG;
-  carG.add(G.cam);G.cam.position.set(carG.userData.dx,1.62,-.45);jobInit();G.look.pitch=-.11;
+  carG.add(G.cam);G.cam.position.set(carG.userData.dx,1.62,-.45);jobInit();G.look.pitch=-.11;G.team=null;G.cjob=null;G.choose=null;G.coilCovered=false;G.depthChecked=false;G.liftV=0;G.boilJobT=0;G.dynCol=[];ensureSkills();
+  colInit();for(const a of G.anchors)colCircle(a.x,a.z,a.k==='pole'?.22:a.k==='post'?.1:.35);colFromScene();setupAnimals();setupDog();startFord();
   // particles
   const PN=800,pg=new THREE.BufferGeometry();G.P={n:PN,pos:new Float32Array(PN*3),col:new Float32Array(PN*3),vel:new Float32Array(PN*3),life:new Float32Array(PN),gr:new Float32Array(PN),i:0};
   pg.setAttribute('position',new THREE.BufferAttribute(G.P.pos,3));pg.setAttribute('color',new THREE.BufferAttribute(G.P.col,3));
@@ -3933,7 +4075,7 @@ function crank(){const c=G.c;if(c.engineOn||c.crankCD>0||c.done)return;c.crankCD
 function shiftLow(){const c=G.c;if(c.gear==='rev'){c.gear='low';}else c.gear=c.gear==='low'?'high':'low';say(c.gear==='low'?'Low gear.':'High gear.',1.2);}
 function shiftRev(){const c=G.c;if(Math.abs(c.v)>1.4&&c.gear!=='rev'){say('Stop first, or you will strip the gears.',2);return;}c.gear=c.gear==='rev'?'low':'rev';say(c.gear==='rev'?'Reverse.':'Low gear.',1.2);}
 function stopEngine(){const c=G.c;if(!c.engineOn)return;c.engineOn=false;say('Motor stopped. She ticks as she cools.',2);}
-function pourWater(){const c=G.c,s=G.sup;if(Math.abs(c.v)>.5){say('Stop the car to pour water.',2);return;}
+function pourWater(){const c=G.c,s=G.sup;if(Math.abs(c.v)>.5){say('Stop the car to pour water.',2);return;}if(lvl()==='pathfinder'){say('Climb down with X, take a can from the rear and pour it yourself, or press J for the crew.',3);return;}
   if(s.water<1){say('The water cans are empty.',2);return;}if(c.rad>.95&&c.temp<90){say('The radiator is full.',1.6);return;}
   s.water-=1;c.waterUsed+=1;c.rad=1;c.temp=Math.max(40,c.temp-14);c.penalty+=.12;say(`${who('mech')} pours a gallon into the radiator. It hisses and spits.`,2.5);}
 function crewPush(){const c=G.c;if(Math.abs(c.v)>1.2){say('Slow down first.',1.5);return;}if(c.pushT>0)return;if(c.sink<.2&&c.depth<.3&&Math.abs(c.slope)<.06){say('She rolls fine. The crew push is for mud, sand and hills.',2.5);return;}
@@ -3959,7 +4101,7 @@ function updateFoot(dt){const f=G.foot,K=G.keys,c=G.c,car=G.car;const sp=K['shif
   let dx=Math.sin(f.h)*mv-Math.cos(f.h)*st,dz=Math.cos(f.h)*mv+Math.sin(f.h)*st;const L=Math.hypot(dx,dz);
   if(L>0){dx/=L;dz/=L;let nx=f.x+dx*sp*dt,nz=f.z+dz*sp*dt;
     const lp=car.worldToLocal(new THREE.Vector3(nx,f.y+.6,nz));if(Math.abs(lp.x)<1.02&&lp.z>-2.05&&lp.z<2.25){lp.x=(lp.x<0?-1:1)*1.02;const w=car.localToWorld(lp);nx=w.x;nz=w.z;}
-    const gq=groundAt(nx,nz,f.gi);if(Math.abs(gq.lat)<150&&gq.s>1&&gq.s<G.cfg.L-1&&gq.depth<.7){f.x=nx;f.z=nz;f.gi=gq.i;}
+    const gq=groundAt(nx,nz,f.gi);if(Math.abs(gq.lat)<150&&gq.s>1&&gq.s<G.cfg.L-1&&gq.depth<.7){f.x=nx;f.z=nz;f.gi=gq.i;footCollide(f);}
     f.bob+=dt*sp*2.4;}
   const gq=groundAt(f.x,f.z,f.gi);f.y=lerp(f.y,gq.h-Math.min(gq.depth,.5)*.0,Math.min(1,dt*12));
   G.cam.position.set(f.x,f.y+1.6+(L>0?Math.sin(f.bob*2)*.025:0),f.z);G.cam.rotation.set(f.p,f.h+Math.PI,0,'YXZ');
@@ -4021,9 +4163,9 @@ function physics(dt){
   const rough=sp.rough+(Math.abs(c.lat)>C.rw+.3?.6:0);c.springDmg+=dt*Math.max(0,rough*sp_-4.5)*.6;
   c.bob=(vnoise(c.t*sp_*1.3,3)*.7+vnoise(c.t*9,5)*.3)*rough*Math.min(sp_,8)*.012+(c.engineOn?Math.sin(c.t*90)*.0015:0);
   // water / flood
-  if(gf.depth>.6&&c.engineOn){c.engineOn=false;c.flooded=true;}
+  if(gf.depth>(G.coilCovered?.78:.6)&&c.engineOn){c.engineOn=false;c.flooded=true;}
   if(gf.depth>.2&&sp_>2.8&&c.engineOn)c.wetMag+=dt*(sp_-2.8)*.55;else c.wetMag=Math.max(0,c.wetMag-dt*.08);
-  if(c.wetMag>1&&c.engineOn){c.engineOn=false;c.flooded=true;}
+  if(c.wetMag>(G.coilCovered?1.8:1)&&c.engineOn){c.engineOn=false;c.flooded=true;}
   if(c.flooded&&!c.done&&!G.floodT){G.floodT=c.t;say('Water over the magneto! The motor dies with a hiss.',4);}
   if(G.floodT&&c.t-G.floodT>3.5&&!c.done){c.done=true;endScene(false,'flood');return;}
   // temperature
@@ -4085,13 +4227,13 @@ function hud(){
 function loop(){
   if(!G.running)return;requestAnimationFrame(loop);
   let dt=Math.min(G.clock.getDelta(),.05);if(G.paused){audioSet(0,0,G.c.engineOn,0,0,0);if(AU.wind){AU.wind.gain.value=0;AU.crunch.gain.value=0;}G.R.render(G.scene,G.cam);return;}
-  const c=G.c;const sub=4;for(let k=0;k<sub;k++){physics(dt/sub);if(!G.running)return;}
+  const c=G.c;const sub=4;for(let k=0;k<sub;k++){physics(dt/sub);if(!G.running)return;}carCollide(dt);
   // pose car
   const car=G.car,fx=Math.sin(c.a),fz=Math.cos(c.a),rx=-Math.cos(c.a),rz=Math.sin(c.a);
   const hF=groundAt(c.x+fx*1.25,c.z+fz*1.25,c.i).h,hR=groundAt(c.x-fx*1.15,c.z-fz*1.15,c.i).h,hL=groundAt(c.x-rx*.72,c.z-rz*.72,c.i).h,hRt=groundAt(c.x+rx*.72,c.z+rz*.72,c.i).h;
   const ty=(hF+hR+hL+hRt)/4-c.sink*.28;c.y=lerp(c.y,ty,Math.min(1,dt*14));
   c.pitch=lerp(c.pitch,clamp(Math.atan((hF-hR)/2.4),-.3,.3),Math.min(1,dt*10));c.roll=lerp(c.roll,clamp(Math.atan((hL-hRt)/1.44),-.22,.22),Math.min(1,dt*10));
-  car.position.set(c.x,c.y+c.bob,c.z);car.rotation.set(-c.pitch,c.a,c.roll,'YXZ');
+  {const L=G.liftV||0;let pa=0,ra=0;if(L>.002&&G.job&&G.job.kind==='puncture'){const [sx,wz]=WHEELS[G.job.wheel];pa=(wz>0?1:-1)*L*.065;ra=sx*L*.1;}car.position.set(c.x,c.y+c.bob+L*.08,c.z);car.rotation.set(-(c.pitch+pa),c.a,c.roll+ra,'YXZ');}
   const r=car.userData.r;car.userData.wheels.forEach(w=>{w.userData.spin.rotation.x+=(c.v+(c.spin*(c.gear==='rev'?-1:1)*(w.userData.front?0:6)))*dt/r;if(w.userData.front)w.rotation.y=-c.steer;});
   car.userData.sw.rotation.z=c.steer*2.6;
   G.cam.rotation.set(G.look.pitch,Math.PI+G.look.yaw,0,'YXZ');
@@ -4129,7 +4271,7 @@ function endScene(ok,reason){
   ['#hud-job','#hud-prompt','#hud-compass'].forEach(q=>{const e=$(q);if(e)e.style.display='none';});
   if(G.foot){G.foot=null;G.car.add(G.cam);setDriverVisible(true);}
   const c=G.c,C=G.cfg;G.running=false;G.floodT=0;audioOff();
-  const hours=c.t*20/3600+c.penalty;const r={ok,auto:false,hours,cost:0,springs:Math.round(c.springDmg),engine:Math.round(c.engDmg),water:c.waterUsed,fame:ok?2:0,courtesy:Math.min(3,G.courtesy||0),rude:G.rude||0,note:'',gas:Math.max(0,(G.sup&&S?S.gas-G.sup.gas:0))};
+  const hours=c.t*20/3600+c.penalty;const r={ok,auto:false,hours,cost:0,springs:Math.round(c.springDmg),engine:Math.round(c.engDmg),water:c.waterUsed,fame:ok?2:0,courtesy:Math.min(3,G.courtesy||0),rude:Math.round((G.rude||0)*(S&&S.dog?.5:1)),note:'',gas:Math.max(0,(G.sup&&S?S.gas-G.sup.gas:0))};
   if(G.opt.lesson){r.lesson=true;}
   let title,body;
   if(reason==='done'){title='Through!';r.note={mud:'Drove the mud ourselves and came out the far side.',ford:'Crossed on the bar between the stakes.',grade:'Made the summit under our own power.',sand:'Crossed the soft sand without help.',lesson:'Finished the lesson.',road:`Drove a stretch of ${REG[C.region].name.replace(/^The /,'the ')} at the wheel.`,market:"Drove up Market Street to Lotta's Fountain through a cheering crowd."}[C.type];
@@ -4153,7 +4295,7 @@ function endScene(ok,reason){
 
 /* ================= BOOT ================= */
 initTitle();initSetup();
-window.__o2o={get S(){return S;},G,N,startScene,sceneCfg,TOTAL,startDay,renderMap,newGame,jobs:{startPuncture,startMud,interact,crewFinish,snapPhoto,jobSpots,updateJobs}};
+window.__o2o={get S(){return S;},G,N,startScene,sceneCfg,TOTAL,startDay,renderMap,newGame,jobs:{startPuncture,startMud,interact,crewFinish,snapPhoto,jobSpots,updateJobs,crewChoose,startCrewJob,startBoil,colQuery,colResolve}};
 }
 </script>
 </body>
