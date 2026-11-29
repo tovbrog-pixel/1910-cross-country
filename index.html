@@ -1994,7 +1994,8 @@ const CREW={
   mech:{role:'Mechanic',who:'Gus Lindqvist',blurb:'Repairs take half the time, and the engine wears more slowly.'},
   nav:{role:'Navigator',who:'Clara Haines',blurb:'Reads the Blue Book with you and checks the odometer. Out West she keeps a compass bearing.'},
   corr:{role:'Correspondent',who:'Walter Doyle',blurb:'Wires a story from every city. Doubles your fame and earns $4 a dispatch.'},
-  farm:{role:'Farm hand',who:'Olaf Berg',blurb:'Strong back. Pushes harder when you stick, and farmers along the way trust him.'}
+  farm:{role:'Farm hand',who:'Olaf Berg',blurb:'Strong back. Pushes harder when you stick, and farmers along the way trust him.'},
+  hand:{role:'Hired hand',get who(){return (typeof S!=='undefined'&&S&&S.handName)||'Ned Parks';},blurb:''}
 };
 const STARTS=[{label:'April 15',m:3,d:15,note:'Spring rains. Mud in Ohio and Iowa, snow still on the Sierra.'},
   {label:'May 15',m:4,d:15,note:'Roads drying in the East. The Sierra may still be closed late in the trip.'},
@@ -2154,7 +2155,7 @@ function setupCash(){return 300-BUY.reduce((a,b)=>a+(b.k==='tube'?Math.max(0,SET
 function setupInit(){
   const cc=$('#carCards');cc.innerHTML=Object.values(CARS).map(c=>`<button class="card ${SETUP.car===c.key?'sel':''}" data-car="${c.key}"><b>${c.name}</b>${c.blurb}<div class="k">${c.hp} hp · ${c.tank}-gal tank · about ${c.mpg} mi per gallon</div></button>`).join('');
   cc.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{SETUP.car=b.dataset.car;setupInit();});
-  const cr=$('#crewCards');cr.innerHTML=Object.entries(CREW).map(([k,c])=>`<button class="card ${SETUP.crew.includes(k)?'sel':''}" data-crew="${k}"><b>${c.role}</b>${c.who}. ${c.blurb}</button>`).join('');
+  const cr=$('#crewCards');cr.innerHTML=Object.entries(CREW).filter(([k])=>k!=='hand').map(([k,c])=>`<button class="card ${SETUP.crew.includes(k)?'sel':''}" data-crew="${k}"><b>${c.role}</b>${c.who}. ${c.blurb}</button>`).join('');
   cr.querySelectorAll('[data-crew]').forEach(b=>b.onclick=()=>{const k=b.dataset.crew;const i=SETUP.crew.indexOf(k);
     if(i>=0)SETUP.crew.splice(i,1);else{SETUP.crew.push(k);if(SETUP.crew.length>2)SETUP.crew.shift();}setupInit();});
   const dc=$('#dateCards');dc.innerHTML=STARTS.map((s,i)=>`<button class="card ${SETUP.start===i?'sel':''}" data-d="${i}"><b>${s.label}</b>${s.note}</button>`).join('');
@@ -2278,7 +2279,7 @@ function renderActions(){
   $('#a-top').onchange=e=>{S.topup=e.target.checked;save();};
   $('#a-go').onclick=()=>startDay('steady');$('#a-wheel').onclick=()=>{audioInit();takeWheel();};$('#a-hard').onclick=()=>startDay('hard');$('#a-rest').onclick=layover;$('#a-store').onclick=store;$('#a-album').onclick=showAlbum;
   if($('#a-wire')){$('#a-wire').onclick=wireHome;$('#a-work').onclick=findWork;}
-  if($('#a-doc'))$('#a-doc').onclick=doctor;if($('#a-rail'))$('#a-rail').onclick=shipRail;$('#a-boil').onchange=e=>{S.boil=e.target.checked;save();};
+  if($('#a-doc'))$('#a-doc').onclick=doctor;if($('#a-rail'))$('#a-rail').onclick=shipRail;if($('#a-hire'))$('#a-hire').onclick=hireHand;$('#a-boil').onchange=e=>{S.boil=e.target.checked;save();};
   if(!driverRole())['#a-go','#a-hard','#a-wheel'].forEach(q=>$(q).disabled=true);
   if(town&&S.hold&&S.hold.amt>0){['#a-go','#a-hard','#a-wheel'].forEach(q=>$(q).disabled=true);checkStranded();}
 }
@@ -2299,6 +2300,7 @@ function startDay(mode){
   if(T.heat>1.3)tlog('Hot. The radiator wants watching.');
   {const dr=driverRole();if(dr!=='me')tlog(`${whoName(dr)} drove while you rode beside ${himR(dr)}.`);}
   morningHazards(T).forEach(x=>tlog(x));
+  {const bb=bbWarn();if(bb){T.warned=true;tlog(`The Blue Book warns: ${bb} We cut brush and coiled the rope where we could reach it.`);}}
   if((reg==='E'||reg==='M')&&chance(.55))return blueBook(runDay);
   runDay();
 }
@@ -2370,8 +2372,8 @@ function events(ter,wet,step){
     if(S.water>=1){S.water-=1;T.hours-=.4;tlog('Radiator boiled over. Let her cool and poured in a gallon from the cans.');}
     else{S.engine-=12;T.hours-=1.2;tlog('Radiator boiled dry with no water in the cans. We waited an hour for her to cool. The engine suffered for it.');}}
   // mud scene
-  if(T.rain&&(ter==='poor'||ter==='dirt')&&T.muds<1&&chance(.2*step*2)){T.muds++;return done=>feature({type:'mud',name:pick(['A gumbo slough','A mud hole a quarter mile long','A sunken lane full of standing water and clay'])},done);}
-  if(wet&&ter==='poor'&&chance(.03*step)){if(spend(2,'a farmer')){T.hours-=1;S.stats.towed++;tlog('Stuck again in a low place. A farmer and his team pulled us out for $2.');}
+  if((T.rain||S.wet>0)&&(ter==='poor'||ter==='dirt')&&T.muds<1&&chance(.2*step*(T.rain?2:.5)*(T.warned?.7:1))){T.muds++;return done=>feature({type:'mud',name:pick(['A gumbo slough','A mud hole a quarter mile long','A sunken lane full of standing water and clay'])},done);}
+  if(wet&&ter==='poor'&&chance(.03*step*(T.warned?.6:1))){if(spend(2,'a farmer')){T.hours-=1;S.stats.towed++;tlog('Stuck again in a low place. A farmer and his team pulled us out for $2.');}
     else{T.hours-=2.5;S.springs=Math.max(0,S.springs-3);tlog('Stuck again in a low place. A farmer offered his team for $2, and we did not have it. Dug her out ourselves (2.5 h).');const sl=[];sprainRisk(sl,.12,'Digging in the mud.');sl.forEach(x=>tlog(x));}}
   if(reg==='P'&&!wet&&!T.dust&&chance(.05*step)){T.dust=1;const h=+rand(1,2.2).toFixed(1);T.hours-=h;tlog(`A dust storm rolled across the plains. We could not see past the radiator and waited it out (${h} h).`);}
   // lost (no Blue Book west of Omaha)
@@ -2429,7 +2431,7 @@ function layover(){
 const COND={wrist:{n:'a broken wrist',d:[10,14],fee:4,label:'Broken wrist'},fever:{n:'a fever',d:[3,6],fee:2,label:'Fever'},
   heat:{n:'heat sickness',d:[1,2],fee:1.5,label:'Heat sickness'},sprain:{n:'a sprained ankle',d:[2,5],fee:1.5,label:'Sprained ankle'}};
 const SEVER={heat:1,sprain:2,fever:3,wrist:4};
-const DRIVE={mech:2,nav:1,farm:1,corr:0};
+const DRIVE={mech:2,nav:1,farm:1,corr:0,hand:0};
 const whoName=r=>r==='me'?'You':CREW[r].who.split(' ')[0];
 const heR=r=>r==='nav'?'she':'he',hisR=r=>r==='nav'?'her':'his',himR=r=>r==='nav'?'her':'him';
 function hl(r){return S&&S.health&&S.health[r]&&S.health[r].d>0?S.health[r]:null;}
@@ -2450,7 +2452,7 @@ function hurt(r,c,lines,why){if(r!=='me'&&(!S.crew.includes(r)||awayR(r)))return
 function sickLines(){const out=[];for(const r of ['me',...S.crew]){const h=hl(r);if(h)out.push(`${whoName(r)}: ${COND[h.c].label.toLowerCase()}, ${h.d} day${h.d>1?'s':''}${awayR(r)?', gone ahead by train':''}`);}
   for(const r of S.crew)if(awayR(r)&&!hl(r))out.push(`${whoName(r)}: recovered, waiting for us in ${N[S.away[r].at].name.split(',')[0]}`);return out;}
 // one day passes; rest counts double
-function healthTick(lines,rest){if(!S.health)return;for(const r in S.health){const h=S.health[r];if(!(h.d>0))continue;h.d-=rest?2:1;
+function healthTick(lines,rest){handTick(lines);if(!S.health)return;for(const r in S.health){const h=S.health[r];if(!(h.d>0))continue;h.d-=rest?2:1;
   if(h.d<=0){h.d=0;lines.push(r==='me'?`You are fit again after ${COND[h.c].n}.`:`${whoName(r)} is over ${COND[h.c].n}${awayR(r)?' and waits for us down the line':' and back at work'}.`);}}}
 // the morning: drinking water, heat and the crank
 function morningHazards(T){const lines=[];const z=curReg(),reg=curRegion(),ppl=partySize();
@@ -2485,7 +2487,7 @@ function doctor(){const n=N[S.node];const pts=['me',...present()].filter(r=>hl(r
     addLog(`${dateStr(curDate())} · the doctor`,[`The doctor saw ${r==='me'?'you':whoName(r)} for ${COND[h.c].n} (${money(fee)}). ${was-h.d} days sooner on ${r==='me'?'your':hisR(r)} feet.`]);save();renderMap();doctor();});
   $('#mBody').querySelectorAll('[data-train]').forEach(b=>b.onclick=()=>{const r=b.dataset.train,city=nextCity();const fare=+Math.max(2,milesTo(city)*.025).toFixed(2);if(!spend(fare,'the railroad'))return;
     S.away=S.away||{};S.away[r]={at:city};addLog(`${dateStr(curDate())} · the depot`,[`Put ${whoName(r)} on the train to ${N[city].name} (${money(fare)}). ${heR(r).charAt(0).toUpperCase()+heR(r).slice(1)} will rest there and rejoin us when we arrive.`]);save();renderMap();doctor();});}
-function rejoinAt(node,lines){if(!S.away)return;for(const r in S.away)if(S.away[r].at===node){delete S.away[r];lines.push(hl(r)?`${whoName(r)} met us at the depot, still mending.`:`${whoName(r)} met us at the depot, rested and ready.`);}}
+function rejoinAt(node,lines){if(!S.away)return;for(const r in S.away)if(S.away[r].at===node){delete S.away[r];if(S.crew.includes('hand')){lines.push(`Paid off ${S.handName.split(' ')[0]}, who caught the next train home.`);dismissHand();}lines.push(hl(r)?`${whoName(r)} met us at the depot, still mending.`:`${whoName(r)} met us at the depot, rested and ready.`);}}
 // the Sierra
 function passDate(){return Date.UTC(1910,S.pass.m,S.pass.d);}
 function passClosed(){return curDate().getTime()<passDate();}
@@ -2502,8 +2504,43 @@ function healthPanel(){const sl=sickLines();let h='';
   if(!meCanDrive()){const d=driverRole();h+=d?`<p class="small">${esc(whoName(d))} drives while you ride in the passenger seat.</p>`:'<p class="warn">Nobody is fit to drive. Lay over until someone recovers.</p>';}
   if(inTown()&&N[S.node].size>=2&&['me',...present()].some(r=>hl(r)))h+=`<button class="btn" id="a-doc">See the doctor</button>`;
   if(S.node==='ren'&&inTown()&&passClosed())h+=`<p class="warn">Snow still closes Donner Summit. The railroad men expect the pass to open about ${passGuess()}. Wait here, try the snow road, or ship the car over by rail.</p><button class="btn" id="a-rail" ${canAfford(railFare())?'':'disabled'}>Ship by rail to Sacramento (${money(railFare())})</button>`;
+  if(S.crew.includes('hand'))h+=`<p class="small">${esc(S.handName)} rides with us as a hired hand, $1 a day.</p>`;
+  else if(canHire())h+=`<button class="btn" id="a-hire">Hire a local hand to fill the empty seat ($1 a day)</button>`;
+  {const bb=bbWarn();if(bb)h+=`<p class="small"><b>The Blue Book:</b> ${esc(bb)}</p>`;}
   h+=`<label class="small" style="display:flex;gap:8px;align-items:center;min-height:32px"><input type="checkbox" id="a-boil" ${S.boil!==false?'checked':''} style="width:18px;height:18px"> Boil creek water before drinking (costs half an hour)</label>`;
   return h;}
+
+/* ---------- hired hand, Blue Book mud warnings, dust storms in 3D ---------- */
+/* Blue Book notes below are written for the game in the guide's style; they are not quotations. */
+const HANDS=['Ned Parks','Amos Riley','Lars Dahl','Tom Pruett','Will Archer','Jake Sorensen','Hiram Cobb','Eli Burke'];
+function canHire(){return inTown()&&!S.crew.includes('hand')&&S.crew.some(r=>awayR(r));}
+function hireHand(){if(!canHire())return;S.handName=pick(HANDS);S.crew.push('hand');S.skills=S.skills||{};S.skills.hand={...SKILL0.hand};S.skillXP=S.skillXP||{};S.skillXP.hand={};
+  addLog(`${dateStr(curDate())} · ${N[S.node].name.split(',')[0]}`,[`Hired ${S.handName}, a local man who knows horses and mud, at $1 a day and his meals. He takes the empty seat until our party is whole again.`]);save();renderMap();}
+function dismissHand(){S.crew=S.crew.filter(r=>r!=='hand');}
+function handTick(lines){if(!S.crew.includes('hand'))return;const nm=S.handName.split(' ')[0];if(spend(1,nm+'’s wages'))return;lines.push(`Could not pay ${nm} his dollar. He quit and walked back toward town.`);dismissHand();}
+const BBW=['Low ground for three miles beyond {a}. Bad after rains; keep to the crown of the road.',
+  'Between {a} and {b} the clay bottoms will not carry a car in wet weather. The ridge road is longer but holds.',
+  'Keep off the river flats out of {a} after a storm. Take the upper road.',
+  'Gumbo for two miles before {b}. In wet weather, engage a team in advance.',
+  'Sunken lane past the second schoolhouse out of {a}. Standing water after rain.'];
+const BBW2=['Low ground for three miles short of {b}. Bad after rains; keep to the crown of the road.','The clay bottoms before {b} will not carry a car in wet weather. Take the ridge road.','Gumbo for two miles before {b}. In wet weather, engage a team in advance.'];
+function bbWarn(){if(!S.next||!(S.wet>0)||!['E','M'].includes(curReg()))return '';const a=N[S.node].name.split(',')[0],b=N[S.next].name.split(',')[0];
+  const L=S.mi>5?BBW2:BBW;const k=(S.node.charCodeAt(0)*7+S.next.charCodeAt(S.next.length-1))%L.length;return L[k].replace('{a}',a).replace('{b}',b);}
+const DUSTC=new THREE.Color(0xa8875c);
+function updateStorm(dt){const st=G.storm;if(!st||!G.fog0)return;const c=G.c,sc=G.scene,t=c.t-st.t0;
+  const k=(t>0&&t<st.dur)?clamp(Math.min(t/8,(st.dur-t)/10),0,1):0;st.k=k;
+  if(t>0&&!st.said){st.said=1;say('A brown wall rolls across the plain. Dust storm! Slow down and feel for the ruts.',4);}
+  if(t>st.dur&&st.said===1){st.said=2;say('The dust thins, and the sun comes back.',3);}
+  sc.fog.density=G.fog0.d+(.085-G.fog0.d)*k;sc.fog.color.copy(G.fog0.c).lerp(DUSTC,k*.9);
+  for(const cl of (G.clouds||[]))cl.material.opacity=cl.userData.op*(1-k);
+  if(G.sky){const u=G.sky.material.uniforms;u.hor.value.copy(G.fog0.hor).lerp(DUSTC,k*.9);u.top.value.copy(G.fog0.top).lerp(DUSTC,k*.75);}
+  if(k>0&&!st.pts){const n=900,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=rand(-30,30);a[i*3+1]=rand(0,7);a[i*3+2]=rand(-30,30);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));
+    const cv=document.createElement('canvas');cv.width=cv.height=32;const cx=cv.getContext('2d'),gr=cx.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gr;cx.fillRect(0,0,32,32);
+    st.pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xb39470,size:.22,map:new THREE.CanvasTexture(cv),transparent:true,opacity:0,depthWrite:false}));st.pts.frustumCulled=false;sc.add(st.pts);st.wx=rand(-7,7);st.wz=rand(-7,7);}
+  if(st.pts){st.pts.visible=k>.01;st.pts.material.opacity=k*.55;if(!st.pts.visible)return;const cp=G.cam.getWorldPosition(new THREE.Vector3());st.pts.position.copy(cp);
+    const p=st.pts.geometry.attributes.position.array;for(let i=0;i<p.length;i+=3){p[i]+=st.wx*dt;p[i+2]+=st.wz*dt;p[i+1]+=Math.sin(c.t*2+i)*.02;
+      if(p[i]>30)p[i]-=60;else if(p[i]<-30)p[i]+=60;if(p[i+2]>30)p[i+2]-=60;else if(p[i+2]<-30)p[i+2]+=60;}st.pts.geometry.attributes.position.needsUpdate=true;}}
 
 /* ---------- money: credit, holds on the car, wiring home, work, selling ---------- */
 /* Sources for the figures (game values are rounded from these):
@@ -2675,7 +2712,7 @@ function autoResolve(type,ctx){
   if(type==='mud'){if(has('farm'))p+=.15;if(c.key==='T')p+=.1;if(c.key==='P')p-=.15;if(S.tackle)p+=.1;}
   if(type==='ford'&&has('mech'))p+=.1;
   if(type==='sand'){if(S.planks)p+=.25;if(c.key==='P')p-=.15;}
-  if(type==='mud'||type==='sand')p-=(loadF()-1)*.25;{const dr=driverRole();if(dr&&dr!=='me')p-=.08*(2-DRIVE[dr]);}
+  if(type==='mud'||type==='sand')p-=(loadF()-1)*.25;if(type==='mud'&&S.today&&S.today.warned)p+=.08;if(type==='mud'&&has('hand'))p+=.05;{const dr=driverRole();if(dr&&dr!=='me')p-=.08*(2-DRIVE[dr]);}
   if(type==='grade'){if(ctx.snow)p-=.3;if(S.water<1)p-=.15;}
   const ok=chance(p);const r={ok,auto:true,hours:0,cost:0,springs:0,engine:0,water:0,fame:0,note:''};
   if(type==='mud'){if(ok){r.hours=1.6;r.note='Rocked her through the mud a yard at a time.';}else{r.hours=2.8;r.cost=has('farm')?2:3;r.springs=8;r.note=`Sank to the hubs. A farmer's team pulled us out for ${money(r.cost)}.`;}}
@@ -2703,7 +2740,7 @@ function marketFinale(){
 function takeWheel(){
   const rg=curRegion(),mo=curDate().getUTCMonth(),dd=curDate().getUTCDate();
   if(!driverRole())return;const dAuto=meCanDrive()?null:driverRole();
-  startScene(sceneCfg('road',{region:rg,rain:S.wet>0,snow:rg==='sierra'&&passClosed(),heat:(['P','B','R'].includes(REG[rg].zone)&&mo>=6)?1.5:1}),{carKey:S.car,auto:dAuto},r=>{const il=[];applyInj(r,il);
+  startScene(sceneCfg('road',{region:rg,rain:S.wet>0,snow:rg==='sierra'&&passClosed(),heat:(['P','B','R'].includes(REG[rg].zone)&&mo>=6)?1.5:1}),{carKey:S.car,auto:dAuto,dust:['P','R'].includes(REG[rg].zone)&&!(S.wet>0)&&chance(.35)},r=>{const il=[];applyInj(r,il);
     const first=!S.seen[rg];S.seen[rg]=1;if(first&&r.ok)S.fame+=has('corr')?2:1;S.fame+=(r.courtesy||0)-(r.rude||0);S.springs=Math.max(0,S.springs-r.springs);S.engine=Math.max(0,S.engine-r.engine);const how=charge(r.cost,r.payee||'a farmer who pulled us out');
     addLog(`${dateStr(curDate())} · at the wheel`,[r.ok?`Took the wheel ourselves through ${REG[rg].name.replace(/^The /,'the ')}.`:`Took the wheel through ${REG[rg].name.replace(/^The /,'the ')} until we had to send for help (${money(r.cost)}).`,...il,...(how==='tab'?['Put the bill on credit.']:how==='hold'?[`Could not pay it all. We owe ${money(S.hold.amt)}, and the car is held until we pay.`]:[])]);
     save();show('scr-map');renderMap();});
@@ -3614,7 +3651,7 @@ function updateLife(dt){
     const dc=Math.hypot(wp.x-c.x,wp.z-c.z);if(!tr.whistled&&dc<260){tr.whistled=true;whistle(dc);}chuff(dc,tr.v);}
 }
 /* ---- crew in the car ---- */
-function crewFigure(role,seat){const o={mech:{coat:0xb7a37c,hat:'goggles',hatCol:0x5a4a3a,duster:true},nav:{kind:'woman',coat:0xc4b08a,skirt:0xb8a47e,hat:'bighat',hatCol:0x8a7a62,duster:true},corr:{coat:0x3a3028,hat:'bowler',duster:false},farm:{coat:0x6a5a44,hat:'straw',overalls:0x3a4a6a}}[role]||{coat:0xb7a37c,hat:'cap'};
+function crewFigure(role,seat){const o={mech:{coat:0xb7a37c,hat:'goggles',hatCol:0x5a4a3a,duster:true},nav:{kind:'woman',coat:0xc4b08a,skirt:0xb8a47e,hat:'bighat',hatCol:0x8a7a62,duster:true},corr:{coat:0x3a3028,hat:'bowler',duster:false},farm:{coat:0x6a5a44,hat:'straw',overalls:0x3a4a6a},hand:{coat:0x7a6248,hat:'cap',hatCol:0x4a4038,overalls:0x5a5040}}[role]||{coat:0xb7a37c,hat:'cap'};
   const p=makePerson(o);p.state='sit';p.seat=seat;return p;}
 /* ---- sounds ---- */
 function noiseBurst(f,q,gain,dur){if(!AU.ctx||!AU.on)return;const A=AU.ctx,len=Math.floor(A.sampleRate*dur),b=A.createBuffer(1,len,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
@@ -4064,7 +4101,7 @@ function updateTeam(dt){const T=G.team;if(!T)return;const c=G.c;T.t+=dt;const pu
   T.traces.forEach((l,i)=>{l.visible=pulling;if(!pulling)return;const sx=(i<2?.55:-.55)+(i%2?.18:-.18);l.geometry.setFromPoints([toWorld(sx,1.05,3.6),toWorld(sx*.6,.55,1.95)]);});
   if(T.leave>6){T.horses.forEach(h=>G.scene.remove(h.g));G.scene.remove(T.farmer.g);T.traces.forEach(l=>G.scene.remove(l));G.team=null;}}
 /* ======== CREW SKILLS AND HANDING OFF ======== */
-const SKILL0={mech:{puncture:2,mud:1,boil:2,ford:1},farm:{puncture:0,mud:2,boil:1,ford:1},nav:{puncture:0,mud:0,boil:1,ford:1},corr:{puncture:0,mud:0,boil:0,ford:0}};
+const SKILL0={mech:{puncture:2,mud:1,boil:2,ford:1},farm:{puncture:0,mud:2,boil:1,ford:1},nav:{puncture:0,mud:0,boil:1,ford:1},corr:{puncture:0,mud:0,boil:0,ford:0},hand:{puncture:0,mud:1,boil:0,ford:1}};
 const SKN=['green','fair','expert'],SKMULT=[2.5,1.6,1];
 function skillOf(role,job){if(!S||!S.skills)return SKILL0[role]?SKILL0[role][job]:0;const v=(S.skills[role]||{})[job];return v==null?(SKILL0[role]||{})[job]||0:v;}
 function ensureSkills(){if(!S)return;S.skills=S.skills||{};S.skillXP=S.skillXP||{};S.faults=S.faults||[];for(const r of S.crew){S.skills[r]=S.skills[r]||{...SKILL0[r]};S.skillXP[r]=S.skillXP[r]||{};}}
@@ -4182,7 +4219,7 @@ function autoKeys(dt){const c=G.c,A=G.auto,C=G.cfg,K={};if(c.done)return K;
   if(A.slip>0)A.slip-=dt;else if(chance(dt*[.02,.008,.002][lv])){A.slip=rand(.5,1.2);A.dir=chance(.5)?1:-1;}
   let tl=C.type==='ford'?(A.bar||0):C.type==='grade'?-.5:.35;let vt=[7,9,11][lv];
   if(C.type==='mud')vt=[2,2.5,3][lv];else if(C.type==='ford')vt=1.5;else if(C.type==='grade')vt=[3.5,4.5,5.5][lv];else if(C.type==='sand')vt=[5,6,7][lv];else if(C.type==='market')vt=3.5;
-  if(C.rain)vt*=.75;
+  if(C.rain)vt*=.75;if(G.storm&&G.storm.k>.4)vt=Math.min(vt,3);
   const fx=Math.sin(c.a),fz=Math.cos(c.a);
   for(const o of (G.dynCol||[])){const dx=o.x-c.x,dz=o.z-c.z,ahead=dx*fx+dz*fz,side=dx*fz-dz*fx;if(ahead>0&&ahead<16&&Math.abs(side)<2.4){vt=Math.min(vt,Math.max(0,(ahead-5)*.45));tl+=side<0?-1.2:1.2;}}
   if(G.colGrid)for(const o of colQuery(c.x+fx*8,c.z+fz*8,9)){if(o.x==null)continue;const dx=o.x-c.x,dz=o.z-c.z,ahead=dx*fx+dz*fz,side=dx*fz-dz*fx,rr=(o.r||1)+1.2;if(ahead>1&&ahead<14&&Math.abs(side)<rr){vt=Math.min(vt,3);tl+=side<0?-rr:rr;}}
@@ -4322,9 +4359,9 @@ function buildCar(def){
 function startScene(C,opt,cb){
   initGL();audioInit();
   if(G.scene)disposeScene(G.scene);
-  const scene=new THREE.Scene();G.scene=scene;G.cfg=C;G.planks=[];G.people=[];G.horses=[];G.traffic=[];G.animals=[];G.trains=[];G.dogs=[];G.chickens=[];G.parked=[];G.plows=[];G.farms=[];G.courtesy=0;G.rude=0;G.vcm=null;G.foot=null;G.solidCircles=[];G.crashCost=0;G.crashSeen=null;G.hornN=0;G.anchors=[];G.railSpots=[];G.brush=[];G.limp=false;G.rimHit=false;G.honkT=0;G.crowd=null;G.windmills=[];G.water=null;G.riffle=null;G.cb=cb;G.opt=opt;
+  const scene=new THREE.Scene();G.scene=scene;G.clouds=[];G.cfg=C;G.planks=[];G.people=[];G.horses=[];G.traffic=[];G.animals=[];G.trains=[];G.dogs=[];G.chickens=[];G.parked=[];G.plows=[];G.farms=[];G.courtesy=0;G.rude=0;G.vcm=null;G.foot=null;G.solidCircles=[];G.crashCost=0;G.crashSeen=null;G.hornN=0;G.anchors=[];G.railSpots=[];G.brush=[];G.limp=false;G.rimHit=false;G.honkT=0;G.crowd=null;G.windmills=[];G.water=null;G.riffle=null;G.cb=cb;G.opt=opt;
   const def=CARS[opt.carKey||'T'];G.def=def;
-  G.inj=[];G.loadF=S&&!opt.lesson?Math.sqrt(loadF()):1;G.sup=S&&!opt.lesson?{water:S.water,planks:S.planks,tackle:S.tackle,gas:S.gas,crew:S.crew,able:ableCrew(),me:hl('me')?hl('me').c:null}:{water:4,planks:1,tackle:true,gas:def.tank,crew:['mech','farm']};
+  G.inj=[];G.loadF=S&&!opt.lesson?Math.sqrt(loadF()):1;G.sup=S&&!opt.lesson?{water:S.water,planks:S.planks,tackle:S.tackle,gas:S.gas,crew:present(),able:ableCrew(),me:hl('me')?hl('me').c:null}:{water:4,planks:1,tackle:true,gas:def.tank,crew:['mech','farm']};
   const rain=C.rain,L=C.look,skyT=C.snow?'snow':rain?'rain':L.sky;
   const SKY={clear:[0x3f73b8,0xc6d6e2,.00045],humid:[0x5684c0,0xd4ddd9,.0007],hazy:[0x7698c2,0xe4e0d4,.00105],rain:[0x69757e,0xa7adae,.0019],snow:[0x8ea2b4,0xdde4e8,.0009]}[skyT];
   let hor=new THREE.Color(SKY[1]);if(C.heat>1.3&&!rain)hor.lerp(new THREE.Color(0xe8d8b8),.5);
@@ -4337,17 +4374,17 @@ function startScene(C,opt,cb){
     side:THREE.BackSide,depthWrite:false,fog:false});
   const skyM=new THREE.Mesh(new THREE.SphereGeometry(3600,32,16),skyMat);scene.add(skyM);G.sky=skyM;
   scene.environment=null;
-  scene.fog=new THREE.FogExp2(hor,SKY[2]);
+  scene.fog=new THREE.FogExp2(hor,SKY[2]);G.fog0={d:SKY[2],c:scene.fog.color.clone(),hor:hor.clone(),top:new THREE.Color(SKY[0])};
   scene.add(new THREE.HemisphereLight(rain?0xb8c0c4:0xdde8f2,0x5e5242,rain?.7:.62));
   const sun=new THREE.DirectionalLight(rain?0xd8dcdc:new THREE.Color(0xfff0d6).lerp(new THREE.Color(0xffb878),warm*.75).getHex(),rain?.5:1.05*(1-warm*.22));sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
   const sc2=sun.shadow.camera;sc2.left=-48;sc2.right=48;sc2.top=48;sc2.bottom=-48;sc2.near=1;sc2.far=320;sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;scene.add(sun);scene.add(sun.target);G.sun=sun;
   buildRoad(C);buildFields(C);buildGround(C,scene);buildWater(C,scene);buildMudWater(C,scene);buildScenery(C,scene);
   { const nC={clear:9,humid:22,hazy:5,rain:42,snow:20}[skyT],ct=cloudTex(),B=G.bounds;
     for(let i=0;i<nC;i++){const m=new THREE.SpriteMaterial({map:ct,transparent:true,depthWrite:false,fog:false,opacity:rain?.95:rand(.7,.95),color:rain?0x8e959a:skyT==='snow'?0xd8dde2:0xffffff});
-      const sp=new THREE.Sprite(m);const a=rand(0,6.3),r=rand(400,2600);sp.position.set(B.cx+Math.cos(a)*r,(rain?240:rand(380,720))+B.avg,B.cz+Math.sin(a)*r);const w=rand(380,900)*(rain?1.5:1);sp.scale.set(w,w*rand(.3,.45),1);scene.add(sp);}}
+      const sp=new THREE.Sprite(m);(G.clouds=G.clouds||[]).push(sp);sp.userData.op=m.opacity;const a=rand(0,6.3),r=rand(400,2600);sp.position.set(B.cx+Math.cos(a)*r,(rain?240:rand(380,720))+B.avg,B.cz+Math.sin(a)*r);const w=rand(380,900)*(rain?1.5:1);sp.scale.set(w,w*rand(.3,.45),1);scene.add(sp);}}
   const carG=buildCar(def);scene.add(carG);G.car=carG;
   carG.add(G.cam);G.cam.position.set(carG.userData.dx,1.62,-.45);jobInit();G.look.pitch=-.11;G.team=null;G.cjob=null;G.choose=null;G.coilCovered=false;G.depthChecked=false;G.liftV=0;G.boilJobT=0;G.dynCol=[];ensureSkills();
-  colInit();for(const a of G.anchors)colCircle(a.x,a.z,a.k==='pole'?.22:a.k==='post'?.1:.35,a.k);for(const q of G.solidCircles)colCircle(q.x,q.z,q.r,q.k);colFromScene();setupAnimals();setupDog();startFord();G.auto=null;if(opt.auto&&S){G.auto={role:opt.auto,lv:DRIVE[opt.auto]||0,ph:rand(0,6)};autoDriver();}
+  colInit();for(const a of G.anchors)colCircle(a.x,a.z,a.k==='pole'?.22:a.k==='post'?.1:.35,a.k);for(const q of G.solidCircles)colCircle(q.x,q.z,q.r,q.k);colFromScene();setupAnimals();setupDog();startFord();G.storm=opt.dust?{t0:rand(12,35),dur:rand(45,75),k:0,said:0}:null;G.auto=null;if(opt.auto&&S){G.auto={role:opt.auto,lv:DRIVE[opt.auto]||0,ph:rand(0,6)};autoDriver();}
   // particles
   const PN=800,pg=new THREE.BufferGeometry();G.P={n:PN,pos:new Float32Array(PN*3),col:new Float32Array(PN*3),vel:new Float32Array(PN*3),life:new Float32Array(PN),gr:new Float32Array(PN),i:0};
   pg.setAttribute('position',new THREE.BufferAttribute(G.P.pos,3));pg.setAttribute('color',new THREE.BufferAttribute(G.P.col,3));
@@ -4554,7 +4591,7 @@ function loop(){
   const r=car.userData.r;car.userData.wheels.forEach(w=>{w.userData.spin.rotation.x+=(c.v+(c.spin*(c.gear==='rev'?-1:1)*(w.userData.front?0:6)))*dt/r;if(w.userData.front)w.rotation.y=-c.steer;});
   car.userData.sw.rotation.z=c.steer*2.6;
   G.cam.rotation.set(G.look.pitch+(G.sup.me==='fever'?Math.sin(c.t*.55)*.02:0),Math.PI+G.look.yaw,G.sup.me==='fever'?Math.sin(c.t*.8)*.035:0,'YXZ');
-  if(G.foot)updateFoot(dt);
+  updateStorm(dt);if(G.foot)updateFoot(dt);
   updateJobs(dt);
   // sun follows
   {const fo=G.foot||c;G.sun.position.set(fo.x+G.sunDir.x*110,fo.y+G.sunDir.y*110,fo.z+G.sunDir.z*110);G.sun.target.position.set(fo.x,fo.y,fo.z);G.sky.position.set(fo.x,0,fo.z);}
