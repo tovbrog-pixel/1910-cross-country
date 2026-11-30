@@ -6263,7 +6263,7 @@ function posOnLeg(leg,mi){const A=L2N[leg],c=L2CUM[leg];mi=clamp(mi,0,c[c.length
 function raceJournal2(){const leg=legOf(),me=pMi2(),L=standings2();let pos=0;
   const rows=L.map(e=>{let where;if(e.me)where=`near ${esc(nearName(leg,me).split(',')[0])}`;else if(e.out)where=esc(e.why||'out of the race');else if(e.arr!=null)where='in Paris';else if(e.sea)where=esc(e.txt);else if(e.where==='us')where='still in America';
       else if(e.leg)where=`${e.leg===leg?'near ':''}${esc(e.leg===leg?nearName(leg,e.mi).split(',')[0]:'in '+LEGNAME[e.leg])}`;else where='';
-    const gap=e.me||e.out||e.leg!==leg?'':e.mi>me?`${Math.round(e.mi-me)} mi ahead`:`${Math.round(me-e.mi)} mi behind`;if(!e.out)pos++;
+    const gap=e.me||e.out||e.leg!==leg||e.sea?'':e.mi>me?`${Math.round(e.mi-me)} mi ahead`:`${Math.round(me-e.mi)} mi behind`;if(!e.out)pos++;
     return `<tr class="${e.me?'me':''}${e.out?' out':''}"><td>${e.out?'·':pos}</td><td>${esc(e.name)}${e.pen?` <span class="small">(+${e.pen} d)</span>`:''}</td><td>${where}</td><td>${gap}</td></tr>`;}).join('');
   const g=ghostPos();const dv=g.away?null:Math.round(me-g.miles);
   $('#jGhost').innerHTML=`<div class="rboard"><div class="rbh">Telegraph board · New York to Paris · ${esc(LEGNAME[leg])}</div><table>${rows}</table>
@@ -6355,7 +6355,7 @@ function legEnd(leg){
   if(leg==='russia'){closeDay('St. Petersburg');modal('St. Petersburg',`<p>The capital of the Russian Empire, palaces along the Neva and crowds in the Nevsky Prospect. Paris is about ${legTot('europe').toLocaleString()} miles away by the Baltic provinces, Prussia, Berlin and the Rhine.</p>`,[{label:'Start for Berlin',cls:'pri',fn:()=>startLeg('europe')}]);return;}}
 function usStanding(){rivalsSync();const L=standings();let pos=0;
   const rows=L.map(e=>{if(!e.out)pos++;const w=e.arr!=null?`${e.arr} days`:e.out?(e.out.rail?'by rail to Seattle':'out'):e.me?`${S.usDay} days`:'on the road';return `<div${e.me?' style="font-weight:bold;color:#9b2d1f"':''}><span>${e.out&&!e.out.rail?'·':pos} ${esc(e.name)}</span><span>${w}</span></div>`;}).join('');
-  modal('Standing at the Pacific',`<p>${S.usDay} days from Times Square${S.pen?`, with ${S.pen} penalty days`:''}. The Thomas Flyer took 41 in 1908.</p><div class="stats">${rows}</div><p>Paris is still about 12,000 miles away by way of Asia. The committee in New York has wired new orders.</p>`,[{label:'Read the orders',cls:'pri',fn:voyageChoice}]);}
+  modal('Standing at the Pacific',`<p>${S.usDay} days from Times Square${S.pen?`, with ${S.pen} penalty days`:''}. The Thomas Flyer took 41 in 1908.</p><div class="stats" style="grid-template-columns:minmax(0,1fr)">${rows}</div><p>Paris is still about ${(legTot('japan')+legTot('siberia')+legTot('russia')+legTot('europe')).toLocaleString()} miles of road away by way of Asia, with an ocean between. The committee in New York has wired new orders.</p>`,[{label:'Read the orders',cls:'pri',fn:voyageChoice}]);}
 function voyageChoice(){
   modal('Orders from the race committee',`<p>The rules as first written send the cars by steamer to Valdez, then over the Alaska trails to Nome and across the Bering Strait on the ice. Nobody believes the Alaska trails will carry a motor car, and the committee now says the cars may go by Japan instead.</p>
     <p><b>Valdez, as the Thomas went:</b> the steamer City of Pueblo sails for Alaska. You will be the only car to try it. About seven weeks to Japan.</p>
@@ -6400,7 +6400,7 @@ function parisEndScreen(){const eff=S.day+(S.pen||0),cond=(S.tires+S.springs+S.e
   const score=Math.max(0,Math.round(9000-eff*30+S.fame*4+cond*3+S.cash-(S.tab||0)*2+(eff<=169?800:0)+(place===1?600:0)));
   const rank=eff<169?'Faster than the Thomas':eff===169?'Level with the Thomas':place===1?'Winner in Paris':eff<=195?'Ahead of the Protos':'Finisher';
   $('#endBody').innerHTML=`<h2>Paris, ${esc(dateStr(curDate()))}</h2><p style="font-size:20px;font-family:'IM Fell English',serif;font-style:italic">${S.day} days from Times Square${S.pen?`, with ${S.pen} penalty days`:''}. The Thomas Flyer took 169 in 1908 and won by 26 days.</p>
-   <h3>Final standing · ${place===1?'first':place===2?'second':place===3?'third':place+'th'}</h3><div class="stats" style="max-width:640px">${rows}</div>
+   <h3>Final standing · ${place===1?'first':place===2?'second':place===3?'third':place+'th'}</h3><div class="stats" style="max-width:640px;grid-template-columns:minmax(0,1fr)">${rows}</div>
    <p style="max-width:70ch">${esc(vend)}</p>
    <div class="stats" style="max-width:560px"><div><span>Miles driven</span><span>${Math.round(S.stats.miles).toLocaleString()}</span></div><div><span>Cash left</span><span>${money(S.cash)}</span></div><div><span>Fame</span><span>${S.fame}</span></div><div><span>Regions driven</span><span>${Object.keys(S.seen||{}).length} of ${regTotal()}</span></div></div>
    <h3>Score ${score.toLocaleString()} · ${rank}</h3>
@@ -6536,6 +6536,9 @@ function euChurch(C){const g=new THREE.Group(),st=new THREE.MeshStandardMaterial
 function archScenery(C,scene){const L=C.look,ex=L.extras||[],q=GQ(),B=G.bounds,Ln=C.L;const ok=(s,lat)=>{if(C.vill&&s>C.vill[0]-20&&s<C.vill[1]+20&&Math.abs(lat)<40)return false;if(C.lake&&lat>C.lake-8)return false;if(C.rail!=null&&Math.abs(lat-C.rail)<6)return false;return true;};
   const put=(type,list)=>{if(list.length)instGeo(scene,treeGeo(type),list);};
   if(ex.includes('birch')){const L2=[];const n=Math.round(26*q.dens);for(let k=0;k<n;k++){const s0=rand(20,Ln-20),l0=(chance(.5)?1:-1)*rand(10,110);for(let i=0;i<14;i++){const s=s0+rand(-12,12),lat=l0+rand(-10,10);if(Math.abs(lat)<C.rw+3||!ok(s,lat))continue;const p=placeOff(s,lat);if(!p||p.depth>.05)continue;L2.push({x:p.x,y:p.y-.1,z:p.z,ry:rand(0,6.3),s:rand(.75,1.15),k:rand(.9,1.1)});}}put('birch',L2);}
+  if(ex.includes('woods')&&L.trees&&['pine','decid'].includes(L.trees[0])&&C.type!=='market'){const L2=[],Lb=[];const n=Math.round(L.trees[1]*1.1*q.dens);for(let k=0;k<n;k++){const s=rand(5,Ln-5),lat=(chance(.5)?1:-1)*(7.5+rand(0,1)**1.7*60);if(!ok(s,lat)||(C.type==='grade'&&lat>0&&lat<12))continue;const p=placeOff(s,lat);if(!p||p.depth>.05||(G.fields&&fieldAt(p.x,p.z)))continue;
+      const o={x:p.x,y:p.y-.1,z:p.z,s:rand(.8,1.4),ry:rand(0,6.3),k:rand(.85,1.15)};o.sy=o.s*rand(.9,1.15);if(ex.includes('birch')&&chance(.3))Lb.push(o);else L2.push(o);}
+    if(L2.length)instTree(scene,L.trees[0],L2);put('birch',Lb);}
   if(ex.includes('poplars')&&C.type!=='grade'){const L2=[];for(const sd of [-1,1])for(let s=6;s<Ln-6;s+=rand(11,15)){const lat=sd*(C.rw+5.2);if(!ok(s,lat))continue;const p=placeOff(s,lat);if(!p||p.depth>.05)continue;L2.push({x:p.x,y:p.y-.1,z:p.z,ry:rand(0,6.3),sx:.8,sy:rand(.85,1.1),sz:.8,k:rand(.9,1.1)});}put('poplar',L2);}
   if(ex.includes('bamboo')){const L2=[];const n=Math.round(22*q.dens);for(let k=0;k<n;k++){const s=rand(20,Ln-20),lat=(chance(.5)?1:-1)*rand(10,70);if(!ok(s,lat))continue;const p=placeOff(s,lat);if(!p||p.depth>.05||(G.fields&&fieldAt(p.x,p.z)))continue;L2.push({x:p.x,y:p.y-.1,z:p.z,ry:rand(0,6.3),s:rand(.8,1.2),k:rand(.9,1.1)});}put('bamboo',L2);}
   for(const f of G.fields||[]){if(f.type!=='rice')continue;const nx=Math.max(2,Math.round(f.w/4)),nz=Math.max(2,Math.round(f.d/4)),geo=new THREE.PlaneGeometry(f.w-1,f.d-1,nx,nz);geo.rotateX(-Math.PI/2);geo.rotateY(f.a+Math.PI/2);
@@ -6603,6 +6606,12 @@ function buildParis(C,scene){G.trams=[];G.obst=[];G.crowd=null;
 {const _bm=buildMarket;buildMarket=function(C,scene){if(C.paris)return buildParis(C,scene);return _bm(C,scene);};}
 
 {const _rs=rivalsSync;rivalsSync=function(){if(ov())return;return _rs();};}
+/* summer words for the villain's winter jokes */
+const SUMMERW=[['a frozen slough','a duck pond'],['frozen slough','duck pond'],['snowy ditch','muddy ditch'],['the snowbank','the ditch'],['a snowbank','a ditch'],['in the snow','in the mud'],['in snow','in mud']];
+function seasonal(t){try{if(!t||!isRace()||!S||!S.node||!N[S.node])return t;if(winterLevel(curRegion())>=.2)return t;for(const [a,b] of SUMMERW)t=t.split(a).join(b);}catch(e){}return t;}
+{const _md=modal;modal=function(title,html,btns){return _md(title,seasonal(html),btns);};}
+{const _tl=tlog;tlog=function(x){return _tl(seasonal(x));};}
+{const _sy=say;say=function(t,d){return _sy(seasonal(t),d);};}
 {const _rj=raceJournal;raceJournal=function(){if(ov())return;return _rj();};}
 {const _ng=newGame;newGame=function(opt){if(S)S.leg='us';FIN='sfo';return _ng(opt);};}
 
