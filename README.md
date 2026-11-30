@@ -35,3 +35,16 @@ By Tov Binyamin Brog.
 - The cockpit adds a louvered hood with a brass hinge, curved fenders, tufted leather and a floorboard with pedals, plus a Model T spark and throttle quadrant.
 - The running boards carry a spare tire, a toolbox and a Prest-O-Lite acetylene tank.
 - Wind, gravel crunch and birdsong play under the engine.
+
+## The Great Race, 1908
+
+A second campaign on the title page recreates the United States leg of the 1908 New York to Paris race, which the 1965 film The Great Race loosely adapted.
+
+- **Entries:** drive the American Thomas Flyer, the German Protos or the Italian Züst, each with its 1908 crew where the names are known. The other entries run on a telegraph board and on the map: on their 1908 schedules and fates ("As in 1908") or by luck ("Free race").
+- **Start:** Times Square, February 12, 1908, in snow.
+- **Route:** 43 towns by way of Albany, Chicago, Omaha, Cheyenne, Ogden, Ely, Tonopah, Goldfield, Death Valley, Tehachapi Pass, Bakersfield, Pacheco Pass and San Jose to the Oakland ferry. At Ely a second road runs west by Reno to a snowbound Donner Summit, and shipping the car by rail there costs a 15-day penalty.
+- **Winter:** snow cover by region and date, bare trees, frozen ruts, blizzards and a thaw.
+- **New stretches:** snowdrifts, river crossings on ice that crack under a fast or heavy car, and railroad ties with a freight coming the other way.
+- **New regions:** Death Valley, the Mojave Desert with Joshua trees, the Tehachapi Mountains and the San Joaquin Valley.
+- **Dr. Cornelius Vexley and Wendell Pook:** this game's own homage to the silent-comedy villain and his helper. They drive a steam Thunder-Wagon with a calliope whistle and a row of levers Pook never gets right. Their schemes include a fake detour sign, a disguised toll collector, the Patent Avalanche Persuader, carpet tacks, a bribed night clerk, water in the gasoline and a pie social. Help them out of the ditches they drive into and Pook may change sides.
+- **Finish:** Market Street, with standings at the Pacific against the Thomas Flyer's 41 days.
