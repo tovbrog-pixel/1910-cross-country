@@ -2178,21 +2178,21 @@ function initSetup(){
 }
 
 /* ================= MAP ================= */
-const MX=lon=>(lon+125)*.777*15.4+6, MY=lat=>(50-lat)*15.4+12;
+let MX=lon=>(lon+125)*.777*15.4+6, MY=lat=>(50-lat)*15.4+12;
 const P=a=>a.map(([lo,la])=>MX(lo).toFixed(1)+','+MY(la).toFixed(1)).join(' ');
-const OUTLINE=[[-124.7,48.4],[-123.1,48.9],[-95.2,49],[-95.1,49.4],[-89.6,48],[-84.8,46.6],[-82.5,45.3],[-82.4,43],[-83.1,42.1],[-81,42.3],[-78.9,42.9],[-79.2,43.4],[-76.3,44.2],[-74.9,45],[-71.5,45],[-70.7,45.4],[-69.2,47.4],[-67.8,47.1],[-67,45],[-70.2,43.6],[-70.8,42.6],[-70,41.8],[-71.4,41.4],[-72.9,41.2],[-74,40.6],[-74.1,39.8],[-74.9,38.9],[-75.5,38.5],[-75.9,36.9],[-75.5,35.2],[-76.7,34.7],[-78,33.9],[-79.2,33.2],[-80.9,32],[-81.4,30.5],[-80.6,28.4],[-80.1,26.5],[-80.4,25.2],[-81.1,25.1],[-81.8,26.1],[-82.7,27.5],[-82.8,29],[-84,30],[-85.4,29.7],[-86.5,30.4],[-88,30.4],[-89.6,30.2],[-89.4,29],[-90.5,29.1],[-92,29.6],[-93.8,29.7],[-95,29.2],[-97.2,27.7],[-97.4,26],[-99.1,26.5],[-100.3,28.1],[-101.4,29.8],[-102.4,29.8],[-103.1,29],[-104.5,29.6],[-106.5,31.8],[-108.2,31.8],[-108.2,31.3],[-111.1,31.3],[-114.8,32.5],[-117.1,32.5],[-117.3,33.2],[-118.4,33.8],[-119.2,34.2],[-120.6,34.5],[-120.9,35.4],[-121.9,36.5],[-122.4,37.2],[-122.5,37.8],[-123,38],[-123.7,39],[-124.4,40.4],[-124.2,41.8],[-124.5,42.8],[-124,44.6],[-124,46.3]];
-const LAKES=[[[-87.6,41.7],[-87.8,42.5],[-87.9,43.4],[-87.7,44.1],[-87,45.1],[-86,45.9],[-85,45.8],[-85.6,44.8],[-86.2,44],[-86.4,43.2],[-86.2,42.3],[-86.9,41.7]],
+let OUTLINE=[[-124.7,48.4],[-123.1,48.9],[-95.2,49],[-95.1,49.4],[-89.6,48],[-84.8,46.6],[-82.5,45.3],[-82.4,43],[-83.1,42.1],[-81,42.3],[-78.9,42.9],[-79.2,43.4],[-76.3,44.2],[-74.9,45],[-71.5,45],[-70.7,45.4],[-69.2,47.4],[-67.8,47.1],[-67,45],[-70.2,43.6],[-70.8,42.6],[-70,41.8],[-71.4,41.4],[-72.9,41.2],[-74,40.6],[-74.1,39.8],[-74.9,38.9],[-75.5,38.5],[-75.9,36.9],[-75.5,35.2],[-76.7,34.7],[-78,33.9],[-79.2,33.2],[-80.9,32],[-81.4,30.5],[-80.6,28.4],[-80.1,26.5],[-80.4,25.2],[-81.1,25.1],[-81.8,26.1],[-82.7,27.5],[-82.8,29],[-84,30],[-85.4,29.7],[-86.5,30.4],[-88,30.4],[-89.6,30.2],[-89.4,29],[-90.5,29.1],[-92,29.6],[-93.8,29.7],[-95,29.2],[-97.2,27.7],[-97.4,26],[-99.1,26.5],[-100.3,28.1],[-101.4,29.8],[-102.4,29.8],[-103.1,29],[-104.5,29.6],[-106.5,31.8],[-108.2,31.8],[-108.2,31.3],[-111.1,31.3],[-114.8,32.5],[-117.1,32.5],[-117.3,33.2],[-118.4,33.8],[-119.2,34.2],[-120.6,34.5],[-120.9,35.4],[-121.9,36.5],[-122.4,37.2],[-122.5,37.8],[-123,38],[-123.7,39],[-124.4,40.4],[-124.2,41.8],[-124.5,42.8],[-124,44.6],[-124,46.3]];
+let LAKES=[[[-87.6,41.7],[-87.8,42.5],[-87.9,43.4],[-87.7,44.1],[-87,45.1],[-86,45.9],[-85,45.8],[-85.6,44.8],[-86.2,44],[-86.4,43.2],[-86.2,42.3],[-86.9,41.7]],
   [[-92.1,46.75],[-91,47.2],[-89.6,48],[-87,47.4],[-84.8,46.6],[-85.5,46.6],[-87.4,46.5],[-89,46.8],[-90.6,46.6]],
   [[-84.8,46],[-84,46],[-83.5,45.4],[-82.5,45.3],[-82.4,43],[-82.6,43.6],[-83.4,44],[-83.3,44.8],[-84.2,45.6],[-84.8,45.8]],
   [[-83.4,41.7],[-82.5,41.4],[-81.7,41.5],[-80.5,42],[-79,42.7],[-78.9,42.9],[-81,42.3],[-83.1,42.1]],
   [[-79.2,43.3],[-77.5,43.3],[-76.2,43.5],[-76.3,44.2],[-79.2,43.4]],
   [[-112.9,41.6],[-112.2,41.5],[-112,41],[-112.3,40.7],[-112.9,40.9],[-113.1,41.3]]];
-const RIVERS=[[[-95.2,47.5],[-93.1,44.9],[-91.2,43.5],[-90.6,41.5],[-91.4,40.4],[-90.2,38.6],[-89.2,37],[-90.1,35.1],[-91.1,33],[-91.4,31],[-90.1,29.9],[-89.4,29]],
+let RIVERS=[[[-95.2,47.5],[-93.1,44.9],[-91.2,43.5],[-90.6,41.5],[-91.4,40.4],[-90.2,38.6],[-89.2,37],[-90.1,35.1],[-91.1,33],[-91.4,31],[-90.1,29.9],[-89.4,29]],
   [[-90.2,38.8],[-92.2,38.6],[-94.6,39.1],[-95.9,41.3],[-96.4,42.5],[-98.5,43],[-100.4,44.4],[-101.4,47.5],[-104,48],[-111.3,47.5]],
   [[-95.9,41],[-98.3,40.8],[-100.8,41.1],[-102.3,41],[-104.8,40.4],[-105.6,40.3]],
   [[-118.8,39.9],[-117.7,41],[-115.8,40.9],[-114.9,41.1]],[[-109.5,41.5],[-109.8,40],[-110.1,38.6],[-111.6,36.9]],
   [[-121.5,38.6],[-121.6,40.2],[-122.4,41.3]]];
-const MTNS=[[-105.6,40.8],[-106.3,39.7],[-107,38.7],[-105.8,37.6],[-110.8,40.7],[-111.5,39.6],[-110.2,43.6],[-109.4,42.8],[-120.2,39.2],[-119.4,38],[-118.6,37],[-121.8,41.3],[-115.5,40.6],[-117.2,39.4],[-114.4,39]];
+let MTNS=[[-105.6,40.8],[-106.3,39.7],[-107,38.7],[-105.8,37.6],[-110.8,40.7],[-111.5,39.6],[-110.2,43.6],[-109.4,42.8],[-120.2,39.2],[-119.4,38],[-118.6,37],[-121.8,41.3],[-115.5,40.6],[-117.2,39.4],[-114.4,39]];
 function legPoint(a,b,t){return [lerp(MX(N[a].lon),MX(N[b].lon),t),lerp(MY(N[a].lat),MY(N[b].lat),t)];}
 function ghostPos(){
   const miles=Math.min(TOTAL,(S.day/59)*TOTAL);let acc=0;
@@ -2205,7 +2205,7 @@ function renderMapSvg(anim){
   h+=`<defs><pattern id="sea" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 3.5 Q1.75 2 3.5 3.5 T7 3.5" fill="none" stroke="#7d8f96" stroke-width=".6" opacity=".55"/></pattern>
   <filter id="rough"><feTurbulence baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></defs>`;
   h+=`<rect x="-46" y="0" width="770" height="440" fill="#dfe0d0"/><rect x="-46" y="0" width="770" height="440" fill="url(#sea)"/>`;
-  h+=`<polygon points="${P(OUTLINE)}" fill="#efe4c8" stroke="#2a2118" stroke-width="1.6" filter="url(#rough)"/>`;
+  h+=`<polygon points="${P(OUTLINE)}" fill="#efe4c8" stroke="#2a2118" stroke-width="1.6" filter="url(#rough)"/>`;(typeof SEAS!=="undefined"?SEAS:[]).forEach(z=>h+=`<polygon points="${P(z)}" fill="#dfe0d0" stroke="#2a2118" stroke-width="1.2" filter="url(#rough)"/><polygon points="${P(z)}" fill="url(#sea)"/>`);
   LAKES.forEach(l=>h+=`<polygon points="${P(l)}" fill="#cfd6cc" stroke="#2a2118" stroke-width=".8"/>`);
   RIVERS.forEach(r=>h+=`<polyline points="${P(r)}" fill="none" stroke="#5c7c8a" stroke-width="1"/>`);
   MTNS.forEach(([lo,la])=>{const x=MX(lo),y=MY(la);h+=`<path d="M${x-9} ${y+5} L${x-3} ${y-5} L${x+1} ${y+1} L${x+5} ${y-6} L${x+11} ${y+5}" fill="none" stroke="#6b5a44" stroke-width="1"/>`;});
@@ -2261,7 +2261,7 @@ function renderMap(anim){
 }
 function remainingMiles(){
   let id=S.node,m=0;const l=curLeg();if(l){m+=l.miles-S.mi;id=S.next;}
-  while(id!=='sfo'){const nx=defaultNext(id)||forkNext(id);m+=N[id].to[nx].miles;id=nx;}return m;
+  while(id!==FIN){const nx=defaultNext(id)||forkNext(id);m+=N[id].to[nx].miles;id=nx;}return m;
 }
 function inTown(){return S.mi===0;}
 function renderActions(){
@@ -2300,7 +2300,7 @@ function startDay(mode){
   T.rain=chance(RAIN[reg]+(mo<=4?.1:0)+(S.wet>0?.06:0));
   if(T.rain){S.wet=2;tlog(pick(['Rain from first light. By eight the road was grease.','A cold rain all morning.','Thunderstorms rolled through before noon.','Drizzle and low cloud the whole day.']));}
   if(isRace())raceWeather(T);
-  T.heat=(['P','B','R'].includes(reg)&&mo>=6)?1.6:((['P','B'].includes(reg)&&mo>=5)?1.25:1);
+  T.heat=(['P','B','R'].includes(reg)&&mo>=6)?1.6:((['P','B'].includes(reg)&&mo>=5)?1.25:1);if(typeof ov==='function'&&ov())T.heat=['manchuria','transbaikal','baraba','khingan'].includes(curRegion())&&mo>=5?1.15:1;
   if(T.heat>1.3)tlog('Hot. The radiator wants watching.');
   {const dr=driverRole();if(dr!=='me')tlog(`${whoName(dr)} drove while you rode beside ${himR(dr)}.`);}
   morningHazards(T).forEach(x=>tlog(x));
@@ -2343,7 +2343,7 @@ function runDay(){
 }
 function arrive(){
   const T=S.today;S.node=S.next;S.mi=0;S.trail.push(S.node);const n=N[S.node];S.next=defaultNext(S.node);
-  if(S.node==='sfo')return 'finish';
+  if(S.node===FIN)return 'finish';
   const crowd=n.size===3?'A crowd lined the street':n.size===2?'Townsfolk came out to look the car over':'The whole village turned out';
   let f=n.size===3?4:n.size===2?2:1;if(has('corr'))f*=2;S.fame+=f;
   let line=`Reached ${n.name}. ${crowd}.`;
@@ -2407,7 +2407,7 @@ function lostEvent(done){
 function endDay(){
   const T=S.today;const leg=curLeg();
   if(leg&&S.mi>0&&leg.miles-S.mi<15&&N[S.next].size>=1&&!T.pushAsked){save();renderMap();return pushOnModal(leg.miles-S.mi);}
-  if(S.node==='sfo'&&S.mi===0)return marketFinale();
+  if(S.node===FIN&&S.mi===0)return marketFinale();
   const ppl=partySize();
   if(inTown()){const n=N[S.node];const vv=visit(),td=townDay();let cost=+(((n.size===3?2.5:n.size===2?1.5:.75)+(ppl-3)*.5)*priceMult()*(td&&td.k==='frontier'?3:1)).toFixed(2);
     if(vv&&(vv.freeBed||(S.fame>=50&&n.size>=2&&chance(.25)))){cost=0;tlog(vv.freeBed?'Supper and beds on the house, as promised.':'The hotel gave us rooms on the house in exchange for the story.');}
@@ -2470,7 +2470,7 @@ function morningHazards(T){const lines=[];const z=curReg(),reg=curRegion(),ppl=p
   const need=+(ppl*.5*Math.max(1,T.heat)).toFixed(2);
   if(S.drink>=need)S.drink=+(S.drink-need).toFixed(2);
   else{const short=+(need-S.drink).toFixed(2);S.drink=0;
-    const creeks=['E','M','S'].includes(z)||reg==='platte';
+    const creeks=['E','M','S'].includes(z)||reg==='platte'||(typeof ov==='function'&&ov());
     if(creeks){if(S.boil!==false){T.hours-=.5;lines.push('The water bags ran dry, so we boiled creek water at noon (0.5 h).');}
       else{lines.push('The water bags ran dry. We drank from a creek without boiling it.');for(const r of ['me',...present()])if(!hl(r)&&chance(.12))hurt(r,'fever',lines,'The creek water was bad.');}}
     else if(S.water>=short){S.water=+(S.water-short).toFixed(1);lines.push(`The water bags ran dry. We drank ${short.toFixed(1)} gal from the radiator cans.`);}
@@ -2486,7 +2486,7 @@ function loadLb(){return Math.round(S.gas*6.1+(S.water+(S.drink||0))*8.3+(S.food
 function loadF(){return 1+Math.max(0,loadLb()-250)/700;}
 function foodDays(){return Math.floor((S.food||0)/partySize());}
 // doctor and train
-function nextCity(){let id=S.node;for(let k=0;k<40;k++){const nx=k===0&&S.next?S.next:defaultNext(id)||forkNext(id);if(!nx)return null;id=nx;if(N[id].size===3)return id;if(id==='sfo')return id;}return null;}
+function nextCity(){let id=S.node;for(let k=0;k<40;k++){const nx=k===0&&S.next?S.next:defaultNext(id)||forkNext(id);if(!nx)return null;id=nx;if(N[id].size===3)return id;if(id===FIN)return id;}return null;}
 function milesTo(dst){let id=S.node,m=0;for(let k=0;k<40&&id!==dst;k++){const nx=k===0&&S.next?S.next:defaultNext(id)||forkNext(id);m+=N[id].to[nx].miles;id=nx;}return m;}
 function doctor(){const n=N[S.node];const pts=['me',...present()].filter(r=>hl(r));const pm=priceMult();
   const rows=pts.map(r=>{const h=hl(r);const fee=+(COND[h.c].fee*pm).toFixed(2);const city=nextCity();const fare=city?+Math.max(2,milesTo(city)*.025).toFixed(2):0;
@@ -2706,7 +2706,7 @@ const TRIG={cow:['A cowboy wants to see if the famous driver can take a punch.',
   coal:['A loader off the night shift wants to fight whoever owns that machine.'],rail:['A brakeman says motor cars will put the railroad out of business and means to prove it.'],
   any:['A teamster whose horses bolted at your car comes looking for the driver.','A man who read the last dispatch in the paper did not like it and wants a word.','A drunk who hates motorists blocks the hotel door.']};
 function confrontChance(E){const T=TT[townType(S.node)];let p=T.B*(1+Math.min(100,S.fame)/40)*(S.rep||1)*E;if(lvl()==='touring')p*=.5;return Math.min(.85,p);}
-function rollConfront(E){if(!inTown()||S.finished||S.node==='sfo'||!chance(confrontChance(E)))return null;
+function rollConfront(E){if(!inTown()||S.finished||S.node===FIN||!chance(confrontChance(E)))return null;
   const pool=['me',...present()].filter(r=>!hl(r)&&FT[r]);if(!pool.length)return null;let tot=0;for(const r of pool)tot+=FT[r].t;let x=Math.random()*tot,target=pool[0];for(const r of pool){x-=FT[r].t;if(x<=0){target=r;break;}}
   const tt=townType(S.node);return {target,E,trig:pick([...(TRIG[tt]||[]),...TRIG.any]),opp:{name:pick(FN)+' '+pick(LN),b:+rand(1.2,3.4).toFixed(1)}};}
 function confrontNow(cf,inScene){const T=TT[townType(S.node)],nm=cf.target==='me'?'you':whoName(cf.target);const pm=priceMult(),rnd=+(T.round*pm).toFixed(2);
@@ -5208,7 +5208,7 @@ function startScene(C,opt,cb){G.gw=null;
   $('#pause').classList.remove('on');G.paused=false;
   show('scr-drive');G.resize();
   G.clock=new THREE.Clock();G.running=true;G.hudT=0;G.speedT=0;
-  say(opt.lesson?'':C.type==='market'?'The crowd roars as you roll off the ferry. Drive on up Market Street!':'The motor is cold. Press Space to crank her.',4);
+  say(opt.lesson?'':C.type==='market'?(C.paris?'The crowd roars. Drive on down the boulevard to Le Matin!':'The crowd roars as you roll off the ferry. Drive on up Market Street!'):'The motor is cold. Press Space to crank her.',4);
   if(opt.lesson)lessonUpdate(true);
   requestAnimationFrame(loop);
 }
@@ -5471,6 +5471,7 @@ function gfxWatch(dt){const w=G.gw||(G.gw={t:0,n:0,s:0,done:false});if(w.done||G
 {const _bs=buildScenery;buildScenery=function(C,scene){const q=GQ();if(q.dens>=1)return _bs(C,scene);const L0=C.look;
   C.look=Object.assign({},L0,{tufts:Math.round((L0.tufts||0)*q.dens),sage:Math.round((L0.sage||0)*q.dens),boulders:Math.round((L0.boulders||0)*q.dens),trees:L0.trees?[L0.trees[0],Math.round(L0.trees[1]*(.4+.6*q.dens))]:L0.trees});
   try{return _bs(C,scene);}finally{C.look=L0;}};}
+{const _bc=buildCrowd;buildCrowd=function(scene,spots){const q=GQ();if(q.dens<1)spots=spots.filter(()=>Math.random()<q.dens*.8);return _bc(scene,spots);};}
 {const _sp=shadowPass;shadowPass=function(scene){_sp(scene);if(G.gfxDirty){G.gfxDirty=false;scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>m.needsUpdate=true);});}};}
 {const b=$('#b-gfx');if(b){gfxLabel();b.onclick=()=>{gfxSet(GFXK[(GFXK.indexOf(GFX)+1)%3],true);};}}
 
@@ -5686,7 +5687,7 @@ function raceJournal(){
   addLog('Departure',[`Times Square, a quarter past eleven, in falling snow. A starting pistol, a roar from a quarter of a million people along Broadway, and the ${CARS[S.car].name} swung north for Albany with ${S.crew.map(r=>CREW[r].who+' ('+CREW[r].role.toLowerCase()+')').join(' and ')}. Five other cars from France, Germany, Italy and America were in the street with us, bound for Paris by way of San Francisco.`,
     'Somewhere behind the official cars, a contraption with a smokestack and a calliope whistle joined the parade. A tall man in a green check duster stood up in it and bowed to the crowd. Nobody had entered him.']);};}
 {const _ghostPos=ghostPos;ghostPos=function(){if(!isRace())return _ghostPos();return posAtMi(histMi(RIVAL.TF,S.day));};}
-{const _renderMap=renderMap;renderMap=function(anim){if(S&&curGraph!==(S.mode||'1910'))useGraph(S.mode||'1910');if(isRace())rivalsSync();_renderMap(anim);
+{const _renderMap=renderMap;renderMap=function(anim){if(S&&curGraph!==graphKey())useGraph(S.mode||'1910');if(isRace())rivalsSync();_renderMap(anim);
   if(isRace()&&!S.finished){raceJournal();const sub=$('#mapSub');if(sub)sub.textContent+=` · Day ${S.day+1} of the race`;}};}
 {const _handTick=handTick;handTick=function(lines){if(S.pookFree&&S.crew.includes('hand'))return;_handTick(lines);};}
 function raceWeather(T){const rg=curRegion(),w=winterLevel(rg);T.cold=w;
@@ -5731,7 +5732,7 @@ function raceArrive(){const T=S.today,id=S.node;if(!T)return;
   if(['grain','county'].includes(townType(id))&&N[id].size<=2&&curReg()==='M'&&!S.vl.done.pie&&S.tq.indexOf('pie')<0&&chance(.6))S.tq.push('pie');
   else if(N[id].size>=2&&S.day>S.vl.townAt+3&&chance(.35)&&!S.tq.length){const o=['clerk','gas'].filter(k=>!S.vl.done[k]);if(o.length)S.tq.push(pick(o));}
 }
-{const _endDay=endDay;endDay=function(){const T=S.today;if(isRace()&&T&&inTown()&&S.node!=='sfo'&&S.tq&&S.tq.length&&!T.vtown){T.vtown=1;const k=S.tq.shift();if(k&&TOWNEV[k])return TOWNEV[k](()=>{S.today=T;endDay();});}_endDay();};}
+{const _endDay=endDay;endDay=function(){const T=S.today;if(isRace()&&T&&inTown()&&S.node!==FIN&&S.tq&&S.tq.length&&!T.vtown){T.vtown=1;const k=S.tq.shift();if(k&&TOWNEV[k])return TOWNEV[k](()=>{S.today=T;endDay();});}_endDay();};}
 {const _layover=layover;layover=function(){_layover();};}
 {const _shipRail=shipRail;shipRail=function(){const n0=S.node;_shipRail();if(isRace()&&S.node!==n0){S.pen=(S.pen||0)+15;addLog('The committee rules',['The race committee wired its ruling: shipping the car by rail costs a 15-day penalty, the same rule that caught the Protos.']);save();renderMap();}};}
 /* ---- new hard stretches: snowdrifts, river ice, railroad ties ---- */
@@ -5779,7 +5780,7 @@ function raceEndScreen(){rivalsSync();const days=S.day+1,eff=S.day+(S.pen||0),co
    <h3>The journal</h3><div class="log" style="max-width:70ch">${S.log.slice(0,14).map(e=>`<div class="day"><h4>${esc(e.t)}</h4>${e.l.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`).join('')}</div>`;
   show('scr-end');endWire();}
 /* ---- title, setup and notes ---- */
-{const _notes=notes;notes=function(){_notes();const b=$('#mBody');if(b)b.insertAdjacentHTML('beforeend',`<h3 style="margin-top:14px">The Great Race of 1908</h3><p>On February 12, 1908, six cars left Times Square for Paris, going west: the American Thomas Flyer, the German Protos, the Italian Züst, and three French cars, a De Dion-Bouton, a Motobloc and a Sizaire-Naudin. The New York Times and Le Matin sponsored the race. The Thomas reached San Francisco in 41 days, the first crossing of the United States by car in winter, and reached Paris on July 30 to win.</p><p>The 1965 film The Great Race was loosely inspired by it. Dr. Vexley and Wendell Pook are this game's own invention, in the spirit of the silent-comedy villain and his long-suffering helper.</p>`);};}
+{const _notes=notes;notes=function(){_notes();const b=$('#mBody');if(b)b.insertAdjacentHTML('beforeend',`<h3 style="margin-top:14px">The Great Race of 1908</h3><p>On February 12, 1908, six cars left Times Square for Paris, going west: the American Thomas Flyer, the German Protos, the Italian Züst, and three French cars, a De Dion-Bouton, a Motobloc and a Sizaire-Naudin. The New York Times and Le Matin sponsored the race. The Thomas reached San Francisco in 41 days, the first crossing of the United States by car in winter, and reached Paris on July 30 to win.</p><p>The 1965 film The Great Race was loosely inspired by it. Dr. Vexley and Wendell Pook are this game's own invention, in the spirit of the silent-comedy villain and his long-suffering helper.</p><h3 style="margin-top:14px">After San Francisco</h3><p>The rules sent the cars by steamer to Valdez, Alaska, and over the ice of the Bering Strait. Only the Thomas went to Valdez, where it reached the wharf on April 8 and found the trails buried in snow; the committee told it to skip Alaska. The De Dion and the Züst crossed Japan first, and the Protos went from Seattle straight to Vladivostok. The Thomas crossed Japan from Kobe by Kyoto and Lake Biwa to Tsuruga in May, and then crossed Manchuria and Siberia in the spring thaw: railroad ties to Harbin, the Khingan, Chita, the Lake Baikal ferry, Irkutsk, Tomsk, Omsk, the Urals, Kazan, Moscow and St. Petersburg. The Protos reached Paris first, on July 26, but its thirty penalty days gave the race to the Thomas, which reached the Le Matin office on July 30. The Züst arrived in September; the De Dion withdrew at Vladivostok.</p><p class="small">Sources: Thomas factory booklet, 1908 (E. R. Thomas Registry); American Heritage, "The Longest Race"; The Henry Ford lantern slides; Associated Press reports reprinted by the Maritime Heritage Project; Wikipedia. The stops between St. Petersburg and Berlin and between Berlin and Paris, and the voyage lengths for routes the Thomas did not take, are the game's own.</p>`);};}
 function raceSetupDom(){const r=SETUP.mode==='race1908';const H=(id,t0,t1)=>{const e=$(id);if(e)e.textContent=r?t1:t0;};
   H('#setupH2','Outfitting at the Maxwell showroom on Broadway','Times Square, February 12, 1908');
   H('#setupNote','You start with $300 and a full tank. Prices in this game are game values.','Six cars, four nations, one prize: Paris. This leg runs to San Francisco. Your backers put up $450 and a full tank; prices are game values.');
@@ -6051,6 +6052,559 @@ function updatePie(dt){const P=G.R8.pie,f=G.foot;if(!P.on||!f)return;P.t+=dt;P.c
 window.__race={step:(dt,n)=>{for(let i=0;i<(n||1);i++){if(G.R8)raceUpdate(dt);}},get R8(){return G.R8;},standings:()=>standings(),pMi:()=>pMi()};
 
 function raceProf(dh,e,s,C){if(C.iceZ){const z=C.iceZ;if(s>z.s0-8&&s<z.s1+8)return Math.min(dh,-.12);}if(C.tiesZ){const [a,b]=C.tiesZ;if(s>a-10&&s<b+10)return dh-.62*smooth(.2,5,e);}return dh;}
+
+/* ======== 1908: THE GREAT RACE, PART TWO: ALASKA, JAPAN, SIBERIA, RUSSIA AND EUROPE TO PARIS ======== */
+/* Historical anchors for the legs after San Francisco:
+   - The Thomas Flyer sailed from San Francisco on the steamer City of Pueblo on March 27 (Associated Press, via
+     maritimeheritage.org), reached Valdez on April 8 (The Henry Ford, lantern slide 370679), found the trail
+     impassable, and was directed to skip Alaska (American Heritage, "The Longest Race"); back in Seattle April 17
+     (Thomas factory booklet, 1908, erthomasregistry.org).
+   - The De Dion and Züst sailed first, landed at Yokohama and crossed central Japan to Tsuruga about a week ahead
+     of the Thomas; the Protos went from Seattle straight to Russia and skipped Japan (American Heritage).
+   - The Thomas reached Yokohama on the Shawmut on May 10, went on to Kobe, and drove by Nishinomiya, Kyoto,
+     Otsu, Hikone and Maibara over the mountains to Tsuruga (Thomas booklet); a festival crowd at Hachiman nearly
+     attacked the car (New York Times, May 17, 1908, cited by worldautotour.com); it left Tsuruga on the SS
+     Mongolia on May 16 (The Henry Ford, slide 352271) and reached Vladivostok after two days (worldautotour.com).
+   - Vladivostok: the De Dion withdrew there; the Züst was long delayed and Henri Haaga took over the driving; the
+     Thomas lost two days in customs (American Heritage); it left May 22 after a gasoline shortage, reached
+     Nikolskoe May 24, lost five days to repairs at Pogranichnaya, ran about 420 miles on railroad ties to Harbin,
+     then crossed the Manchurian plains by Tsitsihar and Hailar, entered Russia at Staro-Tsurukhaitui and reached
+     Chita with a Buriat guide, then Verkhneudinsk, Mysovaya, the Baikal crossing and Irkutsk, which it left on
+     June 21; a ferry sank under the car near Tomsk; Kainsk; Omsk June 30, after gear teeth broke in a swamp by the
+     Irtysh and a blacksmith repaired them; Tyumen July 9; Ekaterinburg; Perm; a gear broke at Zyatzy and a wagon
+     trip to Kazan cost four days; Nizhny Novgorod, where a pigeon broke a headlight; Moscow; St. Petersburg
+     July 23 (Thomas booklet). Mysovaya on June 20, the Baikal ferry by freight train, the Protos twenty hours ahead
+     and the Cossack escorts (American Heritage). Spring-thaw bogs (Wikipedia).
+   - Paris: the Protos arrived July 26 and was penalized thirty days in all; the Thomas arrived July 30 at the
+     Le Matin office on the Boulevard Poissonnière and won by 26 days; the Züst arrived September 17 (Wikipedia;
+     American Heritage; Kirkus News Service; postcardhistory.net). A policeman stopped the Thomas in Paris for
+     driving without a headlight, and the crew fixed a borrowed bicycle lamp (American Heritage). Berlin July 27
+     (Buffalo History Gazette).
+   Design choices: Krasnoyarsk, Tver and Novgorod on the post roads; every stop between St. Petersburg and Berlin
+   and between Berlin and Paris; all rival days between the anchors; the voyage lengths for routes the Thomas did
+   not take; the Züst landing at Kobe in this game (it landed at Yokohama); all game numbers. */
+var FIN='sfo';
+const LEGSEQ=['us','japan','siberia','russia','europe'];
+const LEGNAME={us:'the United States',japan:'Japan',siberia:'Manchuria and Siberia',russia:'Russia',europe:'Europe'};
+function legOf(){return (S&&S.leg)||'us';}
+function ov(){return isRace()&&legOf()!=='us';}
+function legRank(l){return LEGSEQ.indexOf(l);}
+
+/* ---- regions ---- */
+const RG2={
+  kansai:{name:'Settsu and Yamashiro',zone:'E',arch:'jp',look:{pal:[0x6c9a46,0x78a452,0x5e8c40,0x86aa58],farm:1,off:'grass',hill:2,rise:.015,trees:['jpine',200],fence:null,crops:'rice',tufts:800,tuft:0x78a04a,mtn:{h:[160,420],col:0x55704c,r0:750},extras:['bamboo'],sky:'humid',road:0xb4a486},lbl:[135.45,34.86]},
+  omi:{name:'Omi and Lake Biwa',zone:'E',arch:'jp',look:{pal:[0x6a9844,0x76a250,0x5c8a3e,0x84a856],farm:1,off:'grass',hill:1.6,rise:.01,trees:['jpine',180],fence:null,crops:'rice',tufts:800,tuft:0x78a04a,lake:72,mtn:{h:[180,460],col:0x56724e,r0:800},extras:['bamboo'],sky:'humid',road:0xb4a486},lbl:[136.2,35.12]},
+  echizen:{name:'The Echizen mountains',zone:'R',arch:'jp',look:{pal:[0x4e7a3a,0x5a8442,0x466e34,0x62884a],farm:0,off:'grass',hill:6,rise:.05,trees:['pine',1100],fence:null,tufts:900,tuft:0x6a8a44,boulders:120,mtn:{h:[300,620],col:0x4a6446,r0:650},extras:['bamboo','woods'],sky:'humid',road:0xa89878},lbl:[136.25,35.62]},
+  ussuri:{name:'The Ussuri country',zone:'R',arch:'ru',look:{pal:[0x5e8a40,0x6a9448,0x527a38,0x78994e],farm:0,off:'grass',hill:4.5,rise:.03,trees:['decid',800],fence:null,tufts:1100,tuft:0x6e9446,boulders:60,mtn:{h:[220,520],col:0x58704e,r0:700},extras:['birch','woods'],sky:'humid',road:0x8a7458},lbl:[129.6,44.6]},
+  manchuria:{name:'The Manchurian plain',zone:'P',arch:'cn',look:{pal:[0x8a9a5a,0x96a462,0x7e8e50,0xa4a86a],farm:1,off:'grass',hill:.8,rise:.004,trees:['decid',50],fence:null,crops:'wheat',tufts:1200,tuft:0x8a9a54,mtn:{h:[60,180],col:0x8a8a7c,r0:1100},extras:[],sky:'hazy',road:0x8a7a5a},lbl:[125.0,46.9]},
+  khingan:{name:'The Khingan range',zone:'R',arch:'cn',look:{pal:[0x7e9054,0x8a9a5e,0x72844a,0x98a066],farm:0,off:'grass',hill:5,rise:.04,trees:['pine',350],fence:null,tufts:1300,tuft:0x86964e,boulders:160,mtn:{h:[260,560],col:0x6e7a6a,r0:700},extras:['birch'],sky:'clear',road:0x8a7a5a},lbl:[121.4,48.6]},
+  transbaikal:{name:'The Transbaikal steppe',zone:'P',arch:'ru',look:{pal:[0x9a9a62,0xa6a46c,0x8c8e58,0xb0ac78],farm:0,off:'grass',hill:3,rise:.02,trees:['pine',90],fence:null,tufts:1400,tuft:0x9a9a5a,boulders:90,mtn:{h:[200,480],col:0x7a7c70,r0:800},extras:['cattle'],sky:'clear',road:0x8e7c5c},lbl:[112.5,50.6]},
+  baikal:{name:'Lake Baikal',zone:'R',arch:'ru',look:{pal:[0x5a8440,0x668e48,0x4e7638,0x729650],farm:0,off:'grass',hill:4,rise:.03,trees:['pine',900],fence:null,tufts:900,tuft:0x6a8e44,boulders:140,lake:60,mtn:{h:[400,900],col:0x5a6a6a,snow:1,r0:700},extras:['birch','woods'],sky:'clear',road:0x8a7458},lbl:[107.6,52.6]},
+  taiga:{name:'The Siberian taiga',zone:'R',arch:'ru',look:{pal:[0x4e7a38,0x5a8440,0x446e32,0x668e48],farm:0,off:'grass',hill:2.2,rise:.012,trees:['pine',1500],fence:null,tufts:1000,tuft:0x648a40,mtn:{h:[80,220],col:0x5a6a58,r0:900},extras:['birch','woods'],sky:'humid',road:0x7e6a50},lbl:[91.0,57.4]},
+  baraba:{name:'The Baraba steppe',zone:'P',arch:'ru',look:{pal:[0x7e9a4e,0x8aa456,0x728e46,0x96aa62],farm:1,off:'grass',hill:.6,rise:.003,trees:['decid',30],fence:null,crops:'wheat',tufts:1400,tuft:0x80a04c,mtn:{h:[40,120],col:0x8a8a80,r0:1200},extras:['birch','cattle'],sky:'clear',road:0x82705a},lbl:[73.0,56.4]},
+  urals:{name:'The Ural Mountains',zone:'R',arch:'ru',look:{pal:[0x567e3c,0x628844,0x4c7234,0x6e904c],farm:0,off:'grass',hill:4,rise:.03,trees:['pine',1000],fence:null,tufts:1000,tuft:0x688c44,boulders:120,mtn:{h:[200,460],col:0x5e6a60,r0:750},extras:['birch','woods'],sky:'humid',road:0x84705a},lbl:[59.0,57.6]},
+  volga:{name:'The Volga country',zone:'M',arch:'ru',look:{pal:[0x7a9a48,0x86a450,0x6e8e42,0x92aa5e],farm:1,off:'grass',hill:1.8,rise:.012,trees:['decid',120],fence:null,crops:'wheat',tufts:1100,tuft:0x7aa048,mtn:{h:[60,160],col:0x7e8478,r0:1100},extras:['birch','river','cattle'],sky:'clear',road:0x86745a},lbl:[46.5,55.5]},
+  moscovy:{name:'Muscovy',zone:'M',arch:'ru',look:{pal:[0x6e9446,0x7a9e4e,0x628840,0x88a65a],farm:1,off:'grass',hill:1.6,rise:.01,trees:['pine',500],fence:null,crops:'wheat',tufts:1000,tuft:0x76a046,mtn:{h:[50,140],col:0x7e8478,r0:1100},extras:['birch','woods'],sky:'humid',road:0x7e7466},lbl:[34.0,57.6]},
+  baltic:{name:'The Baltic provinces',zone:'M',arch:'ru',look:{pal:[0x6a9244,0x769c4c,0x5e863e,0x84a456],farm:1,off:'grass',hill:1.4,rise:.008,trees:['pine',450],fence:null,crops:'wheat',tufts:1000,tuft:0x74a046,mtn:{h:[40,120],col:0x7e8478,r0:1100},extras:['birch'],sky:'humid',road:0x7a7468},lbl:[25.5,56.6]},
+  prussia:{name:'Prussia',zone:'E',arch:'eu',lang:'de',look:{pal:[0x6e9a46,0x7aa24e,0x628e40,0x8aa85a],farm:1,off:'grass',hill:1.2,rise:.006,trees:['decid',120],fence:null,crops:'wheat',tufts:900,tuft:0x78a048,mtn:{h:[40,120],col:0x7e8478,r0:1100},extras:['poplars','woodlot'],sky:'humid',road:0x8a8478},lbl:[15.5,53.2]},
+  rhine:{name:'The Rhineland',zone:'E',arch:'eu',lang:'de',look:{pal:[0x6a9644,0x76a04c,0x5e8a3e,0x84a656],farm:1,off:'grass',hill:3,rise:.02,trees:['decid',200],fence:null,crops:'vine',tufts:900,tuft:0x76a048,mtn:{h:[120,300],col:0x667a62,r0:800},extras:['poplars'],sky:'humid',road:0x8a8478},lbl:[6.6,51.3]},
+  champagne:{name:'Champagne and the Île-de-France',zone:'E',arch:'eu',lang:'fr',look:{pal:[0x82a04e,0x8ea856,0x769446,0x9cb062],farm:1,off:'grass',hill:1.4,rise:.008,trees:['decid',90],fence:null,crops:'vine',tufts:800,tuft:0x86a650,mtn:{h:[50,140],col:0x8a8a80,r0:1100},extras:['poplars'],sky:'clear',road:0x9a9488},lbl:[3.3,48.9]},
+  alaska:{name:'Valdez, Alaska',zone:'R',arch:null,look:{pal:[0xe6ebee,0xdce2e6,0xcfd2cc,0xeef1f3],farm:0,off:'grass',hill:4,rise:.03,trees:['pine',320],fence:null,tufts:200,tuft:0xb8a882,mtn:{h:[500,1100],col:0x8a949e,snow:1,r0:600},extras:[],sky:'clear',road:0xd8dde2},lbl:[-146.3,61.1]},
+  paris:{name:'Paris',zone:'E',arch:'paris',lang:'fr',look:{pal:[0x7a9a50,0x7a9a50,0x7a9a50,0x7a9a50],farm:0,off:'grass',hill:0,rise:0,trees:null,fence:null,tufts:0,mtn:{h:[20,60],col:0x8a8a80,r0:1200},extras:[],sky:'clear',road:0x77746e},lbl:[2.35,48.86]}
+};
+for(const k in RG2){REG[k]={name:RG2[k].name,zone:RG2[k].zone,look:Object.assign({extras:[]},RG2[k].look)};REGLBL[k]=RG2[k].lbl;
+  ROADSURF[k]={kansai:'dirt',omi:'dirt',echizen:'mountain',ussuri:'poor',manchuria:'poor',khingan:'mountain',transbaikal:'poor',baikal:'mountain',taiga:'poor',baraba:'poor',urals:'mountain',volga:'dirt',moscovy:'macadam',baltic:'dirt',prussia:'macadam',rhine:'macadam',champagne:'macadam',alaska:'mountain',paris:'macadam'}[k];
+  VSTYLE[k]='east';}
+Object.assign(RAIL,{ussuri:58,manchuria:-62,baraba:64,urals:-58,volga:60,moscovy:-60,prussia:62});
+const ARCH=k=>RG2[k]?RG2[k].arch:null,LANG=k=>RG2[k]?(RG2[k].lang||null):null;
+
+/* ---- the legs ---- */
+const L2N={
+  japan:[['kob','Kobe',34.69,135.19,3,'kansai',{t:[['dirt',.6],['poor',.4]]}],
+    ['nsh','Nishinomiya',34.74,135.34,1,'kansai',{t:[['dirt',.5],['poor',.5]],f:[{at:.5,type:'mud',name:'a dike road between flooded rice fields'}]}],
+    ['kyo','Kyoto',35.01,135.77,3,'kansai',{t:[['dirt',.5],['mountain',.3],['poor',.2]],f:[{at:.6,type:'grade',name:'the pass over Mount Osaka to Otsu'}],k:1.4,r:'omi'}],
+    ['otu','Otsu',35.00,135.87,2,'omi',{t:[['dirt',.6],['poor',.4]]}],
+    ['hac','Hachiman',35.13,136.10,1,'omi',{t:[['dirt',.6],['poor',.4]],f:[{at:.4,type:'mud',name:'a paddy road softened by rain'}]}],
+    ['hik','Hikone',35.27,136.26,2,'omi',{t:[['dirt',.7],['poor',.3]]}],
+    ['mai','Maibara',35.31,136.29,1,'omi',{t:[['mountain',.6],['poor',.4]],f:[{at:.45,type:'grade',name:'the mountain road to Tsuruga'}],k:1.55,r:'echizen'}],
+    ['tsg','Tsuruga',35.65,136.06,2,'echizen']],
+  siberia:[['vla','Vladivostok',43.12,131.89,3,'ussuri',{t:[['dirt',.5],['poor',.5]]}],
+    ['nik','Nikolskoe',43.80,131.95,2,'ussuri',{t:[['rails',.6],['poor',.4]],f:[{at:.4,type:'ties',name:'the Ussuri railway ties'}]}],
+    ['pog','Pogranichnaya',44.40,131.38,1,'ussuri',{t:[['rails',.6],['poor',.4]],f:[{at:.3,type:'ties',name:'the Chinese Eastern Railway ties'},{at:.75,type:'ford',name:'a washed-out culvert'}],k:1.3,r:'manchuria'}],
+    ['har','Harbin',45.75,126.65,3,'manchuria',{t:[['poor',.6],['dirt',.4]],f:[{at:.4,type:'mud',name:'the thawing bogland west of Harbin'}]}],
+    ['tsi','Tsitsihar',47.35,123.92,2,'manchuria',{t:[['mountain',.5],['poor',.5]],f:[{at:.5,type:'grade',name:'the Khingan pass'}],k:1.4,r:'khingan'}],
+    ['hai','Hailar',49.20,119.70,1,'khingan',{t:[['poor',.6],['dirt',.4]],f:[{at:.5,type:'ford',name:'a swollen river with no bridge'}],r:'transbaikal'}],
+    ['sts','Staro-Tsurukhaitui',50.30,119.05,1,'transbaikal',{t:[['poor',.7],['dirt',.3]],k:1.45}],
+    ['cht','Chita',52.03,113.50,2,'transbaikal',{t:[['poor',.5],['mountain',.3],['dirt',.2]],f:[{at:.6,type:'mud',name:'a post road gone to mud'}]}],
+    ['vud','Verkhneudinsk',51.83,107.60,2,'transbaikal',{t:[['mountain',.5],['poor',.5]],f:[{at:.5,type:'grade',name:'the Baikal mountains'}],r:'baikal'}],
+    ['mys','Mysovaya',51.71,105.86,1,'baikal',{t:[['dirt',1]],f:[{at:.5,type:'ferry',name:'the Lake Baikal ferry'}],k:1.15}],
+    ['irk','Irkutsk',52.29,104.30,3,'baikal',{t:[['poor',.6],['dirt',.4]],k:1.35,r:'taiga'}],
+    ['kra','Krasnoyarsk',56.01,92.87,3,'taiga',{t:[['poor',.6],['dirt',.4]],f:[{at:.5,type:'mud',name:'a corduroy road through a taiga bog'}]}],
+    ['tom','Tomsk',56.49,84.95,3,'taiga',{t:[['poor',.5],['dirt',.5]],r:'baraba'}],
+    ['kai','Kainsk',55.42,78.33,1,'baraba',{t:[['poor',.6],['dirt',.4]],f:[{at:.6,type:'mud',name:'the swamp by the Irtysh'}]}],
+    ['oms','Omsk',54.99,73.37,3,'baraba',{t:[['dirt',.6],['poor',.4]]}],
+    ['tyu','Tyumen',57.15,65.53,2,'baraba',{t:[['poor',.5],['mountain',.5]],f:[{at:.6,type:'grade',name:'the eastern slope of the Urals'}],r:'urals'}],
+    ['eka','Ekaterinburg',56.84,60.61,3,'urals']],
+  russia:[['eka','Ekaterinburg',56.84,60.61,3,'urals',{t:[['poor',.6],['mountain',.4]]}],
+    ['prm','Perm',58.01,56.25,2,'urals',{t:[['poor',.6],['dirt',.4]],f:[{at:.3,type:'ferry',name:'the Kama ferry'}],r:'volga'}],
+    ['kaz','Kazan',55.79,49.12,3,'volga',{t:[['dirt',.5],['poor',.5]],f:[{at:.25,type:'ferry',name:'the Volga ferry'}]}],
+    ['nno','Nizhny Novgorod',56.33,44.00,3,'volga',{t:[['macadam',.4],['dirt',.4],['poor',.2]],r:'moscovy'}],
+    ['mos','Moscow',55.76,37.62,3,'moscovy',{t:[['macadam',.6],['dirt',.4]]}],
+    ['tve','Tver',56.86,35.90,2,'moscovy',{t:[['macadam',.6],['dirt',.4]]}],
+    ['nov','Novgorod',58.52,31.27,2,'moscovy',{t:[['macadam',.6],['dirt',.4]]}],
+    ['spb','St. Petersburg',59.94,30.31,3,'moscovy']],
+  europe:[['spb','St. Petersburg',59.94,30.31,3,'baltic',{t:[['macadam',.5],['dirt',.5]]}],
+    ['psk','Pskov',57.82,28.33,2,'baltic',{t:[['dirt',.6],['poor',.4]]}],
+    ['dvi','Dünaburg',55.87,26.52,2,'baltic',{t:[['dirt',.6],['poor',.4]]}],
+    ['kov','Kovno',54.90,23.90,2,'baltic',{t:[['dirt',.5],['macadam',.5]],r:'prussia'}],
+    ['kon','Königsberg',54.71,20.51,3,'prussia',{t:[['macadam',.8],['dirt',.2]]}],
+    ['dan','Danzig',54.35,18.65,3,'prussia',{t:[['macadam',.9],['dirt',.1]]}],
+    ['ber','Berlin',52.52,13.40,3,'prussia',{t:[['macadam',.9],['dirt',.1]]}],
+    ['han','Hanover',52.37,9.73,3,'prussia',{t:[['macadam',.8],['dirt',.2]],r:'rhine'}],
+    ['kol','Cologne',50.94,6.96,3,'rhine',{t:[['macadam',.8],['dirt',.2]],f:[{at:.6,type:'grade',name:'the Ardennes hills'}]}],
+    ['lie','Liège',50.63,5.57,2,'rhine',{t:[['macadam',.8],['dirt',.2]],r:'champagne'}],
+    ['rei','Reims',49.26,4.03,2,'champagne',{t:[['macadam',1]]}],
+    ['par','Paris',48.87,2.35,3,'champagne']]};
+const L2FIN={us:'sfo',japan:'tsg',siberia:'eka',russia:'spb',europe:'par'};
+const L2MAP={japan:[134.95,136.75,34.45,35.92],siberia:[57,135,40.6,61.2],russia:[28.5,62.5,53.6,61.2],europe:[0.6,31.4,47.4,60.6]};
+Object.assign(TOWNOF,{kob:'jptown',nsh:'jptown',kyo:'jptown',otu:'jptown',hac:'jptown',hik:'jptown',mai:'jptown',tsg:'jptown',
+  vla:'rutown',nik:'rutown',pog:'rutown',har:'cntown',tsi:'cntown',hai:'cntown',sts:'rutown',cht:'rutown',vud:'rutown',mys:'rutown',irk:'rutown',kra:'rutown',tom:'rutown',kai:'rutown',oms:'rutown',tyu:'rutown',eka:'rutown',
+  prm:'rutown',kaz:'rutown',nno:'rutown',mos:'rutown',tve:'rutown',nov:'rutown',spb:'rutown',psk:'rutown',dvi:'rutown',kov:'rutown',kon:'eutown',dan:'eutown',ber:'eutown',han:'eutown',kol:'eutown',lie:'eutown',rei:'eutown',par:'eutown'});
+Object.assign(TT,{
+  jptown:{n:'Japanese town',B:.03,L:.4,round:.75,sp:'Bicycle shop',style:'east',signs:['GENERAL STORE','HOTEL','DEPOT & TELEGRAPH','BLACKSMITH','GENERAL STORE','HOTEL'],chars:['keeper','editor']},
+  cntown:{n:'Manchurian town',B:.06,L:.3,round:1,sp:'Railway shops',style:'east',signs:['GENERAL STORE','HOTEL','DEPOT & TELEGRAPH','BLACKSMITH','GENERAL STORE','HOTEL'],chars:['keeper','editor']},
+  rutown:{n:'Russian town',B:.08,L:.35,round:1,sp:'Railway shops',style:'east',signs:['GENERAL STORE','HOTEL','DEPOT & TELEGRAPH','BLACKSMITH','GENERAL STORE','HOTEL'],chars:['keeper','editor']},
+  eutown:{n:'European town',B:.04,L:.5,round:.75,sp:'Garage',style:'east',signs:['GENERAL STORE','HOTEL','DEPOT & TELEGRAPH','GARAGE','GENERAL STORE','HOTEL'],chars:['keeper','editor']}});
+function legMiles(leg){const A=L2N[leg];let m=0;const cum=[0];for(let i=0;i<A.length-1;i++){const a={lat:A[i][2],lon:A[i][3]},b={lat:A[i+1][2],lon:A[i+1][3]};m+=Math.max(6,Math.round(hav(a,b)*((A[i][6]&&A[i][6].k)||1.3)));cum.push(m);}return cum;}
+const L2CUM={};for(const k in L2N)L2CUM[k]=legMiles(k);
+function graphLeg(leg){for(const k in N)delete N[k];const A=L2N[leg];
+  A.forEach((a,i)=>{const to={};if(i<A.length-1)to[A[i+1][0]]=Object.assign({},a[6]||{t:[['dirt',1]]});node(a[0],a[1],a[2],a[3],a[4],a[5],to);});
+  for(const id in N){for(const to in N[id].to){const L=N[id].to[to];L.miles=Math.max(6,Math.round(hav(N[id],N[to])*(L.k||1.3)));L.f=(L.f||[]).map(f=>Object.assign({},f));}}
+  MAINPATH=A.map(a=>a[0]);TOTAL=routeMiles(MAINPATH);}
+
+/* ---- maps: one projection and coastline per leg ---- */
+const US_MAP={MX,MY,OUTLINE,LAKES,RIVERS,MTNS};let SEAS=[];
+const MAPGEO={
+  japan:{seas:[[[134.6,34.3],[134.9,34.5],[135.05,34.62],[135.2,34.67],[135.32,34.71],[135.42,34.66],[135.44,34.55],[135.33,34.42],[135.2,34.3],[135.0,34.2],[134.6,34.2]],
+      [[134.6,35.62],[134.9,35.62],[135.2,35.55],[135.45,35.5],[135.7,35.52],[135.9,35.6],[136.0,35.64],[136.05,35.66],[136.1,35.72],[136.05,35.82],[136.15,35.95],[136.3,36.1],[134.6,36.1]]],
+    lakes:[[[135.87,35.0],[135.93,35.1],[136.05,35.2],[136.17,35.28],[136.22,35.36],[136.2,35.46],[136.1,35.52],[136.0,35.46],[135.96,35.33],[135.92,35.2],[135.86,35.07]]],
+    rivers:[[[135.75,34.95],[135.6,34.85],[135.45,34.72]]],mtns:[[135.55,35.25],[135.95,35.75],[136.45,35.6],[135.65,34.95],[136.4,35.0]]},
+  siberia:{seas:[[[128,40.4],[130.6,42.3],[131.3,42.95],[131.9,43.05],[132.4,42.85],[133.2,42.75],[134.6,43.4],[136,44.5],[137,45.4],[137,40.4]]],
+    lakes:[[[103.8,51.62],[104.6,51.5],[105.6,51.6],[106.5,52.15],[107.6,52.95],[108.5,53.75],[109.3,54.75],[109.6,55.7],[109.1,55.6],[108.3,54.6],[107.2,53.5],[106.0,52.6],[104.9,52.0],[104.1,51.85]]],
+    rivers:[[[83.0,53.4],[84.6,55.6],[85.4,57.4],[82.5,60.5]],[[73.4,55.0],[72.6,56.8],[69.0,58.2],[68.5,61]],[[92.9,55.9],[93.4,58.0],[92.0,61]],[[126.6,45.8],[129,46.5],[132.6,47.7]],[[119.6,49.2],[117.6,49.6],[116.2,50.6],[119.8,52.6],[121.6,53.3]],[[65.5,57.1],[66.5,58.2],[68.3,58.4]]],
+    mtns:[[121.5,48.1],[121.0,49.0],[107.2,51.3],[95.5,53.0],[59.5,58.5],[59.8,56.2],[112.0,51.2],[131.5,44.9]]},
+  russia:{seas:[[[28,59.95],[29.6,60.0],[30.2,59.92],[29.8,59.82],[29.0,59.65],[28,59.4]]],
+    lakes:[[[31.0,60.0],[32.5,60.35],[32.8,60.9],[31.5,61.25],[30.3,61.05],[30.6,60.45]],[[31.2,58.5],[31.6,58.4],[31.5,58.15],[31.1,58.25]]],
+    rivers:[[[33.5,57.0],[35.9,56.86],[38.0,57.6],[40.0,57.7],[42.0,56.6],[44.0,56.33],[46.0,56.1],[48.0,55.9],[49.1,55.78],[49.5,55.3],[49.0,53.6]],[[56.2,58.0],[54.0,57.0],[52.0,56.0],[50.0,55.4]],[[37.62,55.76],[38.5,55.4],[40.0,55.6],[42.2,56.0],[44.0,56.33]],[[31.3,58.5],[31.8,59.4],[32.2,60.1]]],
+    mtns:[[59.5,58.6],[59.9,57.4],[59.7,56.0],[58.8,59.5]]},
+  europe:{seas:[[[30.2,59.95],[28.0,59.5],[24.6,59.45],[23.5,59.05],[23.4,58.3],[24.3,57.8],[24.1,57.0],[22.6,57.7],[21.1,56.8],[21.05,55.7],[21.2,55.2],[20.5,54.95],[19.6,54.45],[18.6,54.42],[18.2,54.8],[16.2,54.3],[14.2,54.0],[12.2,54.2],[10.9,54.0],[11.0,54.6],[10.0,54.8],[9.9,55.5],[10.6,56.5],[10.5,57.6],[11.8,57.7],[12.6,56.2],[12.9,55.4],[14.3,55.5],[16.0,56.2],[16.6,57.6],[18.2,59.3],[18.8,60.2],[21.2,61.0],[31.6,61.0],[31.6,60.1]],
+      [[8.7,53.9],[7.0,53.55],[5.0,53.4],[4.6,52.4],[3.6,51.4],[2.5,51.05],[1.6,50.9],[1.4,50.1],[0.2,49.6],[0.2,60.8],[8.2,58.0],[8.0,56.5],[8.1,55.5],[8.6,54.9]]],
+    lakes:[[[27.4,58.9],[28.0,58.9],[28.1,58.0],[27.5,57.8],[27.2,58.3]]],
+    rivers:[[[7.6,47.6],[8.4,49.0],[8.2,50.0],[7.0,50.9],[6.2,51.8],[5.0,51.9],[4.2,51.9]],[[14.2,50.8],[13.7,51.1],[12.0,51.9],[11.5,52.9],[10.0,53.5],[8.8,53.9]],[[4.8,48.2],[3.0,48.4],[2.35,48.85],[1.0,49.3],[0.2,49.5]],[[21.0,52.2],[19.0,52.9],[18.8,54.3]],[[24.0,55.0],[22.0,55.1],[21.3,55.3]],[[30.0,55.6],[26.5,55.9],[24.1,56.97]],[[5.6,49.5],[5.7,50.6],[5.9,51.6]]],
+    mtns:[[6.2,50.3],[7.5,50.4],[9.8,51.7],[4.5,50.0]]}};
+function useMap(leg){
+  if(leg==='us'||!MAPGEO[leg]){MX=US_MAP.MX;MY=US_MAP.MY;OUTLINE=US_MAP.OUTLINE;LAKES=US_MAP.LAKES;RIVERS=US_MAP.RIVERS;MTNS=US_MAP.MTNS;SEAS=[];return;}
+  const [lo0,lo1,la0,la1]=L2MAP[leg],kx=Math.cos((la0+la1)/2*Math.PI/180),sc=Math.min(690/((lo1-lo0)*kx),400/(la1-la0)),ox=(700-(lo1-lo0)*kx*sc)/2+4,oy=(410-(la1-la0)*sc)/2+12;
+  MX=lon=>(lon-lo0)*kx*sc+ox;MY=lat=>(la1-lat)*sc+oy;
+  OUTLINE=[[lo0-40,la1+30],[lo1+40,la1+30],[lo1+40,la0-30],[lo0-40,la0-30]];const g=MAPGEO[leg];LAKES=g.lakes;RIVERS=g.rivers;MTNS=g.mtns;SEAS=g.seas;}
+
+/* ---- switching graphs and maps ---- */
+{const _ug=useGraph;useGraph=function(mode){
+  const leg=mode==='race1908'&&S&&S.mode==='race1908'?legOf():'us';
+  if(mode==='race1908'&&leg!=='us'){graphLeg(leg);curGraph=mode+':'+leg;CMODE=mode;FIN=L2FIN[leg];useMap(leg);return;}
+  _ug(mode);FIN='sfo';useMap('us');curGraph=mode==='race1908'?mode+':us':mode;};}
+function graphKey(){return S&&S.mode==='race1908'?'race1908:'+legOf():(S&&S.mode)||'1910';}
+{const _rm=renderMap;renderMap=function(anim){if(S&&curGraph!==graphKey())useGraph(S.mode||'1910');
+  if(!ov())return _rm(anim);
+  if(S.finished)return _rm(anim);
+  rivals2Sync();_rm(anim);raceJournal2();
+  const sub=$('#mapSub');if(sub)sub.textContent=`About ${Math.max(0,Math.round(remainingMiles())).toLocaleString()} miles to ${N[FIN].name.split(',')[0]} · Day ${S.day+1} of the race`;};}
+/* Blue Book route cards cover only the American roads */
+{const _bw=bbWarn;bbWarn=function(){return ov()?null:_bw();};}
+{const _bb=blueBook;blueBook=function(done){if(ov())return done();return _bb(done);};}
+
+/* ---- the other entries after San Francisco ---- */
+/* [day, leg, node]: days counted from February 12, 1908. Anchors from the header; the rest is spread by design. */
+const RIV2={
+  TF:[[41,'us','sfo'],[90,'japan','kob'],[93,'japan','tsg'],[96,'siberia','vla'],[100,'siberia','vla'],[102,'siberia','nik'],[109,'siberia','pog'],[114,'siberia','har'],[129,'siberia','mys'],[130,'siberia','irk'],[136,'siberia','tom'],[139,'siberia','oms'],[148,'siberia','tyu'],[150,'siberia','eka'],
+      [150,'russia','eka'],[153,'russia','prm'],[158,'russia','kaz'],[159,'russia','nno'],[160,'russia','mos'],[162,'russia','spb'],[162,'europe','spb'],[166,'europe','ber'],[169,'europe','par']],
+  PR:[[95,'siberia','vla'],[97,'siberia','vla'],[110,'siberia','har'],[128,'siberia','mys'],[129,'siberia','irk'],[136,'siberia','tom'],[140,'siberia','oms'],[147,'siberia','eka'],[147,'russia','eka'],[153,'russia','kaz'],[157,'russia','mos'],[159,'russia','spb'],[159,'europe','spb'],[162,'europe','ber'],[165,'europe','par']],
+  ZU:[[53,'us','sfo'],[83,'japan','kob'],[86,'japan','tsg'],[88,'siberia','vla'],[104,'siberia','vla'],[150,'siberia','irk'],[178,'siberia','eka'],[178,'russia','eka'],[196,'russia','mos'],[203,'russia','spb'],[203,'europe','spb'],[211,'europe','ber'],[218,'europe','par']],
+  DD:[[57,'us','sfo'],[83,'japan','kob'],[86,'japan','tsg'],[88,'siberia','vla']]};
+const RIV2OUT={DD:{day:95,why:'withdrew at Vladivostok'}};
+const RIV2PEN={PR:30};
+function legCum(leg,id){const A=L2N[leg];const i=A.findIndex(a=>a[0]===id);return i<0?0:L2CUM[leg][i];}
+function legTot(leg){const c=L2CUM[leg];return c[c.length-1];}
+function riv2At(k,day){const T=RIV2[k];if(!T)return null;const out=RIV2OUT[k];if(out&&day>=out.day)return {out:true,why:out.why,leg:'siberia',mi:0,prog:legRank('siberia')*1e5};
+  if(day<T[0][0])return k==='PR'&&day>50?{leg:'siberia',mi:0,sea:true,prog:legRank('siberia')*1e5-60,txt:'at sea for Vladivostok'}:{where:'us',prog:-1,txt:'in America'};
+  for(let i=0;i<T.length-1;i++){const [d0,l0,n0]=T[i],[d1,l1,n1]=T[i+1];if(day>=d0&&day<d1){
+      if(l0===l1){const m0=l0==='us'?0:legCum(l0,n0),m1=l1==='us'?0:legCum(l1,n1),mi=lerp(m0,m1,(day-d0)/Math.max(1,d1-d0));return {leg:l0,mi,prog:legRank(l0)*1e5+mi};}
+      return {leg:l1,mi:0,sea:true,prog:legRank(l1)*1e5-50,txt:l1==='japan'?'at sea for Japan':l1==='siberia'?'at sea for Vladivostok':'between legs'};}}
+  const [dl,ll,nl]=T[T.length-1];if(ll==='europe'&&nl==='par')return {leg:'europe',mi:legTot('europe'),arr:dl,prog:legRank('europe')*1e5+legTot('europe')};
+  return {leg:ll,mi:ll==='us'?0:legCum(ll,nl),prog:legRank(ll)*1e5+(ll==='us'?0:legCum(ll,nl)),stuck:true};}
+function riv2Keys(){return Object.keys(RIV2).filter(k=>k!==S.car&&!(S.rv&&S.rv[k]&&S.rv[k].out&&!S.rv[k].out.rail));}
+function rivals2Sync(){S.rv2=S.rv2||{};S.rv2Day=S.rv2Day||S.day;S.rvNews=S.rvNews||[];
+  while(S.rv2Day<S.day){S.rv2Day++;const d=S.rv2Day;
+    for(const k of riv2Keys()){const p=riv2At(k,S.rivalsMode==='free'?d+(S.rv2Slip&&S.rv2Slip[k]||0):d),o=S.rv2[k]||{};
+      if(p&&p.out&&!o.out)S.rvNews.push(`The ${RIVAL[k].name} ${p.why}.`);
+      if(p&&p.arr!=null&&o.arr==null)S.rvNews.push(`The ${RIVAL[k].name} has reached Paris, ${p.arr} days out of New York.`);
+      if(p&&p.leg&&o.leg&&p.leg!==o.leg&&!p.out)S.rvNews.push(`The ${RIVAL[k].name} is ${p.sea?p.txt:'into '+LEGNAME[p.leg]}.`);
+      S.rv2[k]=Object.assign({},p||{});}}}
+function pMi2(){const l=curLeg();return legCum(legOf(),S.node)+(l&&S.next?S.mi:0);}
+function standings2(){const me={k:'me',name:(S.carName?`${S.carName} (${CARS[S.car].short})`:CARS[S.car].name)+' · you',me:true,leg:legOf(),mi:pMi2(),prog:legRank(legOf())*1e5+pMi2(),pen:S.pen||0};
+  const L=[me];for(const k of riv2Keys()){const p=riv2At(k,S.day+(S.rivalsMode==='free'&&S.rv2Slip?(S.rv2Slip[k]||0):0))||{};L.push(Object.assign({k,name:RIVAL[k].name,pen:RIV2PEN[k]||0},p));}
+  L.sort((a,b)=>(a.out?1:0)-(b.out?1:0)||(b.prog-a.prog));return L;}
+function nearName(leg,mi){const A=L2N[leg],c=L2CUM[leg];let best=A[0][1],bd=1e9;for(let i=0;i<A.length;i++){const d=Math.abs(c[i]-mi);if(d<bd){bd=d;best=A[i][1];}}return best;}
+function posOnLeg(leg,mi){const A=L2N[leg],c=L2CUM[leg];mi=clamp(mi,0,c[c.length-1]);for(let i=0;i<A.length-1;i++){if(mi<=c[i+1]){const f=(mi-c[i])/Math.max(1,c[i+1]-c[i]);return [lerp(MX(A[i][3]),MX(A[i+1][3]),f),lerp(MY(A[i][2]),MY(A[i+1][2]),f)];}}const z=A[A.length-1];return [MX(z[3]),MY(z[2])];}
+{const _gp=ghostPos;ghostPos=function(){if(!ov())return _gp();const p=riv2At('TF',S.day),leg=legOf();
+  if(!p||p.prog<legRank(leg)*1e5)return {p:posOnLeg(leg,0),near:N[MAINPATH[0]].name,miles:0,away:'behind'};
+  if(p.leg!==leg||p.prog>=legRank(leg)*1e5+legTot(leg))return {p:posOnLeg(leg,legTot(leg)),near:N[FIN].name,miles:legTot(leg),away:'ahead'};
+  return {p:posOnLeg(leg,p.mi),near:nearName(leg,p.mi),miles:p.mi};};}
+function raceJournal2(){const leg=legOf(),me=pMi2(),L=standings2();let pos=0;
+  const rows=L.map(e=>{let where;if(e.me)where=`near ${esc(nearName(leg,me).split(',')[0])}`;else if(e.out)where=esc(e.why||'out of the race');else if(e.arr!=null)where='in Paris';else if(e.sea)where=esc(e.txt);else if(e.where==='us')where='still in America';
+      else if(e.leg)where=`${e.leg===leg?'near ':''}${esc(e.leg===leg?nearName(leg,e.mi).split(',')[0]:'in '+LEGNAME[e.leg])}`;else where='';
+    const gap=e.me||e.out||e.leg!==leg?'':e.mi>me?`${Math.round(e.mi-me)} mi ahead`:`${Math.round(me-e.mi)} mi behind`;if(!e.out)pos++;
+    return `<tr class="${e.me?'me':''}${e.out?' out':''}"><td>${e.out?'·':pos}</td><td>${esc(e.name)}${e.pen?` <span class="small">(+${e.pen} d)</span>`:''}</td><td>${where}</td><td>${gap}</td></tr>`;}).join('');
+  const g=ghostPos();const dv=g.away?null:Math.round(me-g.miles);
+  $('#jGhost').innerHTML=`<div class="rboard"><div class="rbh">Telegraph board · New York to Paris · ${esc(LEGNAME[leg])}</div><table>${rows}</table>
+    <div class="small">${g.away==='ahead'?`On its real 1908 schedule the Thomas Flyer would already be past ${esc(N[FIN].name.split(',')[0])} today.`:g.away==='behind'?`On its real 1908 schedule the Thomas Flyer would not have reached ${esc(LEGNAME[leg])} yet today.`:`The Thomas Flyer's real 1908 schedule would put it near <b>${esc(g.near.split(',')[0])}</b> today. You are ${Math.abs(dv)} miles ${dv>=0?'ahead of':'behind'} that pace.`}${S.pen?` Penalty against you: ${S.pen} days.`:''}</div></div>`;
+  const lg=document.querySelector('#scr-map .legend span:nth-child(3)');if(lg)lg.innerHTML=`<i class="g"></i>The Thomas Flyer's 1908 pace`;
+  const m=$('#map');if(!m)return;const NS='http://www.w3.org/2000/svg';
+  for(const e of L){if(e.me||e.out||e.leg!==leg||e.sea)continue;const p=posOnLeg(leg,e.mi);const gg=document.createElementNS(NS,'g');gg.setAttribute('transform',`translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`);
+    gg.innerHTML=`<circle r="5.2" fill="${RIVAL[e.k].col}" stroke="#2a2118" stroke-width="1"/><text y="2.6" text-anchor="middle" font-size="6.5" font-family="IM Fell English SC,serif" fill="#f3ead2">${e.k[0]}</text><title>${esc(RIVAL[e.k].name)}</title>`;m.appendChild(gg);}}
+{const _ra=raceArrive;raceArrive=function(){if(!ov())return _ra();const T=S.today,id=S.node;if(!T)return;
+  if(VIGN2[id]&&!S.vl.done['v'+id]){S.vl.done['v'+id]=1;tlog(VIGN2[id]);}
+  if(N[id].size===3&&!S.vl.done['w'+id]){S.vl.done['w'+id]=1;S.cash=+(S.cash+25).toFixed(2);tlog('A money order from our backers waited at the telegraph office ($25).');}
+  if(N[id].size>=2){rivals2Sync();const news=S.rvNews.splice(0);const L=standings2().filter(e=>!e.me&&!e.out);const me=legRank(legOf())*1e5+pMi2();
+    const near=L.slice().sort((a,b)=>Math.abs(a.prog-me)-Math.abs(b.prog-me))[0];let tel=news.join(' ');
+    if(near){const d=near.prog-me;tel+=`${tel?' ':''}The ${RIVAL[near.k].name} is ${near.arr!=null?'already in Paris':near.sea?near.txt:near.leg!==legOf()?(d>0?'ahead of us, in ':'behind us, still in ')+LEGNAME[near.leg]:Math.abs(d)<8?'in town with us tonight':`about ${Math.round(Math.abs(d))} miles ${d>0?'ahead':'behind'}`}.`;}
+    if(tel)tlog(`Telegram at the ${legOf()==='japan'?'post office':'telegraph office'}: `+tel);}
+  if(EV2[id]&&!S.vl.done['e'+id])S.tq.push('ev_'+id);};}
+const VIGN2={
+  kob:'Kobe. The Thomas crew came ashore here after the Shawmut put in at Yokohama, and set out for Kyoto with a crowd running alongside.',
+  nsh:'Nishinomiya. Rice fields on both sides and a road built for rickshaws, a little wider than the car.',
+  kyo:'Kyoto. Temple roofs above the town and the narrowest streets yet. The police walked ahead to clear the way.',
+  otu:'Otsu, on the shore of Lake Biwa. Fishing boats drawn up on the sand.',
+  hik:'Hikone. The castle keep stands white on its hill above the lake.',
+  mai:'Maibara. The Thomas crew spent their first night in Japan at the inn here, in stocking feet on the matting.',
+  tsg:'Tsuruga. No wharf for the car: the crew rowed it out to the steamer on a sampan lashed to a lighter.',
+  vla:'Vladivostok. Customs held the Thomas two days, and gasoline was scarce. The De Dion went no farther than this harbor.',
+  nik:'Nikolskoe. A Russian garrison town of log barracks and onion domes.',
+  pog:'Pogranichnaya, on the Manchurian border. The Thomas lost five days here to repairs.',
+  har:'Harbin, the railway city. Russian shops and Chinese bazaars side by side, and the Sungari River in flood.',
+  tsi:'Tsitsihar. Ox carts, camel trains, and a Chinese town wall of packed earth.',
+  hai:'Hailar, at the edge of the Mongolian grassland. Herds of horses and felt yurts beyond the town.',
+  sts:'Staro-Tsurukhaitui, the Russian frontier post. Cossacks inspected the papers and the car.',
+  cht:'Chita. A Buriat guide rode ahead of the Thomas across the steppe, finding the road where there was none.',
+  vud:'Verkhneudinsk. Log houses with carved window frames painted blue and white.',
+  mys:'Mysovaya, on the shore of Lake Baikal. The Thomas missed the early ferry here on June 20, and a freight train carried it to the next one.',
+  irk:'Irkutsk. Le Matin had warned that fuel beyond here would come by dog and reindeer sledge. In June it comes by cart.',
+  kra:'Krasnoyarsk, on the Yenisei. Ferries, rafts and timber everywhere.',
+  tom:'Tomsk. Near here a ferry sank under the Thomas, and the crew fished the car out of the river and kept going. They passed the Protos here.',
+  kai:'Kainsk. Birch groves, lakes, and mosquitoes by the million.',
+  oms:'Omsk, on the Irtysh. The Thomas broke gear teeth in a swamp nearby, and a village blacksmith forged new ones.',
+  tyu:'Tyumen. The Thomas reached it on Thursday, July 9, with the Urals ahead.',
+  eka:'Ekaterinburg, on the eastern slope of the Urals. A stone post on the road marks the boundary of Europe and Asia.',
+  prm:'Perm, on the Kama. The Thomas transmission gave out beyond here, and a gear for it had to come by wagon from Kazan.',
+  kaz:'Kazan. Minarets and church domes along the Volga.',
+  nno:'Nizhny Novgorod. A pigeon flew into one of the Thomas headlights near here and broke it.',
+  mos:'Moscow. The Thomas crew stopped six hours and drove on toward St. Petersburg.',
+  tve:'Tver. The paved highway from Moscow to St. Petersburg, the best road since California.',
+  nov:'Novgorod. Monastery walls by the Volkhov.',
+  spb:'St. Petersburg. The Thomas arrived on Thursday, July 23, and left for Berlin that evening.',
+  kov:'Kovno. A day more of Russian roads, then the German frontier.',
+  kon:'Königsberg. German roads, macadam and milestones, and police who expect you to keep to the right.',
+  ber:'Berlin. Crowds along Unter den Linden. The Protos came through here on its way to Paris.',
+  kol:'Cologne. The cathedral towers above the Rhine bridge.',
+  rei:'Reims. Champagne country, and the last night before Paris.'};
+/* ---- story events on the overseas legs ---- */
+const EV2={
+  hac:done=>{const T=S.today;modal('A festival at Hachiman',`<p>The road through Hachiman is packed with a festival procession: drums, banners and a portable shrine carried on the shoulders of a shouting crowd. Some of them do not like the look of a smoking foreign machine. In 1908 a crowd here nearly attacked the Thomas.</p>`,[
+      {label:'Stop, cut the motor and wait for the procession',cls:'pri',fn:()=>{T.hours-=1.5;S.fame+=1;tlog('Cut the motor and waited with our hats off while the procession passed. An old man brought us tea afterward.');done();}},
+      {label:'Ease through behind a policeman',fn:()=>{if(chance(.6)){T.hours-=.5;tlog('A policeman walked ahead of the car with his sword raised, and the crowd parted.');}else{T.hours-=1.2;S.springs-=4;tlog('Somebody threw a stone, then several. We backed out of the street and went around the town.');}done();}}]);},
+  tom:done=>{const T=S.today;modal('The ferry near Tomsk',`<p>The ferry is a raft of logs on a rope, and the river is high with snowmelt. Halfway across, the front of the raft starts to settle. In 1908 a ferry sank under the Thomas near here.</p>`,[
+      {label:'Drive her off the high end and lash her down',cls:'pri',fn:()=>{if(chance(has('mech')?.75:.5)){T.hours-=.8;tlog('Ran the car back to the high end of the raft and lashed her. The ferryman bailed with his hat. We landed wet to the knees.');}else{T.hours-=6;S.engine-=12;spend(4,'the ferrymen');tlog('The raft went down at the bank and so did the car, to the floorboards. Horses and ropes got her out. We spent the night drying the magneto.');}done();}},
+      {label:'Wait for a bigger ferry (+5 h)',fn:()=>{T.hours-=5;tlog('Waited half a day for the big ferry and crossed dry.');done();}}]);},
+  oms:done=>{const T=S.today;modal('Broken gear teeth',`<p>A swamp by the Irtysh: the car lurches, something in the gearbox bangs, and second gear is gone. Teeth broken. In 1908 the Thomas crew found a village blacksmith who forged replacements.</p>`,[
+      {label:'Find the blacksmith ($6, +5 h)',cls:'pri',fn:()=>{spend(6,'the blacksmith');T.hours-=5;S.engine=Math.max(S.engine-4,20);tlog('The blacksmith at the next village forged two gear teeth from a wagon tire and fitted them by eye. They held.');done();}},
+      {label:'Drive on in the gears that are left',fn:()=>{S.engine-=14;T.hours-=1.5;tlog('Drove on in first and third. The gearbox howled all the way to Omsk.');done();}}]);},
+  prm:done=>{const T=S.today;modal('The gearbox at Zyatzy',`<p>Beyond Perm, at Zyatzy, the transmission gives out in a mud hole. In 1908 the Thomas crew sent a wagon to Kazan for a gear and lost four days.</p>`,[
+      {label:has('mech')?`Let ${cn('mech')} try a field repair`:'Try a field repair',cls:'pri',fn:()=>{if(chance(has('mech')?.6:.3)){T.hours-=6;S.engine-=8;tlog('Field repair: a bolt for a pin and a strip of leather for a bushing. She moved, slowly.');done();}else{tlog('The repair failed. We sent a wagon to Kazan for a new gear.');S.day+=3;S.tired=0;T.hours-=4;spend(10,'the gear and the wagon');tlog('Three days waiting by the road at Zyatzy for the gear from Kazan.');done();}}},
+      {label:'Send a wagon to Kazan for a gear (+3 days)',fn:()=>{S.day+=3;T.hours-=4;spend(10,'the gear and the wagon');S.engine=Math.min(100,S.engine+20);tlog('Sent a wagon to Kazan for a new gear and waited three days at Zyatzy. The new gear went in smooth.');done();}}]);},
+  nno:done=>{const T=S.today;tlog('A pigeon flew straight into one of our headlights and broke the glass. We will need a lamp before Paris.');S.vl.lampOut=1;done();}
+};
+for(const k in EV2)TOWNEV['ev_'+k]=EV2[k];
+{const _fe=feature;feature=function(f,done){if(f.type==='ferry'&&/Baikal/.test(f.name)){const T=S.today;T.hours-=5;spend(3,'the railway');tlog('Missed the early steamer at Mysovaya. A freight train carried the car along the lakeshore to the next boat, and we crossed Lake Baikal on the deck of the ferry, with mountains on every side.');return done();}return _fe(f,done);};}
+{const _ed=endDay;endDay=function(){const T=S.today;if(ov()&&T&&inTown()&&S.node!==FIN&&S.tq&&S.tq.length&&!T.vtown&&String(S.tq[0]).startsWith('ev_')){T.vtown=1;const k=S.tq.shift();S.vl.done['e'+k.slice(3)]=1;return TOWNEV[k](()=>{S.today=T;endDay();});}_ed();};}
+
+/* ---- leg ends, voyages and the new legs ---- */
+{const _ro=regOrder;regOrder=function(){if(!ov())return _ro();const seen=new Set();for(const a of L2N[legOf()])seen.add(a[5]);return [...seen];};}
+const REGALL1908=[...REGORDER1908,'kansai','omi','echizen','ussuri','manchuria','khingan','transbaikal','baikal','taiga','baraba','urals','volga','moscovy','baltic','prussia','rhine','champagne'];
+{const _rt=regTotal;regTotal=function(){return isRace()?REGALL1908.length:_rt();};}
+function closeDay(place){const T=S.today;if(T){addLog(`${dateStr(curDate())} · ${place}`,T.log);S.today=null;}S.day++;}
+function startLeg(leg){S.leg=leg;useGraph('race1908');S.node=MAINPATH[0];S.next=defaultNext(S.node);S.mi=0;S.trail=[S.node];S.rv2Day=S.day;S.tq=[];
+  S.gas=S.gasCap;save();show('scr-map');renderMap();}
+function refit(where,amt){S.tires=Math.max(S.tires,amt);S.springs=Math.max(S.springs,amt);S.engine=Math.max(S.engine,amt);S.radiator=Math.max(S.radiator,amt);S.brokenSpring=false;S.gas=S.gasCap;S.water=S.waterCap;S.fatigue=0;
+  return `In ${where} the crew overhauled the car from end to end: new tires, springs reset, valves ground.`;}
+function sea(days,title,lines){S.day+=days;addLog(`${dateStr(curDate())} · ${title}`,lines);}
+function legEnd(leg){
+  if(leg==='us'){closeDay('San Francisco');S.usDay=S.day-1;return usStanding();}
+  if(leg==='japan'){closeDay('Tsuruga');sea(2,'Vladivostok',['Two days across the Sea of Japan on the Russian steamer Mongolia, the car lashed on deck under a tarpaulin.','Vladivostok: hills of log houses above a harbor full of warships. Customs took two days over the papers, and gasoline had to be bought by the can.']);
+    modal('Vladivostok',`<p>Two days across the Sea of Japan. At Vladivostok the race starts again for the long crossing of Manchuria and Siberia: about ${legTot('siberia').toLocaleString()} miles to Ekaterinburg and the Urals, on roads that are often only wheel tracks across the steppe. The spring thaw has turned the low ground to bog.</p>`,[{label:'Unload the car',cls:'pri',fn:()=>startLeg('siberia')}]);return;}
+  if(leg==='siberia'){closeDay('Ekaterinburg');modal('Into Europe',`<p>At a stone post west of Ekaterinburg the road crosses from Asia into Europe. Ahead lie Perm, the Kama and the Volga, Moscow and St. Petersburg: about ${legTot('russia').toLocaleString()} miles, and the roads get better as you go.</p>`,[{label:'On to Perm',cls:'pri',fn:()=>startLeg('russia')}]);return;}
+  if(leg==='russia'){closeDay('St. Petersburg');modal('St. Petersburg',`<p>The capital of the Russian Empire, palaces along the Neva and crowds in the Nevsky Prospect. Paris is about ${legTot('europe').toLocaleString()} miles away by the Baltic provinces, Prussia, Berlin and the Rhine.</p>`,[{label:'Start for Berlin',cls:'pri',fn:()=>startLeg('europe')}]);return;}}
+function usStanding(){rivalsSync();const L=standings();let pos=0;
+  const rows=L.map(e=>{if(!e.out)pos++;const w=e.arr!=null?`${e.arr} days`:e.out?(e.out.rail?'by rail to Seattle':'out'):e.me?`${S.usDay} days`:'on the road';return `<div${e.me?' style="font-weight:bold;color:#9b2d1f"':''}><span>${e.out&&!e.out.rail?'·':pos} ${esc(e.name)}</span><span>${w}</span></div>`;}).join('');
+  modal('Standing at the Pacific',`<p>${S.usDay} days from Times Square${S.pen?`, with ${S.pen} penalty days`:''}. The Thomas Flyer took 41 in 1908.</p><div class="stats">${rows}</div><p>Paris is still about 12,000 miles away by way of Asia. The committee in New York has wired new orders.</p>`,[{label:'Read the orders',cls:'pri',fn:voyageChoice}]);}
+function voyageChoice(){
+  modal('Orders from the race committee',`<p>The rules as first written send the cars by steamer to Valdez, then over the Alaska trails to Nome and across the Bering Strait on the ice. Nobody believes the Alaska trails will carry a motor car, and the committee now says the cars may go by Japan instead.</p>
+    <p><b>Valdez, as the Thomas went:</b> the steamer City of Pueblo sails for Alaska. You will be the only car to try it. About seven weeks to Japan.</p>
+    <p><b>Japan, as the Züst and the De Dion went:</b> north to Seattle and across the Pacific to Japan, then across the island to Tsuruga. About a month.</p>
+    <p><b>Straight to Vladivostok, as the Protos went:</b> Seattle to Russia direct, skipping Japan. The committee will add 15 penalty days.</p>`,[
+    {label:'Sail for Valdez',cls:'pri',fn:goValdez},{label:'Go by Seattle and Japan',fn:goJapan},{label:'Ship straight to Vladivostok (+15 days)',fn:goVlad}]);}
+function goValdez(){sea(15,'Valdez, Alaska',['Three days overhauling the car in San Francisco, then the steamer City of Pueblo north along the coast. Twelve days at sea, the car in the hold.','Valdez: a town of board shacks at the head of a fjord, snow to the eaves, and dog teams in the street. The trail to Fairbanks climbs straight into the mountains.']);
+  modal('Valdez, Alaska',`<p>The car comes down the wharf into a street of packed snow. Mushers are loading sleds for the trail north. The rules say drive to Nome. The first mile will tell you whether a motor car can.</p>`,[
+    {label:'Try the trail',cls:'pri',fn:()=>startScene(sceneCfg('drift',{region:'alaska',name:'The Valdez trail',winter:1}),{carKey:S.car},r=>{S.seen.alaska=1;afterValdez(r.ok);})},
+    {label:'Ask the mushers',fn:()=>afterValdez(false)}]);}
+function afterValdez(ok){S.fame+=has('corr')?20:12;
+  sea(9,'Seattle',[ok?'We fought the car a few miles up the Valdez trail, then the snow got deeper than the wheels were tall. The mushers laughed and were kind about it.':'The mushers walked us a mile up the trail: snow deeper than the wheels are tall, and drifts to the telegraph wires. Dog teams only until June.',
+    'A wire from New York: the committee directs the car to skip Alaska. Back aboard for Seattle. The first motor car in Alaska, the papers say.',refit('Seattle',92)]);
+  albumAdd('alaska');sea(25,'Kobe',['Across the Pacific on the steamer Shawmut, twenty-three days to Yokohama, then on by sea to Kobe.']);japanStart();}
+function goJapan(){sea(6,'Seattle',['Four days north by steamer to Seattle, two days waiting for a ship.',refit('Seattle',90)]);sea(25,'Kobe',['Twenty-three days across the Pacific to Yokohama, then on by sea to Kobe.']);japanStart();}
+function goVlad(){S.pen=(S.pen||0)+15;S.skipJapan=1;sea(6,'Seattle',['Four days north by steamer to Seattle, two days waiting for a ship.',refit('Seattle',90)]);
+  sea(20,'Vladivostok',['Twenty days across the North Pacific to Vladivostok, skipping Japan. The committee wired its ruling: 15 penalty days.']);
+  modal('Vladivostok',`<p>Twenty days across the North Pacific. At Vladivostok the race starts again for the crossing of Manchuria and Siberia: about ${legTot('siberia').toLocaleString()} miles to Ekaterinburg. The committee has added 15 penalty days for skipping Japan.</p>`,[{label:'Unload the car',cls:'pri',fn:()=>startLeg('siberia')}]);}
+function japanStart(){S.cash+=60;addLog(`${dateStr(curDate())} · Kobe`,['Our backers wired $60 for the second half of the race.']);
+  modal('Kobe, Japan',`<p>No motor car has ever crossed Japan. The road from Kobe runs by Kyoto and the shore of Lake Biwa to Tsuruga on the Sea of Japan, about ${legTot('japan')} miles, much of it on paths built for rickshaws and carts. Bridges are light and the rice fields come right to the road.</p>`,[{label:'Unload the car',cls:'pri',fn:()=>startLeg('japan')}]);}
+function albumAdd(k){S.album=S.album||[];if(typeof snapPhoto!=='function')return;}
+{const _mf2=marketFinale;marketFinale=function(){if(!isRace())return _mf2();const leg=legOf();if(leg==='us')return _mf2();if(leg==='europe')return parisFinale();return legEnd(leg);};}
+{const _ft=finishTrip;finishTrip=function(){if(!isRace()||S.paris||legOf()!=='us')return _ft();return legEnd('us');};}
+function parisFinale(){const T=S.today;const go=()=>modal('Paris, the Boulevard Poissonnière',`<p>Through the Porte de la Villette and down the boulevards, with bicycles and cabs falling in behind. The offices of Le Matin are on the Boulevard Poissonnière, and the whole of Paris seems to be waiting outside them.</p>`,[
+    {label:'Drive to Le Matin',cls:'pri',fn:()=>startScene(sceneCfg('market',{region:'paris'}),{carKey:S.car},r=>{S.fame+=r.fame*(has('corr')?2:1);if(T)tlog(r.note);S.paris=1;finishTrip();})},
+    {label:'Ride in behind the escort',fn:()=>{S.fame+=3;if(T)tlog('Rode the last mile behind a mounted escort.');S.paris=1;finishTrip();}}]);
+  if(S.vl.lampOut){modal('A policeman',`<p>At the edge of Paris a policeman steps into the road with his hand up. A motor car may not enter Paris at night without two lamps, and one of ours was broken by that pigeon. In 1908 the same thing happened to the Thomas, a few miles from the finish.</p>`,[
+    {label:'Borrow a bicycle lamp from the crowd',cls:'pri',fn:()=>{if(T)tlog('Stopped by a policeman for a missing headlamp a few miles from the finish. A man in the crowd lent us his bicycle lamp, we tied it on, and the policeman waved us through.');go();}},
+    {label:'Argue',fn:()=>{if(T){T.hours-=.6;tlog('Argued with a Paris policeman about headlamps for half an hour, then borrowed a bicycle lamp anyway.');}go();}}]);}
+  else go();}
+{const _fn=finishTrip;finishTrip=function(){if(isRace()&&S.paris&&S.today){const T=S.today;tlog('Rolled up to the offices of Le Matin. Paris!');addLog(`${dateStr(curDate())} · Paris`,T.log);S.today=null;}return _fn();};}
+{const _re=raceEndScreen;raceEndScreen=function(){if(legOf()!=='europe')return _re();parisEndScreen();};}
+function parisEndScreen(){const eff=S.day+(S.pen||0),cond=(S.tires+S.springs+S.engine+S.radiator)/4;
+  const L=[{name:(S.carName?`${S.carName} (${CARS[S.car].short})`:CARS[S.car].name)+', you',day:S.day,pen:S.pen||0,me:true}];
+  for(const k of Object.keys(RIV2)){if(k===S.car)continue;const T=RIV2[k],last=T[T.length-1],out=RIV2OUT[k]||(S.rv&&S.rv[k]&&S.rv[k].out&&!S.rv[k].out.rail?{why:S.rv[k].out.why}:null);
+    L.push({name:RIVAL[k].name,day:out?null:(last[2]==='par'?last[0]:null),pen:RIV2PEN[k]||0,out});}
+  for(const k of ['MB','SN'])L.push({name:RIVAL[k].name,day:null,out:{why:RIVAL[k].quit.why}});
+  L.sort((a,b)=>(a.out?1:0)-(b.out?1:0)||((a.day==null?999:a.day+a.pen)-(b.day==null?999:b.day+b.pen)));
+  const place=L.filter(e=>!e.out).findIndex(e=>e.me)+1;
+  const rows=L.map(e=>`<div${e.me?' style="font-weight:bold;color:#9b2d1f"':''}><span>${esc(e.name)}</span><span>${e.out?esc(e.out.why||'withdrew'):e.day==null?'still on the road':`${e.day} days${e.pen?` + ${e.pen} penalty = ${e.day+e.pen}`:''}`}</span></div>`).join('');
+  const vx=S.vl||{},vend=S.crew.includes('hand')&&S.pookFree?'Wendell Pook rode on the running board down the boulevard, waving a small American flag and a smaller French one. He has asked to be taught to drive.':vx.helped>=2?'A steam whistle played the Marseillaise somewhere behind the crowd. Dr. Vexley, it appears, has arrived in Paris too, and claims to have won.':'Somewhere in the crowd a calliope whistle hooted once, and was silent.';
+  const score=Math.max(0,Math.round(9000-eff*30+S.fame*4+cond*3+S.cash-(S.tab||0)*2+(eff<=169?800:0)+(place===1?600:0)));
+  const rank=eff<169?'Faster than the Thomas':eff===169?'Level with the Thomas':place===1?'Winner in Paris':eff<=195?'Ahead of the Protos':'Finisher';
+  $('#endBody').innerHTML=`<h2>Paris, ${esc(dateStr(curDate()))}</h2><p style="font-size:20px;font-family:'IM Fell English',serif;font-style:italic">${S.day} days from Times Square${S.pen?`, with ${S.pen} penalty days`:''}. The Thomas Flyer took 169 in 1908 and won by 26 days.</p>
+   <h3>Final standing · ${place===1?'first':place===2?'second':place===3?'third':place+'th'}</h3><div class="stats" style="max-width:640px">${rows}</div>
+   <p style="max-width:70ch">${esc(vend)}</p>
+   <div class="stats" style="max-width:560px"><div><span>Miles driven</span><span>${Math.round(S.stats.miles).toLocaleString()}</span></div><div><span>Cash left</span><span>${money(S.cash)}</span></div><div><span>Fame</span><span>${S.fame}</span></div><div><span>Regions driven</span><span>${Object.keys(S.seen||{}).length} of ${regTotal()}</span></div></div>
+   <h3>Score ${score.toLocaleString()} · ${rank}</h3>
+   <div class="startrow"><button class="btn pri" id="e-new">A new journey</button><button class="btn" id="e-title">Title</button></div>
+   <h3>The photograph album</h3>${albumHtml(S.album)}<h3>Ledger of journeys</h3><div style="max-width:760px">${ledgerHtml()}</div>
+   <h3>The journal</h3><div class="log" style="max-width:70ch">${S.log.slice(0,14).map(e=>`<div class="day"><h4>${esc(e.t)}</h4>${e.l.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`).join('')}</div>`;
+  show('scr-end');endWire();}
+{const _ad=arrive;arrive=function(){const r=_ad();return r;};}
+
+/* ---- 3D: the look of Japan, Manchuria, Russia and Europe ---- */
+FCOL.rice=0x5c7a4a;
+{const _sc2=sceneCfg;sceneCfg=function(type,ctx){const C=_sc2(type,ctx);C.arch=ARCH(C.region);C.lang=LANG(C.region);
+  if(C.arch==='ru'||C.arch==='cn'||C.arch==='jp'){C.fenceOff=true;}
+  if(type==='market'&&C.region==='paris'){C.paris=true;C.title='The Boulevard Poissonnière';C.goal='Drive down the boulevard to the Le Matin office at the flags.';}
+  return C;};}
+const SIGNL={jp:{'GENERAL STORE':'萬屋','HOTEL':'旅館','DEPOT & TELEGRAPH':'郵便電信局','BLACKSMITH':'鍛冶屋','GARAGE':'自轉車'},
+  cn:{'GENERAL STORE':'雜貨','HOTEL':'客棧','DEPOT & TELEGRAPH':'電報局','BLACKSMITH':'鐵匠'},
+  ru:{'GENERAL STORE':'ЛАВКА','HOTEL':'ГОСТИНИЦА','DEPOT & TELEGRAPH':'ПОЧТА И ТЕЛЕГРАФЪ','BLACKSMITH':'КУЗНИЦА','GARAGE':'ГАРАЖЪ'},
+  de:{'GENERAL STORE':'KOLONIALWAREN','HOTEL':'HOTEL','DEPOT & TELEGRAPH':'POST UND TELEGRAPH','BLACKSMITH':'SCHMIEDE','GARAGE':'AUTOMOBILE'},
+  fr:{'GENERAL STORE':'ÉPICERIE','HOTEL':'HÔTEL','DEPOT & TELEGRAPH':'POSTES ET TÉLÉGRAPHES','BLACKSMITH':'MARÉCHAL-FERRANT','GARAGE':'GARAGE'}};
+const SIGNF={jp:['茶屋','米屋','酒屋','呉服'],cn:['茶館','米店','藥鋪','當鋪'],ru:['ТРАКТИРЪ','БУЛОЧНАЯ','ЧАЙНАЯ','АПТЕКА'],de:['BÄCKEREI','GASTHAUS','APOTHEKE','METZGEREI'],fr:['BOULANGERIE','CAFÉ','PHARMACIE','BOUCHERIE']};
+function signLocal(sign,C){const k=C.arch==='eu'||C.arch==='paris'?(C.lang||'de'):C.arch;const T=SIGNL[k];if(!T)return sign;return T[sign]||pick(SIGNF[k]);}
+/* textures */
+function logTex(){return canvasTex('logs',128,128,(x,w,h)=>{for(let i=0;i<8;i++){const y=i*16,g=x.createLinearGradient(0,y,0,y+16);g.addColorStop(0,'#3e2c1c');g.addColorStop(.25,'#7a5a3a');g.addColorStop(.6,'#6a4a2e');g.addColorStop(1,'#2e2014');x.fillStyle=g;x.fillRect(0,y,w,16);
+  x.strokeStyle='rgba(30,20,10,.35)';for(let k=0;k<5;k++){x.beginPath();const yy=y+3+Math.random()*10;x.moveTo(Math.random()*w,yy);x.lineTo(Math.random()*w,yy+Math.random()*2-1);x.stroke();}}});}
+function plasterTex(){return canvasTex('plaster',128,128,(x,w,h)=>{x.fillStyle='#ece6d8';x.fillRect(0,0,w,h);for(let i=0;i<500;i++){x.fillStyle=`rgba(${120+Math.random()*60|0},${110+Math.random()*50|0},90,${Math.random()*.06})`;x.fillRect(Math.random()*w,Math.random()*h,Math.random()*8+1,Math.random()*8+1);}});}
+function latticeTex(){return canvasTex('lattice',128,64,(x,w,h)=>{x.fillStyle='#14100c';x.fillRect(0,0,w,h);x.fillStyle='#4a3424';for(let i=0;i<w;i+=5)x.fillRect(i,0,3,h);x.fillRect(0,0,w,4);x.fillRect(0,h-4,w,4);x.fillRect(0,h/2-2,w,3);});}
+function tileTex(col){return canvasTex('tile'+col,128,128,(x,w,h)=>{x.fillStyle=col;x.fillRect(0,0,w,h);for(let r=0;r<16;r++){x.fillStyle='rgba(0,0,0,.28)';x.fillRect(0,r*8+6,w,2);for(let c=0;c<16;c++){x.fillStyle='rgba(255,255,255,.06)';x.fillRect(c*8+(r%2)*4,r*8,3,6);}}});}
+function halfTimberTex(){return canvasTex('htimber',128,128,(x,w,h)=>{x.fillStyle='#ece4d0';x.fillRect(0,0,w,h);x.fillStyle='#3a2a1e';x.fillRect(0,0,w,6);x.fillRect(0,61,w,6);x.fillRect(0,h-6,w,6);for(let i=0;i<=w;i+=32)x.fillRect(i-3,0,6,h);
+  x.lineWidth=5;x.strokeStyle='#3a2a1e';x.beginPath();x.moveTo(0,6);x.lineTo(32,61);x.moveTo(96,6);x.lineTo(64,61);x.moveTo(32,67);x.lineTo(64,122);x.stroke();});}
+function haussTex(){return canvasTex('hauss',256,256,(x,w,h)=>{x.fillStyle='#d9ccb0';x.fillRect(0,0,w,h);x.fillStyle='rgba(120,100,70,.25)';for(let y=0;y<h;y+=10)x.fillRect(0,y,w,1);
+  for(let fl=0;fl<6;fl++){const y0=h-(fl+1)*h/6;for(let c=0;c<4;c++){const cx=c*64+16;if(fl===0){x.fillStyle='#2a2a26';x.fillRect(cx-4,y0+8,40,h/6-8);x.fillStyle='#a49478';x.fillRect(cx-6,y0+4,44,4);}
+      else{x.fillStyle='#262a2e';x.fillRect(cx,y0+8,24,h/6-16);x.fillStyle='#ece4d0';x.fillRect(cx+11,y0+8,2,h/6-16);x.fillStyle='#b8a888';x.fillRect(cx-3,y0+5,30,3);
+        if(fl===1||fl===4){x.fillStyle='#1c1c1c';x.fillRect(cx-4,y0+h/6-14,32,2);for(let k=0;k<8;k++)x.fillRect(cx-4+k*4,y0+h/6-14,1,8);}}}}});}
+/* building parts */
+function gableX(w,d,rise,col,tex){const s=new THREE.Shape();s.moveTo(-d/2,0);s.lineTo(d/2,0);s.lineTo(0,rise);s.lineTo(-d/2,0);const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.translate(0,0,-w/2);g.rotateY(Math.PI/2);
+  return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,map:tex||null,roughness:.9}));}
+function gableZ(w,d,rise,col,tex){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,rise);s.lineTo(-w/2,0);const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);
+  return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,map:tex||null,roughness:.9}));}
+function hipRoof(w,d,rise,col,tex){const g=new THREE.ConeGeometry(.7071,1,4,1);g.rotateY(Math.PI/4);g.translate(0,.5,0);g.scale(w,rise,d);return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,map:tex||null,roughness:.95,flatShading:true}));}
+function boxM(w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x||0,y||0,z||0);return m;}
+function signBoard(txt,w,bg,fg){return new THREE.Mesh(new THREE.PlaneGeometry(w,Math.max(.7,w*.18)),new THREE.MeshStandardMaterial({map:textTex(txt,bg,fg),roughness:.7}));}
+function finish(g){g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});return g;}
+function ruWindow(P,x,y,z,ry){const c=Math.cos(ry||0),s=Math.sin(ry||0),at=(dx,dz)=>[x+dx*c+dz*s,z-dx*s+dz*c];
+  const [a,b]=at(0,.03);P.push({g:new THREE.BoxGeometry(.7,.95,.06),m:MR(a,y,b,0,ry||0,0),c:0x9ab0c0},{g:new THREE.BoxGeometry(.9,.12,.08),m:MR(a,y+.58,b,0,ry||0,0),c:0xf0ece2},{g:new THREE.BoxGeometry(.9,.1,.08),m:MR(a,y-.53,b,0,ry||0,0),c:0xf0ece2});
+  for(const sd of [-1,1]){const [p,q]=at(sd*.62,.05);P.push({g:new THREE.BoxGeometry(.36,.95,.05),m:MR(p,y,q,0,ry||0,0),c:pick([0x3a6aa0,0x2e5a8a,0x4a7a5a])});}
+  const [t,u]=at(0,.06);P.push({g:new THREE.ConeGeometry(.55,.3,3),m:MR(t,y+.78,u,0,ry||0,0,1,1,.2),c:0xf0ece2});}
+/* shops */
+function jpShop(o,C){const g=new THREE.Group(),w=o.w,d=Math.min(o.d||10,10);
+  const wood=new THREE.MeshStandardMaterial({color:0x3e2c1e,roughness:.9}),pl=new THREE.MeshStandardMaterial({color:0xece6d8,map:plasterTex(),roughness:.95});
+  g.add(boxM(w,2.8,d,wood,0,1.4,0));g.add(boxM(w-.2,2,d-.8,pl,0,3.8,-.3));
+  const r=gableX(w+.6,d+.4,1.7,0x3a3a3e,tileTex('#4a4a50'));r.position.y=4.8;r.position.z=-.3;g.add(r);
+  const P=[{g:new THREE.BoxGeometry(w+.4,.1,1.3),m:MR(0,2.95,d/2+.45,.32,0,0),c:0x3a3a3e},{g:new THREE.BoxGeometry(w-.4,.5,.06),m:MT(0,3.9,d/2-.27),c:0x2a2018}];
+  for(let i=0;i<Math.floor(w/1.1);i++)P.push({g:new THREE.BoxGeometry(.05,.42,.04),m:MT(-w/2+.6+i*1.1,3.9,d/2-.22),c:0x5a4434});
+  P.push({g:new THREE.BoxGeometry(1.4,1.0,.03),m:MT(0,2.15,d/2+.08),c:pick([0x1e2a4a,0x2a3a5a,0x4a1e1e])},{g:new THREE.BoxGeometry(.04,1.0,.035),m:MT(0,2.15,d/2+.1),c:0xf0ece2});
+  g.add(meshOf(P));const lat=new THREE.Mesh(new THREE.PlaneGeometry(w-1.6,2.4),new THREE.MeshStandardMaterial({map:latticeTex(),roughness:.9}));lat.position.set(-.2,1.3,d/2+.02);g.add(lat);
+  if(o.sign){const sb=signBoard(signLocal(o.sign,C),Math.min(w-1,3.6),'#2a1e14','#f0e6c8');sb.position.set(0,3.25,d/2+.95);sb.rotation.x=-.32;g.add(sb);}
+  return finish(g);}
+function cnShop(o,C){const g=new THREE.Group(),w=o.w,d=Math.min(o.d||10,10);
+  const brick=new THREE.MeshStandardMaterial({color:0x8e8a82,map:detailTex(),roughness:.95});g.add(boxM(w,3.4,d,brick,0,1.7,0));
+  const r=gableX(w+.6,d+.8,1.5,0x4a4a4c,tileTex('#55555a'));r.position.y=3.4;g.add(r);
+  const P=[];for(const x of [-w/2+.3,w/2-.3])P.push({g:new THREE.ConeGeometry(.22,.7,6),m:MR(x*1.06,4.6,0,0,0,x>0?-.6:.6),c:0x4a4a4c});
+  for(let i=0;i<4;i++)P.push({g:new THREE.CylinderGeometry(.12,.12,3.2,8),m:MT(-w/2+.5+i*(w-1)/3,1.6,d/2+.15),c:0x8a2a1e});
+  P.push({g:new THREE.BoxGeometry(w-1.2,1.6,.06),m:MT(0,1.9,d/2+.04),c:0x5a2a1e},{g:new THREE.BoxGeometry(1.2,2.3,.08),m:MT(0,1.15,d/2+.06),c:0x3a1e14});
+  for(const x of [-1.2,1.2])P.push({g:new THREE.SphereGeometry(.26,10,8),m:MT(x,2.9,d/2+.5,1,1.25,1),c:0xc8281e},{g:new THREE.CylinderGeometry(.01,.01,.4,4),m:MT(x,3.35,d/2+.5),c:0x2a2a2a});
+  g.add(meshOf(P));if(o.sign){const sb=signBoard(signLocal(o.sign,C),Math.min(w-1,3.2),'#8a1e18','#e8c860');sb.position.set(0,3.0,d/2+.2);g.add(sb);}
+  return finish(g);}
+function ruShop(o,C){const g=new THREE.Group(),w=o.w,d=Math.min(o.d||10,11),h=3.6;
+  const lg=new THREE.MeshStandardMaterial({map:logTex(),roughness:.95});g.add(boxM(w,h,d,lg,0,h/2,0));
+  const roofC=pick([0x4a6a4a,0x6a2a22,0x6a6a6e,0x3a5a6a]);const r=gableZ(w+.6,d+.6,2.4,roofC,null);r.position.y=h;g.add(r);
+  const P=[{g:new THREE.BoxGeometry(w-.4,.05,.05),m:MT(0,h+.02,d/2+.31),c:0xf0ece2}];
+  {const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,2.4);s.lineTo(-w/2,0);const fg=new THREE.ShapeGeometry(s);const m=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:0x6a4a2e,map:woodTex(),roughness:.95}));m.position.set(0,h,d/2+.01);g.add(m);}
+  const nw=Math.max(1,Math.floor((w-2)/1.8));for(let i=0;i<nw;i++){const x=-w/2+1+(i+.5)*(w-2)/nw;if(Math.abs(x)<.8)continue;ruWindow(P,x,1.9,d/2,0);}
+  P.push({g:new THREE.BoxGeometry(1,2.2,.08),m:MT(0,1.1,d/2+.05),c:0x4a2e1e},{g:new THREE.BoxGeometry(1.8,.12,1.2),m:MT(0,.25,d/2+.6),c:0x6a5a44},{g:new THREE.BoxGeometry(1.8,.08,1.4),m:MR(0,2.6,d/2+.7,-.25,0,0),c:roofC},
+    ...[-.8,.8].map(x=>({g:new THREE.CylinderGeometry(.06,.06,2.4,6),m:MT(x,1.3,d/2+1.2),c:0xd8d0c0})),{g:new THREE.BoxGeometry(.5,1.1,.5),m:MT(w*.25,h+1.6,-d*.15),c:0xd8d0c8});
+  g.add(meshOf(P));if(o.sign){const sb=signBoard(signLocal(o.sign,C),Math.min(w-.6,4.2),pick(['#1e3a5a','#efe6cf','#5a1e1a']),'#f4ecd8');if(sb.material.map)sb.material.map=textTex(signLocal(o.sign,C),'#1e2e4a','#f4ecd8');sb.position.set(0,3.05,d/2+.06);g.add(sb);}
+  return finish(g);}
+function euShop(o,C){const g=new THREE.Group(),w=o.w,d=Math.min(o.d||10,11),fl=C.lang==='fr'?3:2,h=fl*3.1;
+  const half=C.lang==='de'&&chance(.35);const wallM=half?new THREE.MeshStandardMaterial({map:halfTimberTex(),roughness:.9}):new THREE.MeshStandardMaterial({color:pick([0xe8dcc0,0xd8c8a0,0xe0d4c4,0xc8b89a,0xe8e0d0]),map:plasterTex(),roughness:.95});
+  g.add(boxM(w,h,d,wallM,0,h/2,0));const roofC=C.lang==='fr'?0x5a5a62:pick([0x8a3a2a,0x7a3426,0x4a4a52]);const r=gableX(w+.4,d+.6,C.lang==='fr'?2.4:3.6,roofC,tileTex(C.lang==='fr'?'#5c5c64':'#8a3a2a'));r.position.y=h;g.add(r);
+  const sc=pick([0x2a4a3a,0x5a1e1e,0x1e2a4a,0x3a3028]);const P=[{g:new THREE.BoxGeometry(w-.6,2.4,.12),m:MT(0,1.4,d/2+.05),c:sc},{g:new THREE.BoxGeometry(w-1.2,1.7,.06),m:MT(0,1.45,d/2+.12),c:0x1e2428},{g:new THREE.BoxGeometry(.9,2.2,.1),m:MT(w/2-1,1.1,d/2+.14),c:0x3a2a1e}];
+  const nw=Math.max(2,Math.floor(w/2));for(let f=1;f<fl;f++)for(let i=0;i<nw;i++){const x=-w/2+(i+.5)*w/nw;P.push(...placeParts(winMesh(.75,1.3),x,f*3.1+1.6,d/2+.02));if(C.lang==='fr')P.push({g:new THREE.BoxGeometry(.9,.05,.3),m:MT(x,f*3.1+.85,d/2+.15),c:0x1a1a1a});else P.push({g:new THREE.BoxGeometry(.32,1.3,.04),m:MT(x-.55,f*3.1+1.6,d/2+.04),c:sc},{g:new THREE.BoxGeometry(.32,1.3,.04),m:MT(x+.55,f*3.1+1.6,d/2+.04),c:sc});}
+  P.push({g:new THREE.BoxGeometry(.6,1.6,.6),m:MT(w*.3,h+2,-d*.1),c:0x8a5a4a});g.add(meshOf(P));
+  if(o.sign){const sb=signBoard(signLocal(o.sign,C),Math.min(w-.8,5),'#efe6cf','#2a1d10');sb.position.set(0,2.95,d/2+.14);g.add(sb);}
+  return finish(g);}
+{const _sf=storefront;storefront=function(o){const C=G.cfg;if(!C||!C.arch||C.arch==='paris')return _sf(o);try{return {jp:jpShop,cn:cnShop,ru:ruShop,eu:euShop}[C.arch](o,C);}catch(e){return _sf(o);}};}
+/* houses, barns, churches */
+function jpHouse(o){const g=new THREE.Group(),w=(o.w||6)+1,d=(o.d||8),h=2.8;g.add(boxM(w,h,d,new THREE.MeshStandardMaterial({color:0x5a4434,roughness:.9}),0,h/2,0));
+  g.add(boxM(w-.3,h*.45,d+.02,new THREE.MeshStandardMaterial({color:0xe8e2d4,map:plasterTex(),roughness:.95}),0,h*.72,0));
+  const r=hipRoof(w+1.8,d+1.8,3.6,0xa0885a,detailTex());r.position.y=h-.2;g.add(r);g.add(meshOf([{g:new THREE.BoxGeometry(w*.4,.5,1.2),m:MT(0,h+3.1,0),c:0x6a5a3e}]));return finish(g);}
+function cnHouse(o){const g=new THREE.Group(),w=(o.w||6)+1,d=o.d||8,h=3;g.add(boxM(w,h,d,new THREE.MeshStandardMaterial({color:0xb09a74,map:detailTex(),roughness:1}),0,h/2,0));
+  const r=gableX(w+.6,d+.6,1.4,0x55555a,tileTex('#5a5a5e'));r.position.y=h;g.add(r);g.add(meshOf([{g:new THREE.BoxGeometry(1,2,.08),m:MT(0,1,d/2+.05),c:0x6a2a1e},{g:new THREE.BoxGeometry(w+6,1.8,.4),m:MT(0,.9,d/2+4),c:0xa89068}]));return finish(g);}
+function ruHouse(o){const g=new THREE.Group(),w=Math.min(o.w||6,7),d=Math.min(o.d||8,8),h=3;g.add(boxM(w,h,d,new THREE.MeshStandardMaterial({map:logTex(),roughness:.95}),0,h/2,0));
+  const roofC=pick([0x6a6a62,0x5a5048,0x6a5a44]);const r=gableZ(w+.8,d+.6,2.6,roofC,woodTex());r.position.y=h;g.add(r);const P=[];for(const x of [-w/4,w/4])ruWindow(P,x,1.7,d/2,0);
+  {const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,2.6);s.lineTo(-w/2,0);const m=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshStandardMaterial({color:0x6a4a2e,map:woodTex()}));m.position.set(0,h,d/2+.01);g.add(m);}
+  P.push({g:new THREE.ConeGeometry(.5,.4,3),m:MR(0,h+1.4,d/2+.06,0,0,0,1,1,.2),c:0xf0ece2},{g:new THREE.BoxGeometry(.6,1.3,.6),m:MT(w*.2,h+2,-d*.1),c:0xd8d0c8});g.add(meshOf(P));return finish(g);}
+function euHouse(o,C){const g=new THREE.Group(),w=o.w||6,d=o.d||8,h=C.lang==='fr'?3.4:4;const half=C.lang==='de'&&chance(.5);
+  g.add(boxM(w,h,d,half?new THREE.MeshStandardMaterial({map:halfTimberTex(),roughness:.9}):new THREE.MeshStandardMaterial({color:pick([0xd8ccb0,0xc8b898,0xb8b0a0]),map:detailTex(),roughness:.95}),0,h/2,0));
+  const r=gableX(w+.4,d+.6,3.2,C.lang==='fr'?0x8a4a32:0x8a3a2a,tileTex('#8a3e2c'));r.position.y=h;g.add(r);
+  const P=[{g:new THREE.BoxGeometry(.9,2,.08),m:MT(0,1,d/2+.04),c:0x4a3424}];for(const x of [-w/3,w/3])P.push(...placeParts(winMesh(.7,1.0),x,h*.55,d/2+.02),{g:new THREE.BoxGeometry(.3,1,.04),m:MT(x-.5,h*.55,d/2+.04),c:0x2a4a3a},{g:new THREE.BoxGeometry(.3,1,.04),m:MT(x+.5,h*.55,d/2+.04),c:0x2a4a3a});
+  g.add(meshOf(P));return finish(g);}
+{const _ho=house;house=function(o){const C=G.cfg;if(!C||!C.arch||C.arch==='paris')return _ho(o);return {jp:jpHouse,cn:cnHouse,ru:ruHouse,eu:euHouse}[C.arch](o,C);};}
+{const _ba=barn;barn=function(col,gamb){const C=G.cfg;if(!C||!C.arch||C.arch==='paris')return _ba(col,gamb);const g=new THREE.Group();
+  if(C.arch==='jp'){g.add(boxM(6,4.4,8,new THREE.MeshStandardMaterial({color:0xece6d8,map:plasterTex(),roughness:.95}),0,2.2,0));g.add(boxM(6.05,1.1,8.05,new THREE.MeshStandardMaterial({color:0x2a2622,roughness:.9}),0,.55,0));const r=gableZ(6.8,8.8,2,0x3a3a3e,tileTex('#4a4a50'));r.position.y=4.4;g.add(r);}
+  else if(C.arch==='cn'){g.add(boxM(8,3.4,11,new THREE.MeshStandardMaterial({color:0xa89068,map:detailTex(),roughness:1}),0,1.7,0));const r=gableZ(8.8,11.6,2.6,0xb09a64,detailTex());r.position.y=3.4;g.add(r);}
+  else if(C.arch==='ru'){g.add(boxM(8,3.6,11,new THREE.MeshStandardMaterial({map:logTex(),roughness:.95}),0,1.8,0));const r=gableZ(8.8,11.8,3,0x6a6058,woodTex());r.position.y=3.6;g.add(r);g.add(meshOf([{g:new THREE.BoxGeometry(2.8,2.8,.1),m:MT(0,1.4,5.55),c:0x4a3424}]));}
+  else{g.add(boxM(9,5,13,new THREE.MeshStandardMaterial({color:0xb8ae9a,map:detailTex(),roughness:.95}),0,2.5,0));const r=gableZ(9.6,13.6,4,0x8a3a2a,tileTex('#8a3e2c'));r.position.y=5;g.add(r);g.add(meshOf([{g:new THREE.BoxGeometry(3.2,3.6,.1),m:MT(0,1.8,6.55),c:0x5a3a24}]));}
+  return finish(g);};}
+function ruChurch(){const g=new THREE.Group(),wm=new THREE.MeshStandardMaterial({color:0xf2eee6,map:plasterTex(),roughness:.9}),rc=pick([0x3a7a5a,0x2e6a8a,0x4a8a6a]);
+  g.add(boxM(9,7,12,wm,0,3.5,0));const r=gableZ(9.6,12.6,2.2,rc,null);r.position.y=7;g.add(r);g.add(boxM(4,10,4,wm,0,5,8));
+  const P=[];const dome=(x,y,z,s,c)=>{P.push({g:new THREE.CylinderGeometry(.9*s,.9*s,1.6*s,12),m:MT(x,y,z),c:0xf2eee6},{g:latheG([[0,0],[.95,.15],[1.15,.6],[1.0,1.1],[.55,1.6],[.18,2.0],[.05,2.4],[0,2.5]],14),m:MT(x,y+.8*s,z,s,s,s),c},{g:new THREE.BoxGeometry(.06*s,1.2*s,.06*s),m:MT(x,y+3.6*s,z),c:0xd8b040},{g:new THREE.BoxGeometry(.6*s,.06*s,.06*s),m:MT(x,y+3.8*s,z),c:0xd8b040});};
+  dome(0,9.6,0,1.3,pick([0xd8b040,0x2e5a9a,0x3a8a5a]));for(const [x,z] of [[-2.6,-3.4],[2.6,-3.4],[-2.6,3.4],[2.6,3.4]])dome(x,8.2,z,.62,0xd8b040);dome(0,10.8,8,.7,0xd8b040);
+  for(let i=0;i<3;i++)P.push({g:new THREE.BoxGeometry(.9,1.8,.06),m:MT(-2.5+i*2.5,3.6,6.03),c:0x6a8aa0});P.push({g:new THREE.BoxGeometry(1.4,2.6,.1),m:MT(0,1.3,10.04),c:0x5a3424});g.add(meshOf(P));return finish(g);}
+function jpTemple(){const g=new THREE.Group(),wood=new THREE.MeshStandardMaterial({color:0x5a3a24,roughness:.9});g.add(boxM(11,.9,9,new THREE.MeshStandardMaterial({color:0x9a968a,map:detailTex()}),0,.45,0));g.add(boxM(9,4,7,wood,0,2.9,0));
+  const r=hipRoof(13.5,11.5,4.4,0x3a3a40,tileTex('#44444a'));r.position.y=4.6;g.add(r);g.add(meshOf([{g:new THREE.BoxGeometry(5,.6,.6),m:MT(0,9.1,0),c:0x3a3a40},...[-3,-1,1,3].map(x=>({g:new THREE.CylinderGeometry(.18,.2,4,8),m:MT(x,2.9,3.7),c:0x6a2a1e}))]));
+  const tor=new THREE.Group();tor.add(meshOf([...[-1.6,1.6].map(x=>({g:new THREE.CylinderGeometry(.18,.22,4.2,10),m:MT(x,2.1,0),c:0xb8321e})),{g:new THREE.BoxGeometry(4.8,.32,.4),m:MT(0,4.2,0),c:0x2a2422},{g:new THREE.BoxGeometry(4.2,.24,.3),m:MT(0,3.5,0),c:0xb8321e}]));tor.position.set(0,0,10);g.add(tor);return finish(g);}
+function euChurch(C){const g=new THREE.Group(),st=new THREE.MeshStandardMaterial({color:0xa8a090,map:detailTex(),roughness:.95});g.add(boxM(9,8,16,st,0,4,0));const r=gableZ(9.6,16.6,4.5,0x4a4a52,tileTex('#4c4c56'));r.position.y=8;g.add(r);
+  g.add(boxM(4.4,15,4.4,st,0,7.5,9.4));const sp=new THREE.Mesh(new THREE.ConeGeometry(3.2,10,4),new THREE.MeshStandardMaterial({color:C.lang==='de'?0x4a6a5a:0x4a4a52,roughness:.8,flatShading:true}));sp.rotation.y=Math.PI/4;sp.position.set(0,20,9.4);g.add(sp);
+  g.add(meshOf([{g:new THREE.CylinderGeometry(1.1,1.1,.1,20),m:MR(0,11,11.65,Math.PI/2,0,0),c:0xece4d0},{g:new THREE.BoxGeometry(1.6,3,.1),m:MT(0,1.5,11.65),c:0x4a3424},...[-4,-1.3,1.3,4].map(z=>({g:new THREE.BoxGeometry(.06,2.8,1),m:MT(4.53,4.6,z),c:0x5a6a7a}))]));return finish(g);}
+{const _ch=church;church=function(){const C=G.cfg;if(!C||!C.arch||C.arch==='paris')return _ch();if(C.arch==='ru')return ruChurch();if(C.arch==='jp'||C.arch==='cn')return jpTemple();return euChurch(C);};}
+/* trees: birch, poplar, bamboo */
+{const _tg2=treeGeo;treeGeo=function(type){if(!['birch','poplar','bamboo','jpine'].includes(type))return _tg2(type);if(TREEG[type])return TREEG[type];const P=[];let seed=type.length*131+7;const rr=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  if(type==='birch'){P.push({g:new THREE.CylinderGeometry(.11,.16,7,7),m:MT(0,3.5,0),c:0xece8de,j:.06});for(let i=0;i<9;i++)P.push({g:new THREE.BoxGeometry(.2,.05,.2),m:MT(0,.6+i*.7,0,1,1,1),c:0x1e1c1a});
+    for(let i=0;i<9;i++){const a=rr()*6.28,y=4.2+rr()*3,r=.8+rr()*.6;P.push({g:blobG(r,i*5+2,1),m:MT(Math.cos(a)*.9,y,Math.sin(a)*.9,1,1.25,1),c:new THREE.Color(0x7aa64a).offsetHSL((rr()-.5)*.04,0,(rr()-.5)*.08).getHex(),j:.25});}}
+  else if(type==='jpine'){const limb=(x0,y0,z0,dx,dy,dz,r0,r1)=>{const v=new THREE.Vector3(dx,dy,dz),L=v.length(),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());P.push({g:new THREE.CylinderGeometry(r1,r0,L,6),m:new THREE.Matrix4().compose(new THREE.Vector3(x0+dx/2,y0+dy/2,z0+dz/2),q,new THREE.Vector3(1,1,1)),c:0x4a3a2c,j:.12});};
+    limb(0,0,0,.6,2.6,.2,.26,.2);limb(.6,2.6,.2,-.4,2.2,.3,.2,.14);
+    for(let i=0;i<6;i++){const a=rr()*6.28,y=3.2+rr()*2.4,out=1.1+rr()*1.5,ex=Math.cos(a)*out,ez=Math.sin(a)*out;limb(.3,y-.6,.3,ex,.6,ez,.1,.06);P.push({g:new THREE.CylinderGeometry(.9+rr()*.6,1.1+rr()*.6,.45,9),m:MT(.3+ex,y+.1,.3+ez,1,1,1),c:new THREE.Color(0x2e4a2a).offsetHSL(0,0,(rr()-.5)*.06).getHex(),j:.2});}
+    P.push({g:new THREE.CylinderGeometry(1.2,1.5,.6,9),m:MT(.2,5.1,.5),c:0x2e4a2a,j:.2});}
+  else if(type==='poplar'){P.push({g:new THREE.CylinderGeometry(.14,.24,3,7),m:MT(0,1.5,0),c:0x4a3e30});P.push({g:blobG(1,3,1),m:MT(0,7.5,0,1.15,5.2,1.15),c:0x3e6a32,j:.2});P.push({g:blobG(.8,7,1),m:MT(.2,11.5,.1,.9,2.8,.9),c:0x46723a,j:.2});}
+  else{for(let i=0;i<14;i++){const a=rr()*6.28,rd=rr()*.9,x=Math.cos(a)*rd,z=Math.sin(a)*rd,hh=5+rr()*4,lean=(rr()-.5)*.25;P.push({g:new THREE.CylinderGeometry(.04,.06,hh,5),m:MR(x,hh/2,z,lean,0,lean),c:0x7a9a4a,j:.15});
+      P.push({g:blobG(.6,i*3,1),m:MT(x+lean*hh*.5,hh-.4,z+lean*hh*.5,1.3,.7,1.3),c:0x6a9a3e,j:.25});}}
+  TREEG[type]=mergeParts(P);return TREEG[type];};}
+function archScenery(C,scene){const L=C.look,ex=L.extras||[],q=GQ(),B=G.bounds,Ln=C.L;const ok=(s,lat)=>{if(C.vill&&s>C.vill[0]-20&&s<C.vill[1]+20&&Math.abs(lat)<40)return false;if(C.lake&&lat>C.lake-8)return false;if(C.rail!=null&&Math.abs(lat-C.rail)<6)return false;return true;};
+  const put=(type,list)=>{if(list.length)instGeo(scene,treeGeo(type),list);};
+  if(ex.includes('birch')){const L2=[];const n=Math.round(26*q.dens);for(let k=0;k<n;k++){const s0=rand(20,Ln-20),l0=(chance(.5)?1:-1)*rand(10,110);for(let i=0;i<14;i++){const s=s0+rand(-12,12),lat=l0+rand(-10,10);if(Math.abs(lat)<C.rw+3||!ok(s,lat))continue;const p=placeOff(s,lat);if(!p||p.depth>.05)continue;L2.push({x:p.x,y:p.y-.1,z:p.z,ry:rand(0,6.3),s:rand(.75,1.15),k:rand(.9,1.1)});}}put('birch',L2);}
+  if(ex.includes('poplars')&&C.type!=='grade'){const L2=[];for(const sd of [-1,1])for(let s=6;s<Ln-6;s+=rand(11,15)){const lat=sd*(C.rw+5.2);if(!ok(s,lat))continue;const p=placeOff(s,lat);if(!p||p.depth>.05)continue;L2.push({x:p.x,y:p.y-.1,z:p.z,ry:rand(0,6.3),sx:.8,sy:rand(.85,1.1),sz:.8,k:rand(.9,1.1)});}put('poplar',L2);}
+  if(ex.includes('bamboo')){const L2=[];const n=Math.round(22*q.dens);for(let k=0;k<n;k++){const s=rand(20,Ln-20),lat=(chance(.5)?1:-1)*rand(10,70);if(!ok(s,lat))continue;const p=placeOff(s,lat);if(!p||p.depth>.05||(G.fields&&fieldAt(p.x,p.z)))continue;L2.push({x:p.x,y:p.y-.1,z:p.z,ry:rand(0,6.3),s:rand(.8,1.2),k:rand(.9,1.1)});}put('bamboo',L2);}
+  for(const f of G.fields||[]){if(f.type!=='rice')continue;const nx=Math.max(2,Math.round(f.w/4)),nz=Math.max(2,Math.round(f.d/4)),geo=new THREE.PlaneGeometry(f.w-1,f.d-1,nx,nz);geo.rotateX(-Math.PI/2);geo.rotateY(f.a+Math.PI/2);
+    const pa=geo.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i)+f.cx,z=pa.getZ(i)+f.cz;pa.setY(i,groundAt(x,z,null).h+.06);}geo.computeVertexNormals();
+    const m=new THREE.Mesh(geo,waterMat(0x6a8a86,.7));m.position.set(f.cx,0,f.cz);m.userData.noShadow=true;scene.add(m);
+    const sh=[],ca=Math.cos(f.a),sa=Math.sin(f.a),sp=2.1/Math.sqrt(q.dens);for(let a2=-f.w/2+1.5;a2<f.w/2-1;a2+=sp)for(let b2=-f.d/2+1.5;b2<f.d/2-1;b2+=sp){const x=f.cx+sa*a2-ca*b2,z=f.cz+ca*a2+sa*b2;sh.push({x,y:groundAt(x,z,null).h+.05,z,ry:rand(0,6.3),s:rand(.8,1.2),k:rand(.85,1.1)});}
+    instGeo(scene,new THREE.ConeGeometry(.12,.45,4),sh,{mat:new THREE.MeshStandardMaterial({color:0x7aa24a,roughness:.9}),shadow:false});
+    const dk=[];for(const sd of [-1,1]){for(let a2=-f.w/2;a2<f.w/2;a2+=1.2){const x=f.cx+sa*a2-ca*sd*f.d/2,z=f.cz+ca*a2+sa*sd*f.d/2;dk.push({x,y:groundAt(x,z,null).h+.1,z,ry:f.a,k:1});}}
+    instGeo(scene,new THREE.BoxGeometry(.5,.3,1.25),dk,{mat:new THREE.MeshStandardMaterial({color:0x7a6a4a,map:detailTex(),roughness:1})});}}
+{const _bs2=buildScenery;buildScenery=function(C,scene){const r=_bs2(C,scene);if(C.arch&&C.arch!=='paris'){try{archScenery(C,scene);}catch(e){console.warn(e);}}return r;};}
+/* people and traffic */
+const ARCHDRESS={
+  jp:o=>{if(o.kind==='woman'||o.kind==='girl')return Object.assign(o,{skirt:pick([0x3a4a6a,0x5a3a4a,0x2a3a4a,0x6a4a3a]),coat:pick([0x3a4a6a,0x5a3a4a,0x6a5a7a,0x2a3a4a]),hat:'none',apron:chance(.4)});return Object.assign(o,{coat:pick([0x2a3448,0x3a3a3e,0x4a3a2a,0x23304a]),pants:pick([0x2a3448,0x3a3a3e]),shirt:0xe8e2d4,hat:chance(.45)?'cone':'none',beard:false,must:chance(.2),hatCol:0xc8b070});},
+  cn:o=>{if(o.kind==='woman'||o.kind==='girl')return Object.assign(o,{skirt:pick([0x2a3a5a,0x3a3a42]),coat:pick([0x3a4a7a,0x5a3a3a,0x2a3a5a]),hat:'none'});return Object.assign(o,{coat:pick([0x2a3a6a,0x3a4a7a,0x4a4a52]),pants:pick([0x2a2a3a,0x3a3a42]),hat:chance(.5)?'cone':'cap',hatCol:chance(.5)?0xc8b070:0x1e1e22,beard:false});},
+  ru:o=>{if(o.kind==='woman'||o.kind==='girl')return Object.assign(o,{skirt:pick([0x8a2a22,0x2a4a6a,0x6a5a2a,0x3a3a3a]),coat:pick([0xe8e2d4,0xc84a3a,0x4a6a8a]),hat:'bonnet',hatCol:pick([0xc83a2a,0xe8d8a8,0x3a5a8a,0xf0ece2])});
+    return Object.assign(o,{coat:pick([0xc83a2a,0xe8e2d4,0x3a5a8a,0x5a4a3a,0x2a2a2e]),pants:pick([0x2a2a2e,0x3a3a42,0x4a4038]),hat:pick(['cap','cap','none','papakha']),hatCol:pick([0x1e1e22,0x2a2a2e,0x3a3028]),beard:chance(.6)});},
+  eu:o=>o,paris:o=>o};
+{const _ap=addPerson;addPerson=function(scene,opts,x,z,ry,state){const C=G.cfg;if(C&&C.arch&&ARCHDRESS[C.arch]&&!(opts&&opts.keep))opts=ARCHDRESS[C.arch](Object.assign({},opts||{}));return _ap(scene,opts,x,z,ry,state);};}
+{const _hp=hatParts;hatParts=function(type,c,hy){if(type==='cone')return [{g:new THREE.ConeGeometry(.3,.2,16),m:MT(0,hy+.07,0),c:0xc8b070,j:.15}];
+  if(type==='papakha')return [{g:new THREE.CylinderGeometry(.12,.115,.2,12),m:MT(0,hy+.08,0),c:0x2a2422,j:.12},{g:new THREE.CylinderGeometry(.1,.1,.02,12),m:MT(0,hy+.185,0),c:0x8a2a22}];return _hp(type,c,hy);};}
+function makeRickshaw(){const g=new THREE.Group(),out={g,wheels:[],horses:[],kind:'rickshaw',len:3.2,w:1.3};
+  const body=meshOf([{g:new THREE.BoxGeometry(.9,.5,.8),m:MT(0,.85,-.2),c:0x1e1a18},{g:new THREE.BoxGeometry(.9,.6,.1),m:MT(0,1.25,-.58),c:0x1e1a18},{g:new THREE.CylinderGeometry(.55,.55,.95,12,1,true,0,Math.PI),m:MR(0,1.35,-.35,0,0,Math.PI/2,1,1,.9),c:0x2a2622},
+    ...[-.42,.42].map(x=>({g:new THREE.CylinderGeometry(.025,.025,2.2,5),m:MR(x,.75,.9,Math.PI/2-.12,0,0),c:0x4a3424}))]);g.add(body);
+  for(const x of [-.5,.5]){const wg=new THREE.Group();const wh=new THREE.Mesh(new THREE.TorusGeometry(.55,.03,5,18),new THREE.MeshStandardMaterial({color:0x2a2018}));wh.rotation.y=Math.PI/2;const sp=new THREE.Group();sp.add(wh);for(let i=0;i<6;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.02,1.08,.02),new THREE.MeshStandardMaterial({color:0x3a2a1a}));s.rotation.x=i*Math.PI/6;sp.add(s);}
+    wg.add(sp);wg.userData.spin=sp;wg.position.set(x,.56,-.1);g.add(wg);out.wheels.push({w:wg,r:.56});}
+  const pu=makePerson(ARCHDRESS.jp({kind:'man'}));pu.state='walk';pu.g.position.set(0,0,1.75);g.add(pu.g);out.driver=pu;
+  if(chance(.6)){const pa=makePerson(ARCHDRESS.jp({kind:chance(.5)?'woman':'man'}));pa.state='sit';animPerson(pa,0);pa.g.position.set(0,.22,-.2);g.add(pa.g);}
+  return out;}
+{const _at=addTraffic;addTraffic=function(scene,kind,s,lat,dir,v){const C=G.cfg;if(C&&C.arch==='jp'&&kind!=='rider'&&chance(.75)){const o=makeRickshaw();scene.add(o.g);const T={o,s,lat,lat0:lat,dir,v:Math.min(v,2.2),v0:Math.min(v,2.2),spook:0,waved:0,rudeCD:0,hit:0};G.traffic.push(T);return T;}
+  const T=_at(scene,kind,s,lat,dir,v);if(C&&(C.arch==='ru'||C.arch==='cn')&&T&&T.o&&T.o.driver&&ARCHDRESS[C.arch]){}return T;};}
+
+/* ---- Paris: the Boulevard Poissonnière and the offices of Le Matin ---- */
+function buildParis(C,scene){G.trams=[];G.obst=[];G.crowd=null;
+  const hm=new THREE.MeshStandardMaterial({map:haussTex(),roughness:.85}),zinc=new THREE.MeshStandardMaterial({color:0x6a7076,roughness:.5,metalness:.35}),glass=new THREE.MeshStandardMaterial({color:0x1e2428,roughness:.15,metalness:.4});
+  const SH=['CAFÉ','BRASSERIE','PHARMACIE','CHAPELIER','LIBRAIRIE','BIJOUTERIE','PARFUMERIE','TABAC','GANTERIE','CONFISERIE','HÔTEL','THÉÂTRE','BANQUE','PÂTISSERIE'];
+  for(const side of [-1,1]){let s=-30;while(s<C.L+80){const w=rand(16,26),h=19,d=22,lat=side*(C.rw+5.3+d/2),cs=s+w/2;const p=worldAt(cs,lat),y0=eAt(cs)+.17;
+      const g=new THREE.BoxGeometry(d,h,w);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++){let su=1,sv=1;if(i<8){su=w/16;sv=1;}else if(i>=16){su=d/16;sv=1;}else{su=0;sv=0;}uv.setXY(i,uv.getX(i)*su,uv.getY(i)*sv);}
+      const mesh=new THREE.Mesh(g,[hm,hm,zinc,zinc,hm,hm]);mesh.position.set(p.x,y0+h/2,p.z);mesh.userData.solid=true;scene.add(mesh);
+      const face=side>0?1:-1,fx=p.x+face*(d/2);
+      const ms=new THREE.Shape();ms.moveTo(-d/2,0);ms.lineTo(d/2,0);ms.lineTo(d/2-2.2,3.6);ms.lineTo(-d/2+2.2,3.6);ms.lineTo(-d/2,0);const mg=new THREE.ExtrudeGeometry(ms,{depth:w,bevelEnabled:false});mg.translate(0,0,-w/2);
+      const mans=new THREE.Mesh(mg,zinc);mans.position.set(p.x,y0+h,p.z);scene.add(mans);
+      const P=[];for(let k=0;k<Math.floor(w/4);k++){const z=p.z-w/2+2+k*4;P.push({g:new THREE.BoxGeometry(1.2,1.6,1.2),m:MT(fx-face*1.4,y0+h+1.6,z),c:0xd9ccb0},{g:new THREE.BoxGeometry(.06,1.1,.8),m:MT(fx-face*.78,y0+h+1.5,z),c:0x262a2e});}
+      for(let k=0;k<2;k++)P.push({g:new THREE.BoxGeometry(1.2,2.4,.9),m:MT(p.x+rand(-4,4),y0+h+4.4,p.z+rand(-w/3,w/3)),c:0xb8a888});
+      P.push({g:new THREE.BoxGeometry(.4,.5,w),m:MT(fx+face*.2,y0+h-.25,p.z),c:0xcfc2a2});scene.add(meshOf(P));
+      const sf=new THREE.Mesh(new THREE.BoxGeometry(.4,3.2,w-1.2),glass);sf.position.set(fx+face*.15,y0+1.8,p.z);scene.add(sf);
+      if(chance(.55)){const aw=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,w-1.6),new THREE.MeshStandardMaterial({map:canvasTex('pawn'+side,64,16,(x)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#f0e6d0':(side>0?'#7a1e24':'#1e3a5a');x.fillRect(i*8,0,8,16);}}),roughness:.9}));aw.position.set(fx+face*1.3,y0+3.9,p.z);aw.rotation.z=face*-.25;scene.add(aw);}
+      if(chance(.75)){const t=pick(SH);const sg=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w-3,9),1.1),new THREE.MeshStandardMaterial({map:textTex(t,pick(['#1e2a22','#2a1e14','#efe6cf']),pick(['#e8d49a','#f4ecd8','#2a1d10'])),roughness:.7}));sg.position.set(fx+face*.36,y0+4.6,p.z);sg.rotation.y=face*Math.PI/2;scene.add(sg);}
+      if(side>0&&cs>C.finishS-20&&cs<C.finishS+20&&!G.matin){G.matin=1;const mt=new THREE.Mesh(new THREE.PlaneGeometry(w-2,2.6),new THREE.MeshStandardMaterial({map:textTex('LE MATIN','#1a1a1a','#f0e2b0'),roughness:.6}));mt.position.set(fx+.4,y0+h-2.4,p.z);mt.rotation.y=Math.PI/2;scene.add(mt);
+        const fl=[];for(let k=0;k<5;k++){const z=p.z-w/2+2+k*(w-4)/4;fl.push({g:new THREE.CylinderGeometry(.04,.04,2.2,5),m:MR(fx+.9,y0+7.6,z,0,0,-.6),c:0x2a2a2a},{g:new THREE.BoxGeometry(.02,.8,1.2),m:MR(fx+1.7,y0+8.2,z,0,0,-.6),c:k%2?0xf4f0e8:k%3?0x1e3a8a:0xb02a1c});}scene.add(meshOf(fl));}
+      s+=w;}}
+  G.matin=0;
+  const tr=[],lamps=[];for(let s=-10;s<C.L+60;s+=11){for(const sd of [-1,1]){const p=worldAt(s,sd*(C.rw+2.6));tr.push({x:p.x,y:eAt(s)+.17,z:p.z,ry:rand(0,6.3),s:rand(.95,1.15),k:rand(.9,1.1)});
+      if(Math.round(s/11)%2===0){const q=worldAt(s+5.5,sd*(C.rw+1.0));lamps.push({x:q.x,y:eAt(s)+.17,z:q.z});G.obst.push({x:q.x,z:q.z,hw:.3,hl:.3});}}}
+  instGeo(scene,treeGeo('decid'),tr);
+  const LP=lamps.map(l=>({g:new THREE.CylinderGeometry(.08,.14,4.2,8),m:MT(l.x,l.y+2.1,l.z),c:0x1e2a22}));lamps.forEach(l=>LP.push({g:new THREE.BoxGeometry(.42,.6,.42),m:MT(l.x,l.y+4.5,l.z),c:0x2a3a32},{g:new THREE.ConeGeometry(.36,.3,4),m:MR(l.x,l.y+4.95,l.z,0,Math.PI/4,0),c:0x1e2a22}));scene.add(meshOf(LP));
+  for(let k=0;k<4;k++){const s=rand(60,C.finishS-60),sd=k%2?1:-1,p=worldAt(s,sd*(C.rw+2.0));const col=meshOf([{g:new THREE.CylinderGeometry(.62,.66,3.2,14),m:MT(0,1.6,0),c:0x2a4a3a},{g:new THREE.CylinderGeometry(.75,.75,.25,14),m:MT(0,3.3,0),c:0x2a4a3a},{g:new THREE.SphereGeometry(.5,12,8,0,Math.PI*2,0,Math.PI/2),m:MT(0,3.4,0),c:0x2a4a3a}]);
+    col.position.set(p.x,eAt(s)+.17,p.z);scene.add(col);const pst=new THREE.Mesh(new THREE.CylinderGeometry(.635,.635,1.6,14,1,true),new THREE.MeshStandardMaterial({map:canvasTex('morris',128,64,(x,w,h)=>{const cs=['#e8c860','#c84a3a','#f0ece2','#3a6aa0'];for(let i=0;i<4;i++){x.fillStyle=cs[i];x.fillRect(i*32,0,32,h);x.fillStyle='#2a1d10';x.font='bold 9px Georgia';x.fillText(['OPÉRA','CIRQUE','VARIÉTÉS','SALON'][i],i*32+2,h/2);}}),roughness:.8}));pst.position.set(p.x,eAt(s)+1.9,p.z);scene.add(pst);G.obst.push({x:p.x,z:p.z,hw:.8,hl:.8});}
+  const fb=new THREE.Group();const pole=new THREE.MeshStandardMaterial({color:0x2a2a2a});for(const sd of [-1,1]){const p=worldAt(C.finishS,sd*(C.rw-.2));const m=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,7,8),pole);m.position.set(p.x,eAt(C.finishS)+3.5,p.z);scene.add(m);}
+  {const p=worldAt(C.finishS,0);const bn=new THREE.Mesh(new THREE.PlaneGeometry(C.rw*2-.6,1.6),new THREE.MeshStandardMaterial({map:textTex('ARRIVÉE · NEW YORK – PARIS','#f4ecd8','#1a1a1a'),side:THREE.DoubleSide,roughness:.7}));bn.position.set(p.x,eAt(C.finishS)+6.2,p.z);bn.rotation.y=p.a;scene.add(bn);}
+  const spots=[];for(const side of [-1,1])for(let s=-10;s<C.finishS+70;s+=.62){const dens=.4+.55*smooth(0,C.finishS,s);if(!chance(dens))continue;const lat=side*(C.rw+.7+rand(0,1)**.8*4.2),p=worldAt(s,lat);
+    spots.push({x:p.x,y:eAt(s)+.17,z:p.z,ry:p.a+(side>0?Math.PI/2:-Math.PI/2)+rand(-.5,.5),s:rand(.94,1.06),ph:rand(0,6.3),mode:Math.random()<.35?0:Math.random()<.5?1:Math.random()<.5?2:3});}
+  G.crowd=buildCrowd(scene,spots);
+  {const q=worldAt(C.finishS-60,5.6);const cop=addPerson(scene,{coat:0x1e2440,pants:0x1e2440,hat:'cap',hatCol:0x1e2440,must:true,keep:true},q.x,q.z,-Math.PI/2,'direct');cop.g.position.y=eAt(C.finishS-60)+.05;}
+  addTraffic(scene,'buggy',rand(120,220),13.2,1,1.5);addTraffic(scene,'buggy',rand(250,400),-11,-1,2.2);addTraffic(scene,'farm',rand(500,650),-11.5,-1,1.3);}
+{const _bm=buildMarket;buildMarket=function(C,scene){if(C.paris)return buildParis(C,scene);return _bm(C,scene);};}
+
+{const _rs=rivalsSync;rivalsSync=function(){if(ov())return;return _rs();};}
+{const _rj=raceJournal;raceJournal=function(){if(ov())return;return _rj();};}
+{const _ng=newGame;newGame=function(opt){if(S)S.leg='us';FIN='sfo';return _ng(opt);};}
 
 /* ================= BOOT ================= */
 initTitle();initSetup();

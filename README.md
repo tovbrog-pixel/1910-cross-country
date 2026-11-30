@@ -47,4 +47,21 @@ A second campaign on the title page recreates the United States leg of the 1908 
 - **New stretches:** snowdrifts, river crossings on ice that crack under a fast or heavy car, and railroad ties with a freight coming the other way.
 - **New regions:** Death Valley, the Mojave Desert with Joshua trees, the Tehachapi Mountains and the San Joaquin Valley.
 - **Dr. Cornelius Vexley and Wendell Pook:** this game's own homage to the silent-comedy villain and his helper. They drive a steam Thunder-Wagon with a calliope whistle and a row of levers Pook never gets right. Their schemes include a fake detour sign, a disguised toll collector, the Patent Avalanche Persuader, carpet tacks, a bribed night clerk, water in the gasoline and a pie social. Help them out of the ditches they drive into and Pook may change sides.
-- **Finish:** Market Street, with standings at the Pacific against the Thomas Flyer's 41 days.
+- **Standing at the Pacific:** Market Street, with standings against the Thomas Flyer's 41 days. The race then goes on to Paris.
+
+### On to Paris
+
+- **Orders at San Francisco:** steam for Valdez as the Thomas did, go by Seattle and Japan as the Züst and the De Dion did, or ship straight to Vladivostok as the Protos did, with 15 penalty days.
+- **Valdez, Alaska:** a drive up a snowbound trail, then the committee's wire to skip Alaska.
+- **Japan:** Kobe by Nishinomiya, Kyoto, Otsu, Hachiman, Hikone and Maibara over the mountains to Tsuruga, with rice paddies, bamboo, tiled machiya streets, temples, rickshaws and a festival crowd at Hachiman.
+- **Manchuria and Siberia:** Vladivostok to Ekaterinburg by the Ussuri railway ties, Harbin, the Khingan, Chita, the Lake Baikal ferry, Irkutsk, the taiga, Tomsk, the Baraba steppe, Omsk and Tyumen. Chinese towns with lanterns, Russian log villages with carved window frames and onion-domed churches, birch groves.
+- **Russia:** Perm, the Kama and Volga ferries, Kazan, Nizhny Novgorod, Moscow and the highway to St. Petersburg, with the gearbox failure at Zyatzy and the pigeon that broke a headlight.
+- **Europe:** the Baltic provinces, Königsberg, Danzig, Berlin, Hanover, Cologne, Liège and Reims, with half-timbered German towns, French towns with slate roofs, and poplar-lined roads.
+- **Finish:** the Boulevard Poissonnière and the offices of Le Matin, after a policeman stops the car for its missing headlamp. Final standings count penalty days: the Protos reached Paris first in 1908 and lost on penalties to the Thomas.
+- **Telegraph board and map:** a new map for each leg, with the other entries on their 1908 schedules.
+
+Sources for the overseas legs: the Thomas factory booklet of 1908 (E. R. Thomas Registry), American Heritage ("The Longest Race"), The Henry Ford lantern slides, Associated Press reports reprinted by the Maritime Heritage Project, Kirkus News Service, the Buffalo History Gazette and Wikipedia. The stops between St. Petersburg and Paris other than Berlin, and the voyage lengths for routes the Thomas did not take, are the game's own.
+
+## Graphics settings
+
+The title page has a Graphics button for Low, Medium and High. Low drops shadows and thins the grass, trees and crowds for older computers. If the first seconds of a scene run slowly, the game steps down one level on its own, unless you picked a level yourself.
