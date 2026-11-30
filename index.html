@@ -6963,6 +6963,112 @@ goJapan=function(){S.japanRoute='yoko';jpRoute();sea(6,'Seattle',['Four days nor
   modal('Yokohama, Japan',`<p>No motor car has ever crossed Japan. From Yokohama the old Tokaido highway runs west over the Hakone pass and along the Pacific coast to Nagoya. From there the road crosses by Sekigahara to Lake Biwa and over the mountains to Tsuruga on the Sea of Japan, about ${legTot('japan')} miles. Much of it was built for rickshaws and porters, and the rivers come down wide and stony from the mountains.</p>`,[{label:'Unload the car',cls:'pri',fn:()=>startLeg('japan')}]);};}
 window.__o2oLeg=leg=>legEnd(leg);
 
+/* ---- abroad: the street outside the window, and local workshops ---- */
+function roomCountry(){const C=G.cfg;if(!C||!C.arch)return null;if(C.arch==='paris')return 'fr';if(C.arch==='eu')return C.lang==='fr'?'fr':'de';return C.arch;}
+function outsideLocal(k){return canvasTex('outside3'+k,256,320,(x,w,h)=>{const gy=h*.66;
+  const sky=x.createLinearGradient(0,0,0,gy);sky.addColorStop(0,'#bcd2e4');sky.addColorStop(1,'#eef0ea');x.fillStyle=sky;x.fillRect(0,0,w,gy);
+  const R=(c,a,b,cw,ch)=>{x.fillStyle=c;x.fillRect(a,b,cw,ch);},poly=(c,pts)=>{x.fillStyle=c;x.beginPath();x.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)x.lineTo(pts[i],pts[i+1]);x.closePath();x.fill();};
+  if(k==='jp'){poly('#a8b4bc',[0,gy*.62,40,gy*.42,90,gy*.55,150,gy*.36,210,gy*.5,256,gy*.44,256,gy,0,gy]);
+    for(let i=0;i<4;i++){const bx=i*68-10,bw=66,top=gy-rand(70,96);R('#3a2c22',bx,top,bw,gy-top);R('#e8e0cc',bx+4,top+6,bw-8,22);
+      for(let k=0;k<9;k++)R('#2a1e16',bx+4+k*7,top+34,3,gy-top-38);poly('#4a4c52',[bx-8,top+4,bx+bw/2,top-14,bx+bw+8,top+4]);R('#3a3c42',bx-8,top+2,bw+16,5);R('#3a3c42',bx-6,top+30,bw+12,4);
+      if(i%2){x.fillStyle='#f0e6c8';x.beginPath();x.ellipse(bx+bw*.7,top+44,5,7,0,0,6.3);x.fill();R('#1e2a4a',bx+12,top+36,20,14);}}
+    R('#b8a888',0,gy,w,h-gy);}
+  else if(k==='cn'){for(let i=0;i<4;i++){const bx=i*66-8,bw=64,top=gy-rand(56,80);R('#8a8a86',bx,top,bw,gy-top);x.strokeStyle='rgba(50,50,50,.25)';for(let yy=top;yy<gy;yy+=5){x.beginPath();x.moveTo(bx,yy);x.lineTo(bx+bw,yy);x.stroke();}
+      x.fillStyle='#3a3a3e';x.beginPath();x.moveTo(bx-10,top+2);x.quadraticCurveTo(bx+bw/2,top-4,bx+bw+10,top+2);x.lineTo(bx+bw+14,top-8);x.quadraticCurveTo(bx+bw/2,top-20,bx-14,top-8);x.closePath();x.fill();
+      R('#5a2a1e',bx+bw/2-10,gy-34,20,34);R('#2a2420',bx+8,top+18,14,14);R('#2a2420',bx+bw-22,top+18,14,14);x.fillStyle='#c8281e';x.beginPath();x.ellipse(bx+bw/2-16,gy-40,4,6,0,0,6.3);x.ellipse(bx+bw/2+16,gy-40,4,6,0,0,6.3);x.fill();}
+    R('#b8a07a',0,gy,w,h-gy);}
+  else if(k==='ru'){poly('#7a8a6a',[0,gy-30,256,gy-34,256,gy,0,gy]);R('#f0ece0',176,gy-120,22,80);x.fillStyle='#3a6a4a';x.beginPath();x.ellipse(187,gy-128,15,17,0,0,6.3);x.fill();R('#c8a040',186,gy-160,2,18);R('#c8a040',181,gy-154,12,2);
+    for(let i=0;i<5;i++){R('#f4f2ec',8+i*12,gy-90+rand(-8,8),2,90);}
+    for(let i=0;i<3;i++){const bx=i*88-6,bw=80,top=gy-rand(54,66);for(let yy=top;yy<gy;yy+=6){R(yy%12?'#7a5a3a':'#6a4a2e',bx,yy,bw,6);}poly('#5a6a5a',[bx-6,top+2,bx+bw/2,top-30,bx+bw+6,top+2]);
+      for(const wx of [bx+14,bx+bw-30]){R('#e8e4dc',wx-3,top+14,22,28);R('#2a3038',wx,top+18,16,20);R('#3a6a8a',wx-4,top+12,24,4);}}
+    R('#8a7a5e',0,gy,w,h-gy);}
+  else if(k==='de'){for(let i=0;i<3;i++){const bx=i*90-8,bw=86,top=gy-rand(100,120);R('#ece2cc',bx,top,bw,gy-top);x.fillStyle='#4a3020';for(let yy=top;yy<gy;yy+=30)x.fillRect(bx,yy,bw,4);for(let xx=bx;xx<=bx+bw;xx+=21)x.fillRect(xx,top,4,gy-top);
+      x.strokeStyle='#4a3020';x.lineWidth=3;for(let xx=bx;xx<bx+bw-10;xx+=42){x.beginPath();x.moveTo(xx,top+30);x.lineTo(xx+21,top+60);x.moveTo(xx+42,top+30);x.lineTo(xx+21,top+60);x.stroke();}
+      poly('#a8442e',[bx-4,top+2,bx+bw/2,top-46,bx+bw+4,top+2]);for(let r=0;r<2;r++)for(let c=0;c<3;c++)R('#2e3a44',bx+10+c*26,top+38+r*30,12,16);}
+    R('#8a8478',0,gy,w,h-gy);x.fillStyle='rgba(60,56,50,.35)';for(let yy=gy;yy<h;yy+=7)for(let xx=(yy/7%2)*6;xx<w;xx+=12)x.fillRect(xx,yy,10,5);}
+  else{for(let i=0;i<3;i++){const bx=i*88-6,bw=86,top=gy-rand(140,160);R('#e4dcc8',bx,top,bw,gy-top);poly('#5a6470',[bx,top,bx+8,top-22,bx+bw-8,top-22,bx+bw,top]);R('#c8beaa',bx,top,bw,4);
+      for(let r=0;r<3;r++)for(let c=0;c<3;c++){const wx=bx+10+c*26,wy=top+14+r*40;R('#2e3640',wx,wy,12,24);R('#4a6a5a',wx-6,wy,5,24);R('#4a6a5a',wx+13,wy,5,24);}
+      R('#3a2a20',bx+bw/2-8,gy-26,16,26);R('#6a2a2a',bx+4,gy-36,bw-8,8);}
+    R('#9a948a',0,gy,w,h-gy);x.fillStyle='rgba(60,56,50,.3)';for(let yy=gy;yy<h;yy+=7)for(let xx=(yy/7%2)*6;xx<w;xx+=12)x.fillRect(xx,yy,10,5);}
+  x.fillStyle='rgba(255,255,255,.3)';x.fillRect(0,0,w,h);},false);}
+{const _ot=outsideTex;outsideTex=function(style){const k=roomCountry();return k?outsideLocal(k):_ot(style);};}
+function brickTex2(col,lime){return canvasTex('brick3'+col+(lime?'l':''),256,256,(x,w,h)=>{x.fillStyle=lime?'#d8d2c4':'#8a7a6a';x.fillRect(0,0,w,h);
+  for(let r=0;r<h/12;r++)for(let c=-1;c<w/32+1;c++){const v=rand(-16,16),bx=c*32+(r%2?16:0);const base=lime?[226,220,206]:col;x.fillStyle=`rgb(${base[0]+v|0},${base[1]+v*.7|0},${base[2]+v*.5|0})`;x.fillRect(bx+1,r*12+1,30,10);}
+  if(lime){x.globalAlpha=.25;for(let i=0;i<40;i++){x.fillStyle='#8a7a5a';x.fillRect(rand(0,w),rand(h*.7,h),rand(4,30),rand(2,8));}x.globalAlpha=1;}
+  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.2,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.25)');x.fillStyle=g;x.fillRect(0,0,w,h);});}
+function signTex(lines,bg,fg){return canvasTex('sg3'+lines.join('|'),512,96,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle=fg;x.lineWidth=4;x.strokeRect(8,8,w-16,h-16);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';
+  const n=lines.length;lines.forEach((t,i)=>{x.font=`bold ${n>1?28:44}px serif`;x.fillText(t,w/2,h/2+(i-(n-1)/2)*32);});});}
+const WSIGN={de:{garage:['AUTOMOBIL-REPARATUREN','BENZIN · ÖL · REIFEN'],machine:['EISENBAHN-WERKSTATT']},fr:{garage:['GARAGE · RÉPARATIONS','ESSENCE · HUILE · PNEUS'],machine:['ATELIERS DU CHEMIN DE FER']},
+  ru:{garage:['ГАРАЖЪ'],machine:['ДЕПО','ЖЕЛѢЗНОДОРОЖНЫЯ МАСТЕРСКIЯ']},cn:{garage:['車行'],machine:['鐵路工廠','ЖЕЛѢЗНОДОРОЖНЫЯ МАСТЕРСКIЯ']},jp:{garage:['自轉車'],machine:['鐵道工場']}};
+function buildRoomW(kind,k){const [W,D,H]=RDIM[kind],g=new THREE.Group(),P=[];g.userData={kind,W,D,H,anim:[],people:[]};
+  const box=(w,h,d,x,y,z,c,ry,j)=>P.push({g:new THREE.BoxGeometry(w,h,d),m:MT(x,y,z,1,1,1,ry||0),c,j:j==null?.05:j}),cyl=(rt,rb,h,x,y,z,c,seg)=>P.push({g:new THREE.CylinderGeometry(rt,rb,h,seg||12),m:MT(x,y,z),c,j:.04});
+  const add=(geo,mat,x,y,z,ry,rx)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,0);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+  const person=(o,x,z,ry,st,look,dress)=>{const d=dress||k;const p=makePerson((ARCHDRESS[d]||(v=>v))(Object.assign({kind:'man',keep:true},o)));p.g.position.set(x,0,z);p.g.rotation.y=ry;p.state=st||'idle';p.lookCam=look;animPerson(p,0);g.add(p.g);g.userData.people.push(p);return p;};
+  const iron=new THREE.MeshStandardMaterial({color:0x2e2c2a,metalness:.6,roughness:.5}),brass=new THREE.MeshStandardMaterial({color:0xc9a04c,metalness:.85,roughness:.35});
+  const rail=kind==='machine',lime=k==='de'||k==='fr'||k==='jp'||kind==='garage',wallCol=k==='cn'?[118,118,112]:[140,62,44];
+  // floor: oil-stained concrete for a garage, cinders and planks for the railway shop
+  const fm=new THREE.MeshStandardMaterial({color:rail?0x4a4440:0x8a8680,map:detailTex(),roughness:1});add(new THREE.PlaneGeometry(W,D),fm,0,0,0,0,-Math.PI/2);
+  for(let i=0;i<5;i++)box(rand(.3,.8),.01,rand(.3,.6),rand(-W/2+1,W/2-1),.005,rand(-D/2+1,D/2-1.5),0x4a443c,rand(0,3),.1);
+  // walls: brick, limewashed in the garage
+  const wt=brickTex2(wallCol,lime);const wm=len=>{const t=wt.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(len/3,H/3);return new THREE.MeshStandardMaterial({map:t,roughness:.95});};
+  add(new THREE.PlaneGeometry(W,H),wm(W),0,H/2,-D/2,0);add(new THREE.PlaneGeometry(D,H),wm(D),-W/2,H/2,0,Math.PI/2);add(new THREE.PlaneGeometry(W,H),wm(W),0,H/2,D/2,Math.PI);add(new THREE.PlaneGeometry(D,H),wm(D),W/2,H/2,0,-Math.PI/2).castShadow=false;
+  box(W,.5,.06,0,.25,-D/2+.03,0x5a4a3e);box(.06,.5,D,-W/2+.03,.25,0,0x5a4a3e);
+  // roof trusses: iron in the railway shop, timber in the garage
+  add(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({color:0x4a3c30,map:woodTex(),roughness:1}),0,H,0,0,Math.PI/2);
+  for(let z=-D/2+1;z<D/2;z+=2){box(W,.18,.14,0,H-.5,z,rail?0x2a2826:0x4a3424);for(let i=-2;i<=2;i++)box(.1,.5,.1,i*W/5,H-.25,z,rail?0x2a2826:0x4a3424);}
+  // windows on the right wall show the street of this country
+  for(const zz of [-D*.24,D*.2]){const top=rail?2.9:2.7;add(new THREE.PlaneGeometry(1.4,1.8),new THREE.MeshBasicMaterial({map:outsideLocal(k)}),W/2-.015,top-.9,zz,-Math.PI/2).castShadow=false;
+    if(rail){const a=add(new THREE.CircleGeometry(.7,16,0,Math.PI),new THREE.MeshBasicMaterial({color:0xdfe6ea}),W/2-.016,top,zz,-Math.PI/2);a.castShadow=false;}
+    for(const dz of [-.72,.72])box(.08,1.9,.1,W/2-.05,top-.9,zz+dz,0x3a2a1c);box(.08,.1,1.5,W/2-.05,top,zz,0x3a2a1c);box(.08,.06,1.4,W/2-.05,top-.9,zz,0x3a2a1c);box(.08,1.8,.05,W/2-.05,top-.9,zz,0x3a2a1c);box(.2,.08,1.6,W/2-.1,top-1.82,zz,0x6a6460);}
+  const sun=new THREE.SpotLight(0xfff2dc,1.1,32,.75,.6,1);sun.position.set(W/2+5,5.5,0);const tg=new THREE.Object3D();tg.position.set(-W*.15,0,0);g.add(tg);sun.target=tg;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0015;g.add(sun);
+  const amb=new THREE.HemisphereLight(0xf4f0e4,0x4a4038,.5);g.add(amb);g.userData.lights=[sun,amb];
+  const lamp=(x,z,elec)=>{const y=H-1.2;add(new THREE.CylinderGeometry(.01,.01,1.0,4),iron,x,y+.6,z);add(new THREE.ConeGeometry(.32,.18,14,1,true),new THREE.MeshStandardMaterial({color:elec?0x2a4a3a:0xe8e2d4,side:THREE.DoubleSide,roughness:.6}),x,y,z);
+    add(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:elec?0xfff0c8:0xffd890}),x,y-.08,z);const pl=new THREE.PointLight(elec?0xfff0d0:0xffc880,.75,9,1.6);pl.position.set(x,y-.2,z);g.add(pl);g.userData.anim.push({k:'lamp',pl,base:.75,ph:rand(0,6)});};
+  const sgn=WSIGN[k]&&WSIGN[k][kind];if(sgn){const sb=add(new THREE.PlaneGeometry(3.4,.64),new THREE.MeshStandardMaterial({map:signTex(sgn,kind==='garage'?'#1e3a5a':'#2a2a2e',kind==='garage'?'#f0e8c8':'#e8d8a0'),roughness:.7}),0,H-1.05,-D/2+.04,0);sb.castShadow=false;}
+  const poster=(key,lines,bg,fg,x,y,z,ry)=>{const m=add(new THREE.PlaneGeometry(.9,1.1),new THREE.MeshStandardMaterial({map:posterTex(key,lines,bg,fg),roughness:.85}),x,y,z,ry);m.castShadow=false;return m;};
+  const bench=(x,z,ry,len)=>{box(len,.08,.7,x,.9,z,0x6a4a2e,ry);box(len,.06,.6,x,.35,z,0x4a3424,ry);for(const s of [-1,1])box(.08,.9,.6,x+Math.cos(ry)*s*(len/2-.1),.45,z-Math.sin(ry)*s*(len/2-.1),0x3a2a1c,ry);
+    add(new THREE.BoxGeometry(.18,.16,.12),iron,x+Math.cos(ry)*len*.35,1.02,z-Math.sin(ry)*len*.35,ry);};
+  const toolboard=(x,z,ry)=>{box(2.2,1.1,.04,x,1.7,z,0x8a7050,ry);for(let i=0;i<9;i++){const dx=-.9+i*.22;box(.04,rand(.3,.55),.03,x+Math.cos(ry)*dx,1.7+rand(-.15,.15),z-Math.sin(ry)*dx+(ry?0:.03),pick([0x2a2a2a,0x5a3a20,0x8a8a88]),ry);}};
+  if(kind==='garage'){
+    const ck=k==='fr'?'DD':k==='de'?'PR':pick(['ZU','DD','PR']);const car=buildCar(CARS[ck]||CARS[pick(Object.keys(CARS))]);(car.userData.driverParts||[]).forEach(m=>m.visible=false);(car.userData.crew||[]).forEach(c=>c.g.visible=false);car.position.set(-1.2,0,-1.0);car.rotation.y=Math.PI/2+.2;g.add(car);
+    box(1.0,.012,3.8,-1.2,.006,-1.0,0x3a342c,Math.PI/2+.2,.05);
+    bench(1.6,-D/2+.5,0,3);toolboard(1.6,-D/2+.05,0);
+    for(let i=0;i<6;i++)add(new THREE.TorusGeometry(.42,.12,8,18),new THREE.MeshStandardMaterial({color:i<3?0xdedad0:0x2a2a2a,roughness:.9}),-W/2+.7,.12+i*.25,1.4,0,Math.PI/2);
+    for(let i=0;i<6;i++){box(.3,.42,.2,W/2-.6,.21,-2.2+i*.34,0xb8322a);box(.06,.06,.06,W/2-.6,.45,-2.2+i*.34,0x8a8a88);}
+    cyl(.3,.3,.9,W/2-.8,.45,1.8,0x2a3a4a);cyl(.3,.3,.9,W/2-1.5,.45,2.1,0x2a3a4a);
+    poster('gas',[['GASOLINE','34'],['OIL','34']],'#2a3a4a','#f0e8c0',-W/2+.02,2.3,-1.0,Math.PI/2);
+    person({coat:0x2a3a5a,pants:0x2a3a5a,hat:'cap',hatCol:0x2a2a2a},.75,-.55,-Math.PI/2+.2,'work',false);person({coat:0x3a3632,hat:'bowler',hatCol:0x1e1c1a,beard:true},2.9,.4,-Math.PI*.6,'idle',true);
+    lamp(-1.2,-1,true);lamp(2,1.2,k==='de');}
+  if(kind==='machine'){
+    // a locomotive in for overhaul: smokebox and boiler on blocks, a pair of driving wheels on the floor
+    const loco=new THREE.Group();loco.add(new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,4.2,22),new THREE.MeshStandardMaterial({color:0x1e1e20,metalness:.4,roughness:.55})));loco.children[0].rotation.x=Math.PI/2;
+    const door=new THREE.Mesh(new THREE.CylinderGeometry(.66,.66,.08,22),new THREE.MeshStandardMaterial({color:0x2a2a2c,metalness:.5,roughness:.4}));door.rotation.x=Math.PI/2;door.position.z=2.12;loco.add(door);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.14,10),brass);hub.rotation.x=Math.PI/2;hub.position.z=2.18;loco.add(hub);
+    const stack=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,.9,14),iron);stack.position.set(0,1.2,1.4);loco.add(stack);const dome=new THREE.Mesh(new THREE.SphereGeometry(.34,14,10,0,6.3,0,1.6),brass);dome.position.set(0,.8,0);loco.add(dome);
+    const beam=new THREE.Mesh(new THREE.BoxGeometry(2.3,.4,.18),new THREE.MeshStandardMaterial({color:0x8a1e18,roughness:.7}));beam.position.set(0,-.95,2.2);loco.add(beam);
+    for(const s of [-1,1]){const bf=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.3,12),iron);bf.rotation.x=Math.PI/2;bf.position.set(s*.85,-.95,2.42);loco.add(bf);}
+    loco.position.set(-1.6,1.55,-1.6);loco.rotation.y=.35;loco.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});g.add(loco);
+    for(const z of [-2.8,-.6])box(1.6,.7,.5,-1.6+Math.sin(.35)*z*0,.35,-1.6+z+1.0,0x4a3a2a,.35);
+    const ws=new THREE.Group();for(const s of [-.72,.72]){const wh=new THREE.Mesh(new THREE.TorusGeometry(.72,.07,8,28),iron);wh.position.x=s;wh.rotation.y=Math.PI/2;ws.add(wh);
+      for(let i=0;i<12;i++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,1.3),iron);sp.position.x=s;sp.rotation.x=i*Math.PI/12;ws.add(sp);}const cw=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.06,12,1,false,0,Math.PI),new THREE.MeshStandardMaterial({color:0xb8281e}));cw.rotation.z=Math.PI/2;cw.position.x=s*1.04;ws.add(cw);}
+    const ax=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,1.7,10),iron);ax.rotation.z=Math.PI/2;ws.add(ax);ws.position.set(2.2,.79,-.2);ws.rotation.y=.5;ws.traverse(m=>{if(m.isMesh)m.castShadow=true;});g.add(ws);
+    for(const s of [-1,1])box(.08,.12,D,1.2+s*.72,.06,0,0x3a3836);for(let z=-D/2+.5;z<D/2;z+=.8)box(2.2,.1,.25,1.2,.03,z,0x4a3a2a);
+    // lathe on the back wall, driven by belts from the line shaft
+    box(3.0,.9,.6,1.8,.45,-D/2+.7,0x3a3832);add(new THREE.CylinderGeometry(.2,.2,.45,16),iron,.5,1.15,-D/2+.7).rotation.z=Math.PI/2;add(new THREE.BoxGeometry(.4,.4,.4),iron,3.1,1.12,-D/2+.7);
+    const sh=add(new THREE.CylinderGeometry(.045,.045,W*.9,6),iron,0,H-.8,-D/2+.8);sh.rotation.z=Math.PI/2;g.userData.anim.push({k:'spin',m:sh});
+    for(const x of [.5,-3.2]){const pu=add(new THREE.CylinderGeometry(.32,.32,.14,18),iron,x,H-.8,-D/2+.8);pu.rotation.z=Math.PI/2;box(.08,H-.8-1.15,.02,x,(H-.8+1.15)/2,-D/2+.82,0x2a1a10,0,0);}
+    bench(-3.4,-D/2+.55,0,2.4);toolboard(-3.4,-D/2+.05,0);
+    {const fx=-W/2+1.0,fz=1.6;box(1.2,.7,1.0,fx,.35,fz,0x6a3a2a);const coal=add(new THREE.BoxGeometry(.7,.05,.5),new THREE.MeshBasicMaterial({color:0xff6a20}),fx,.73,fz);const fl=new THREE.PointLight(0xff7a30,1.2,6,1.6);fl.position.set(fx+.3,1.1,fz);g.add(fl);g.userData.anim.push({k:'fire',pl:fl,m:coal,base:1.2,ph:2});
+      add(new THREE.CylinderGeometry(.14,.14,H-.8,8),iron,fx,.8+(H-.8)/2,fz-.2);}
+    for(let i=0;i<5;i++)cyl(.08,.08,.6,W/2-.5,.3,-2.6+i*.3,0x3a3836);
+    poster('sched',[['SCHEDULE','30']],'#e8dcc0','#2a1a10',-W/2+.02,2.2,-1.4,Math.PI/2);
+    const fore=k==='cn'?'ru':k;person({coat:0x2a2a30,pants:0x2a2a30,hat:'cap',hatCol:0x1a1a1e,beard:true},.6,.6,Math.PI*.8,'idle',true,fore);
+    person({coat:0x5a5a52,pants:0x3a3a3a,hat:'cap'},1.8,-D/2+1.3,Math.PI,'work',false);person({coat:0x4a4038,pants:0x3a3a3a,hat:'none'},2.9,.3,-Math.PI/2,'work',false);
+    lamp(-1.6,-.2,false);lamp(2,1.4,false);}
+  const mesh=meshOf(P);g.add(mesh);g.traverse(m=>{if(m.isMesh){m.receiveShadow=true;}});return g;}
+{const _br3=buildRoom;buildRoom=function(kind,style){const a=G.cfg&&G.cfg.arch,k=roomCountry();
+  if(k&&(kind==='machine'||(kind==='garage'&&a!=='jp'))){try{return buildRoomW(kind,k);}catch(e){console.warn(e);}}return _br3(kind,style);};}
+
 /* RACE3 END */
 /* ================= BOOT ================= */
 initTitle();initSetup();
