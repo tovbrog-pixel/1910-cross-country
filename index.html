@@ -2869,7 +2869,7 @@ function store(){
   const pm=priceMult();items.forEach(it=>{if(it.price)it.price=+(it.price*pm).toFixed(2);});
   {const sv=S.visit&&S.visit.node===S.node&&S.visit.sale;if(sv)items.forEach(it=>{if(/tube|patch/i.test(it.label))it.price=+(it.price*sv).toFixed(2);});}
   const sells=sellList();const mech=has('mech')?.5:1;
-  const html=`<p>${esc(n.name)}: ${n.size===3?'a city with garages, a tire agency and every trade':n.size===2?'a good town with a livery mechanic, a blacksmith and a hardware store':'a village with a general store and a blacksmith'}. Gasoline here is ${Math.round(gp*100)} cents a gallon. Cash on hand: <b>${money(S.cash)}</b>${creditLeft()>0?`, and ${money(creditLeft())} of credit`:''}${pm>1?'. Word of your unpaid bill has reached here, and prices are higher':''}.${has('mech')?' '+cn('mech')+' lends a hand, so repairs take half the time.':''}</p>
+  const html=`<p>${esc(n.name)}: ${storeDesc(n)}. Gasoline here is ${Math.round(gp*100)} cents a gallon. Cash on hand: <b>${money(S.cash)}</b>${creditLeft()>0?`, and ${money(creditLeft())} of credit`:''}${pm>1?'. Word of your unpaid bill has reached here, and prices are higher':''}.${has('mech')?' '+cn('mech')+' lends a hand, so repairs take half the time.':''}</p>
   <div class="storegrid">${items.map((it,i)=>it.h?`<h4>${it.h}</h4>`:`<span>${esc(it.label)}${it.hours?` <span class="small">(${(it.hours*mech).toFixed(1)} h)</span>`:''}</span><span class="p">${it.price?money(it.price):'free'}</span><button class="btn" data-i="${i}" ${it.ok&&canAfford(it.price)?'':'disabled'}>Buy</button>`).join('')}${sells.length?`<h4>Sell or pawn (the storekeeper pays about half)</h4>${sells.map((it,i)=>`<span>${esc(it.label)}</span><span class="p">${money(it.price)}</span><button class="btn" data-s="${i}">Sell</button>`).join('')}`:''}</div>`;
   modal('Store & repairs',html,[{label:'Done'}]);
   $('#mBody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];if(!spend(it.price,'the merchants of '+n.name.split(',')[0]))return;it.fn();if(it.hours)S.morning+=it.hours*mech;save();renderMap();store();});
@@ -3801,7 +3801,7 @@ function buildLife(C,scene){
     const [kx,kz]=R(-3,9);if(chance(.7))addPerson(scene,{kind:chance(.5)?'boy':'girl',coat:pick(CL.work),skirt:pick(CL.calico),hat:chance(.5)?'straw':'none'},kx,kz,ry,'idle').kidWave=true;
     for(let i=0;i<7;i++){const [cx,cz]=R(rand(-8,8),rand(2,12));const ch=makeChicken();const gr=groundAt(cx,cz,null);ch.g.position.set(cx,gr.h,cz);ch.g.rotation.y=rand(0,6);scene.add(ch.g);G.chickens.push({...ch,x:cx,z:cz,vx:0,vz:0});}
     if(chance(.75)){const dg=makeDog();const [dx,dz]=R(2,11);const gr=groundAt(dx,dz,null);dg.g.position.set(dx,gr.h,dz);scene.add(dg.g);const q=nearest(dx,dz,null);G.dogs.push({...dg,home:{x:dx,z:dz},s:q.s,lat:q.lat,mode:'home',t:0,sp:0});}
-    if(chance(.6)){const h=makeHorse();h.grazes=true;const [hx,hz]=R(rand(-14,14),rand(-18,-8));const gr=groundAt(hx,hz,null);h.g.position.set(hx,gr.h,hz);h.g.rotation.y=rand(0,6);scene.add(h.g);G.horses.push({h,speed:0});}}
+    if(G.cfg.arch!=='jp'&&chance(.6)){const h=makeHorse();h.grazes=true;const [hx,hz]=R(rand(-14,14),rand(-18,-8));const gr=groundAt(hx,hz,null);h.g.position.set(hx,gr.h,hz);h.g.rotation.y=rand(0,6);scene.add(h.g);G.horses.push({h,speed:0});}}
   // field workers
   for(const f of G.fields){if(!chance(.7))continue;const n=f.type==='wheat'?3:1+Math.floor(rand(0,2));for(let i=0;i<n;i++){const sa=Math.sin(f.a),ca=Math.cos(f.a),al=rand(-f.w/3,f.w/3),ac=rand(-f.d/3,f.d/3);
       addPerson(scene,{coat:pick(CL.work),overalls:chance(.6)?pick([0x3a4a6a,0x4a5a7a]):null,hat:chance(.7)?'straw':'cap',sleeve:pick(CL.shirt),tool:f.type==='wheat'?'fork':'hoe'},f.cx+sa*al-ca*ac,f.cz+ca*al+sa*ac,rand(0,6.3),'work');}
@@ -3859,7 +3859,8 @@ function buildVillage(C,scene,style){
       if(b.userData.stack&&chance(.5)){b.updateMatrixWorld();(G.smokeSrc=G.smokeSrc||[]).push(b.localToWorld(b.userData.stack.clone()));}
       streetProps(C,scene,style,Pr,s,w,side);
       if(C.town){const dq=P(s+w/2,side*(F-.7)),SG=C.townSigns;if(k-1<SG.length)G.shops.push({sign:SG[k-1],pos:{x:dq.x,z:dq.z},s:s+w/2,side});}
-      if(side!==cside&&chance(.55)){const hq=P(s+w/2,side*7.2);const rail=meshOf([{g:new THREE.BoxGeometry(3,.1,.1),m:MT(0,1,0),c:0x6a5a44},{g:new THREE.BoxGeometry(.1,1,.1),m:MT(1.4,.5,0),c:0x6a5a44},{g:new THREE.BoxGeometry(.1,1,.1),m:MT(-1.4,.5,0),c:0x6a5a44}]);
+      if(side!==cside&&G.cfg.arch==='jp'&&chance(.5)){const hq=P(s+w/2,side*6.4),rk=parkedRickshaw();rk.position.set(hq.x,hq.y,hq.z);rk.rotation.y=faceRoad(s+w/2,side*6.4)+Math.PI/2+rand(-.3,.3);scene.add(rk);}
+      else if(side!==cside&&G.cfg.arch!=='jp'&&chance(.55)){const hq=P(s+w/2,side*7.2);const rail=meshOf([{g:new THREE.BoxGeometry(3,.1,.1),m:MT(0,1,0),c:0x6a5a44},{g:new THREE.BoxGeometry(.1,1,.1),m:MT(1.4,.5,0),c:0x6a5a44},{g:new THREE.BoxGeometry(.1,1,.1),m:MT(-1.4,.5,0),c:0x6a5a44}]);
         rail.position.set(hq.x,hq.y,hq.z);rail.rotation.y=faceRoad(s+w/2,side*7.2)+Math.PI/2;scene.add(rail);const h=makeHorse(null,true);const hp=P(s+w/2,side*6.0);h.g.position.set(hp.x,hp.y,hp.z);h.g.rotation.y=faceRoad(s+w/2,side*6)+Math.PI;scene.add(h.g);G.horses.push({h,speed:0});}
       for(let i=0;i<2;i++)if(chance(.65)){const pl=side*rand(F-2,F-.6),ps=s+rand(1,w-1);const q2=worldAt(ps,pl);const fem=chance(.45);
         const p=addPerson(scene,fem?{kind:'woman',skirt:pick(CL.dress),coat:pick(CL.dress),hat:style==='west'?'bonnet':'bighat',hatCol:pick(CL.calico)}:{coat:pick(CL.dark),pants:pick(CL.dark),hat:style==='west'?pick(['stetson','bowler']):pick(['bowler','boater','cap']),vest:chance(.3)?pick(CL.dark):null},q2.x,q2.z,faceRoad(ps,pl),pick(['idle','idle','lean']));p.waver=chance(.5);}
@@ -3887,7 +3888,7 @@ function farmsteadD(o,region){const g=new THREE.Group();const east=['hudson','mo
   g.add(meshOf(P));const cl=[];cl.push(2,2.1,9,8,2.1,9);const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(cl,3));g.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x8a8070})));
   for(let i=0;i<4;i++){const sh=new THREE.Mesh(new THREE.PlaneGeometry(.7,.9),new THREE.MeshStandardMaterial({color:pick([0xf0ece0,0xc8a8a0,0x8a9ab8,0xe8dcc0]),side:THREE.DoubleSide,roughness:.9}));sh.position.set(2.8+i*1.4,1.62,9);g.add(sh);}
   if(chance(.7)){const hs=haystack();hs.position.set(12,0,9);g.add(hs);}
-  if(chance(.7)){const w=makeWagon(pick(['farm','hay']));w.g.position.set(10,0,4);w.g.rotation.y=rand(-1,1);w.driver.g.visible=false;w.horses.forEach(hh=>hh.g.visible=false);g.add(w.g);}
+  if(G.cfg.arch!=='jp'&&chance(.7)){const w=makeWagon(pick(['farm','hay']));w.g.position.set(10,0,4);w.g.rotation.y=rand(-1,1);w.driver.g.visible=false;w.horses.forEach(hh=>hh.g.visible=false);g.add(w.g);}
   g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});g.position.set(o.x,o.y-.15,o.z);g.rotation.y=o.ry;return g;}
 /* ---- update ---- */
 function updateLife(dt){
@@ -4653,7 +4654,7 @@ function updateWildlife(dt){if(!G.wild)return;const c=G.c,t=c.t;const fx=G.foot?
     if(W.k==='ante'){const J=W.a.J;const run=clamp(v/8,0,1);J.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*14+(i<2?0:Math.PI)+(i%2)*.5)*.9*run);q.y=gh+Math.abs(Math.sin(t*14))*.12*run;
       W.graze-=dt;if(W.graze<0)W.graze=rand(3,8);J.neck.rotation.x=run>.1?-.2:(W.graze<2?1.1:0);}
     else{W.hop+=dt*(v>.5?9:2);q.y=gh+Math.abs(Math.sin(W.hop))*(v>.5?.25:.04);}}}
-function parkCars(){const C=G.cfg;if(!C.town||!G.shops||!['east'].includes(C.vstyle))return;const keys=Object.keys(CARS).filter(k=>!CARS[k].race&&!(isRace()&&k==='T'));
+function parkCars(){const C=G.cfg;if(!C.town||!G.shops||!['east'].includes(C.vstyle)||C.arch)return;const keys=Object.keys(CARS).filter(k=>!CARS[k].race&&!(isRace()&&k==='T'));
   for(let i=0;i<2;i++){const sh=G.shops[(2+i*3)%G.shops.length];const s=sh.s+rand(-3,3),lat=sh.side*7.2,q=worldAt(s,lat);const car=buildCar(CARS[pick(keys)]);
     car.position.set(q.x,groundAt(q.x,q.z,Math.round(s)).h,q.z);car.rotation.y=q.a+(chance(.5)?0:Math.PI);(car.userData.driverParts||[]).forEach(m=>m.visible=false);G.scene.add(car);colBox(q.x,q.z,q.a,1.0,2.2,'car');}}
 function streetProps(C,scene,style,P,s,w,side){const fz=side*8.9;
@@ -4661,7 +4662,7 @@ function streetProps(C,scene,style,P,s,w,side){const fz=side*8.9;
     b.position.set(q.x,q.y,q.z);b.rotation.y=ry;scene.add(b);const cs=Math.cos(ry),sn=Math.sin(ry);for(const off of chance(.35)?[-.4,.4]:[rand(-.4,.4)]){const p=addPerson(scene,{coat:pick(CL.dark),hat:pick(['stetson','bowler','straw']),beard:chance(.4)},q.x+cs*off,q.z-sn*off,ry,'sit');p.g.position.y-=.45;p.g.position.x+=sn*.05;p.g.position.z+=cs*.05;}}
   if(chance(.45)){const k=Math.floor(rand(1,4));for(let i=0;i<k;i++){const q=P(s+rand(.6,w-.6),side*rand(8.7,9.4));const b=meshOf([{g:new THREE.CylinderGeometry(.3,.27,.85,12),m:MT(0,.43,0),c:0x7a5434,j:.08},{g:new THREE.TorusGeometry(.3,.015,4,14),m:MR(0,.2,0,Math.PI/2,0,0),c:0x3a3632},{g:new THREE.TorusGeometry(.3,.015,4,14),m:MR(0,.66,0,Math.PI/2,0,0),c:0x3a3632}]);b.position.set(q.x,q.y,q.z);scene.add(b);G.solidCircles.push({x:q.x,z:q.z,r:.32,k:'barrel'});}}
   if(chance(.3)){const q=P(s+rand(1,w-1),side*rand(8.6,9.2));const b=meshOf([{g:new THREE.BoxGeometry(.7,.55,.6),m:MT(0,.28,0),c:0x9a7a52,j:.1},{g:new THREE.BoxGeometry(.6,.45,.5),m:MR(.1,.78,0,0,.4,0),c:0x8a6a44,j:.1}]);b.position.set(q.x,q.y,q.z);b.rotation.y=rand(0,3);scene.add(b);}
-  if(style!=='west'&&chance(.45)){const q=P(s+w/2,side*9.6);const awn=canvasTex('awn'+side+style,64,32,(x,W,H)=>{const cs=pick([['#7a2a22','#e8dcc0'],['#2a4a3a','#e0d8c0'],['#3a3a5a','#e8e0cc']]);for(let i=0;i<8;i++){x.fillStyle=cs[i%2];x.fillRect(i*W/8,0,W/8,H);}});
+  if(style!=='west'&&!['jp','cn','ru'].includes(C.arch)&&chance(.45)){const q=P(s+w/2,side*9.6);const awn=canvasTex('awn'+side+style,64,32,(x,W,H)=>{const cs=pick([['#7a2a22','#e8dcc0'],['#2a4a3a','#e0d8c0'],['#3a3a5a','#e8e0cc']]);for(let i=0;i<8;i++){x.fillStyle=cs[i%2];x.fillRect(i*W/8,0,W/8,H);}});
     const m=new THREE.Mesh(new THREE.BoxGeometry(w*.8,.05,1.8),new THREE.MeshStandardMaterial({map:awn,roughness:.9}));m.position.set(q.x,q.y+2.9,q.z);m.rotation.set(0,faceRoad(s+w/2,side*9.6),0);m.rotateX(.28);m.castShadow=true;scene.add(m);}
   if(style==='east'&&Math.floor(s/26)!==Math.floor((s+w)/26)){const q=P(s+w/2,side*7.4);const lamp=meshOf([{g:new THREE.CylinderGeometry(.06,.09,3.4,8),m:MT(0,1.7,0),c:0x2a2a28},{g:new THREE.CylinderGeometry(.14,.14,.12,8),m:MT(0,.06,0),c:0x2a2a28},{g:new THREE.CylinderGeometry(.2,.14,.42,6),m:MT(0,3.6,0),c:0xe8e0b8,j:.02},{g:new THREE.ConeGeometry(.26,.22,6),m:MT(0,3.92,0),c:0x2a2a28}]);lamp.position.set(q.x,q.y,q.z);scene.add(lamp);G.solidCircles.push({x:q.x,z:q.z,r:.15,k:'post'});}
   if(style==='west'&&chance(.25)){const q=P(s+w/2,side*6.6);const tr=meshOf([{g:new THREE.BoxGeometry(1.8,.5,.6),m:MT(0,.3,0),c:0x6a5a44,j:.06},{g:new THREE.BoxGeometry(1.7,.04,.5),m:MT(0,.5,0),c:0x4a6070}]);tr.position.set(q.x,q.y,q.z);tr.rotation.y=faceRoad(s+w/2,side*6.6)+Math.PI/2;scene.add(tr);}}
@@ -4936,8 +4937,8 @@ function setupFx3(){const C=G.cfg,sc=G.scene,F=G.fx,B=G.bounds;F.pds=[];F.tracks
       F.wash=[];for(let i=0;i<5;i++){const cl=new THREE.Mesh(new THREE.PlaneGeometry(.6,rand(.7,1.1)),new THREE.MeshStandardMaterial({color:pick([0xf2f0e8,0xe8e4d8,0x7a8aa8,0xc8a8a0,0xf0ece0]),side:THREE.DoubleSide,roughness:.9}));cl.geometry.translate(0,-.45,0);cl.position.set(-2+i*1,1.8,0);g.add(cl);F.wash.push(cl);}
       addPerson(sc,{kind:'woman',skirt:pick(CL.dress),coat:pick(CL.dress),apron:true,hat:'bonnet'},q.x+ca*.0-sa*1.2,q.z-sa*.0-ca*1.2,a,'laundry');}
     for(let k=0;k<2;k++){const ks=rand(60,C.L-60),kl=(chance(.5)?1:-1)*rand(6.2,7.5),q=P(ks,kl);const p=addPerson(sc,{kind:chance(.5)?'boy':'girl',hat:'none',knick:true},q.x,q.z,faceRoad(ks,kl),'idle');p.kidWave=true;}
-    for(let k=0;k<4;k++){const q=P(rand(80,C.L-80),(chance(.5)?1:-1)*rand(25,70));const h=makeHorse(null,false);h.grazes=true;h.g.position.set(q.x,q.y,q.z);h.g.rotation.y=rand(0,6.3);sc.add(h.g);G.critters.push({k:'horse',h});}
-    if(['E','M'].includes(C.reg))for(let k=0;k<3;k++){const q=P(rand(80,C.L-80),(chance(.5)?1:-1)*rand(24,40));const pg=makePig();pg.g.position.set(q.x,q.y,q.z);pg.g.rotation.y=rand(0,6.3);sc.add(pg.g);G.critters.push({k:'hen',g:pg.g,ph:rand(0,6)});}
+    for(let k=0;k<(C.arch==='jp'?0:4);k++){const q=P(rand(80,C.L-80),(chance(.5)?1:-1)*rand(25,70));const h=makeHorse(null,false);h.grazes=true;h.g.position.set(q.x,q.y,q.z);h.g.rotation.y=rand(0,6.3);sc.add(h.g);G.critters.push({k:'horse',h});}
+    if(['E','M'].includes(C.reg)&&C.arch!=='jp')for(let k=0;k<3;k++){const q=P(rand(80,C.L-80),(chance(.5)?1:-1)*rand(24,40));const pg=makePig();pg.g.position.set(q.x,q.y,q.z);pg.g.rotation.y=rand(0,6.3);sc.add(pg.g);G.critters.push({k:'hen',g:pg.g,ph:rand(0,6)});}
     for(let k=0;k<2;k++)F.smoke3.push(P(rand(40,C.L-40),(chance(.5)?1:-1)*rand(90,160)));}
   if(['laramie','reddesert','wasatch','basin','highplains'].includes(C.region)&&!C.town&&chance(.6)){const c0=P(rand(120,C.L-120),(chance(.5)?1:-1)*rand(50,110));for(let i=0;i<22;i++){const sh=makeSheep(),x=c0.x+rand(-9,9),z=c0.z+rand(-7,7);sh.g.position.set(x,groundAt(x,z,null).h,z);sh.g.rotation.y=rand(0,6.3);sc.add(sh.g);}
     addPerson(sc,{coat:pick(CL.work),hat:'stetson',beard:true},c0.x+11,c0.z,-1.5,'idle');const d=makeDog();d.g.position.set(c0.x+9,groundAt(c0.x+9,c0.z,null).h,c0.z+3);sc.add(d.g);}
@@ -5027,7 +5028,7 @@ function extraWorld(opt){const C=G.cfg,sc=G.scene;if(G.opt.lesson)return;G.smoke
       if(fem&&chance(.5))p.J.elbowL.add(meshOf([{g:new THREE.CylinderGeometry(.13,.1,.16,10,1,true),m:MT(0,-.3,.06),c:0xb08a50},{g:new THREE.TorusGeometry(.1,.008,4,10,Math.PI),m:MT(0,-.2,.06),c:0x8a6a3a}]));
       else if(!fem&&chance(.3))p.J.torso.add(meshOf([{g:new THREE.SphereGeometry(.2,10,8),m:MT(.16,.66,-.06,1.4,.8,.9),c:0xd8ccae}]));
       p.road={s,lat:side*8.9,v:(chance(.5)?1:-1)*rand(.8,1.3)};p.g.rotation.y=q.a+(p.road.v<0?Math.PI:0);G.peds.push(p);}
-    for(let k=0;k<2;k++){const sh=G.shops[(4+k*2)%G.shops.length];if(!sh)break;const kind=pick(['farm','hay','buggy']);const w=makeWagon(kind);const q=worldAt(sh.s+rand(-3,3),sh.side*6.2);w.g.position.set(q.x,groundAt(q.x,q.z,null).h,q.z);w.g.rotation.y=q.a+(chance(.5)?0:Math.PI);if(w.driver)w.driver.g.visible=false;sc.add(w.g);w.horses.forEach(h=>{h.grazes=false;});G.critters.push({k:'team',w});colBox(q.x,q.z,q.a,1.1,3.2,'wagon');}
+    for(let k=0;k<2;k++){const sh=G.shops[(4+k*2)%G.shops.length];if(!sh)break;if(C.arch==='jp'){const q=worldAt(sh.s+rand(-3,3),sh.side*6.2),rk=parkedRickshaw();rk.position.set(q.x,groundAt(q.x,q.z,null).h,q.z);rk.rotation.y=q.a+(chance(.5)?0:Math.PI);sc.add(rk);continue;}const kind=pick(['farm','hay','buggy']);const w=makeWagon(kind);const q=worldAt(sh.s+rand(-3,3),sh.side*6.2);w.g.position.set(q.x,groundAt(q.x,q.z,null).h,q.z);w.g.rotation.y=q.a+(chance(.5)?0:Math.PI);if(w.driver)w.driver.g.visible=false;sc.add(w.g);w.horses.forEach(h=>{h.grazes=false;});G.critters.push({k:'team',w});colBox(q.x,q.z,q.a,1.1,3.2,'wagon');}
     if(chance(.7)){const d=makeDog(),q=worldAt(rand(v0,v1),(chance(.5)?1:-1)*8.4);d.g.position.set(q.x,groundAt(q.x,q.z,null).h,q.z);d.g.rotation.y=rand(0,6.3);sc.add(d.g);}
     if(true)for(let k=0;k<(C.vstyle!=='east'?5:0);k++){const ch=makeChicken(),q=worldAt(v0+rand(0,40)+k,-6.5+rand(-1,1));ch.g.position.set(q.x,groundAt(q.x,q.z,null).h,q.z);ch.g.rotation.y=rand(0,6.3);sc.add(ch.g);G.critters.push({k:'hen',g:ch.g,ph:rand(0,6)});}}
   setupFx();}
@@ -6615,6 +6616,354 @@ function seasonal(t){try{if(!t||!isRace()||!S||!S.node||!N[S.node])return t;if(w
 {const _rj=raceJournal;raceJournal=function(){if(ov())return;return _rj();};}
 {const _ng=newGame;newGame=function(opt){if(S)S.leg='us';FIN='sfo';return _ng(opt);};}
 
+/* RACE3 BEGIN */
+/* ======== ABROAD, PART TWO: local interiors, street details and speech ======== */
+function tatamiTex(){return canvasTex('tatami',128,256,(x,w,h)=>{x.fillStyle='#b8b878';x.fillRect(0,0,w,h);for(let y=0;y<h;y+=3){x.fillStyle=y%6?'rgba(90,90,40,.18)':'rgba(255,255,220,.12)';x.fillRect(0,y,w,1);}
+  x.fillStyle='#1e2018';x.fillRect(0,0,8,h);x.fillRect(w-8,0,8,h);x.fillStyle='rgba(200,200,170,.35)';x.fillRect(2,0,1,h);x.fillRect(w-3,0,1,h);});}
+function shojiTex(){return canvasTex('shoji',128,256,(x,w,h)=>{x.fillStyle='#f4efe2';x.fillRect(0,0,w,h);x.fillStyle='#7a5a3a';for(let i=0;i<=4;i++)x.fillRect(i*w/4-2,0,4,h);for(let j=0;j<=8;j++)x.fillRect(0,j*h/8-2,w,4);x.fillRect(0,0,w,8);x.fillRect(0,h-10,w,10);});}
+function fusumaTex(){return canvasTex('fusuma',256,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#d8c89a');g.addColorStop(1,'#c8b480');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.strokeStyle='rgba(40,60,40,.55)';x.lineWidth=6;x.beginPath();x.moveTo(30,h*.75);x.bezierCurveTo(80,h*.55,140,h*.7,220,h*.45);x.stroke();x.fillStyle='rgba(40,70,40,.5)';for(let i=0;i<6;i++){x.beginPath();x.ellipse(60+i*30,h*.5-i*8,22,9,-.2,0,6.3);x.fill();}
+  x.strokeStyle='rgba(60,80,120,.35)';x.lineWidth=2;for(let i=0;i<5;i++){x.beginPath();x.arc(40+i*45,h*.92,18,Math.PI,0);x.stroke();}x.fillStyle='#3a2a1a';x.fillRect(0,0,6,h);x.fillRect(w-6,0,6,h);x.fillRect(0,0,w,6);x.fillRect(0,h-6,w,6);
+  x.fillStyle='#2a2018';x.beginPath();x.arc(w-26,h/2,7,0,6.3);x.fill();});}
+function scrollTex(){return canvasTex('kakejiku',64,192,(x,w,h)=>{x.fillStyle='#e8e0cc';x.fillRect(0,0,w,h);x.fillStyle='#5a3a2a';x.fillRect(0,0,w,14);x.fillRect(0,h-14,w,14);x.strokeStyle='rgba(30,30,30,.7)';x.lineWidth=2;
+  x.beginPath();x.moveTo(8,120);x.lineTo(22,80);x.lineTo(34,104);x.lineTo(48,70);x.lineTo(58,120);x.stroke();x.fillStyle='rgba(30,30,30,.6)';x.beginPath();x.arc(46,40,6,0,6.3);x.fill();x.fillStyle='#a02a1e';x.fillRect(48,150,8,8);});}
+function inkSignTex(t){return canvasTex('ink'+t,256,96,(x,w,h)=>{x.fillStyle='#e8dcc0';x.fillRect(0,0,w,h);x.fillStyle='#1a1410';x.font='bold 56px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+2);});}
+function buildRoomJP(kind){const [W,D,H]=RDIM[kind],g=new THREE.Group(),P=[];g.userData={kind,W,D,H,anim:[],people:[]};
+  const box=(w,h,d,x,y,z,c,ry,j)=>P.push({g:new THREE.BoxGeometry(w,h,d),m:MT(x,y,z,1,1,1,ry||0),c,j:j==null?.05:j}),cyl=(rt,rb,h,x,y,z,c,seg)=>P.push({g:new THREE.CylinderGeometry(rt,rb,h,seg||12),m:MT(x,y,z),c,j:.04});
+  const add=(geo,mat,x,y,z,ry,rx)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,0);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+  const person=(o,x,y,z,ry,st,look)=>{const p=makePerson(ARCHDRESS.jp(Object.assign({kind:'man'},o)));p.g.position.set(x,y,z);p.g.rotation.y=ry;p.state=st||'idle';p.lookCam=look;animPerson(p,0);g.add(p.g);g.userData.people.push(p);return p;};
+  const wood=0x4a3424,dark=0x2e2018,rough=kind==='smithy'||kind==='garage',raised=kind==='store'||kind==='hotel',ry0=raised?.42:0,zs=raised?.4:D;
+  // floors: packed earth at the door, a raised floor of boards and mats behind
+  add(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({color:rough?0x5a4e40:0x7a6a54,map:detailTex(),roughness:1}),0,0,0,0,-Math.PI/2);
+  if(raised){box(W,ry0,D/2+zs,0,ry0/2,(zs-D/2)/2,0x5a4030,0,.04);const tt=tatamiTex(),tm=new THREE.MeshStandardMaterial({map:tt,roughness:.9});for(let i=0;i<Math.floor(W/.9);i++)for(let k=0;k<2;k++)add(new THREE.PlaneGeometry(.9,1.8),tm,-W/2+.45+i*.9,ry0+.005,-D/2+.95+k*1.82,0,-Math.PI/2);
+    box(W,.08,.14,0,ry0+.02,zs-.04,0x3a2818);box(W,.2,.4,0,.1,zs+.25,0x8a8070,0,.15);}
+  else{const ft=floorTex2(rough);ft.repeat.set(W/4,D/4);ft.wrapS=ft.wrapT=THREE.RepeatWrapping;if(!rough)add(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:ft,roughness:.8}),0,.004,0,0,-Math.PI/2);}
+  // walls: plaster between dark posts, shoji screens on the light side, sliding painted doors at the back
+  const pl=new THREE.MeshStandardMaterial({color:0xe6dfcc,map:plasterTex(),roughness:.95}),sh=new THREE.MeshStandardMaterial({map:shojiTex(),emissive:0x8a826e,emissiveIntensity:.35,roughness:.9}),fu=new THREE.MeshStandardMaterial({map:fusumaTex(),roughness:.9});
+  add(new THREE.PlaneGeometry(W,H),pl,0,H/2,-D/2,0);add(new THREE.PlaneGeometry(D,H),pl,-W/2,H/2,0,Math.PI/2);add(new THREE.PlaneGeometry(W,H),pl,0,H/2,D/2,Math.PI);
+  add(new THREE.PlaneGeometry(D,H),new THREE.MeshStandardMaterial({color:0x6a5040,roughness:.9}),W/2+.02,H/2,0,-Math.PI/2).castShadow=kind==='smithy';
+  if(kind!=='smithy')for(let i=0;i<Math.floor(D/1)-1;i++)add(new THREE.PlaneGeometry(.95,1.9),sh,W/2-.01,ry0+.98,-D/2+.6+i*1,-Math.PI/2).castShadow=false;
+  if(kind==='hotel'||kind==='store')for(let i=0;i<4;i++)add(new THREE.PlaneGeometry(.9,1.75),fu,-1.35+i*.9,ry0+.9,-D/2+.02,0);
+  for(let x=-W/2;x<=W/2+.01;x+=W/Math.round(W/1.8))box(.14,H,.14,x,H/2,-D/2+.07,wood);for(let z=-D/2;z<=D/2+.01;z+=D/Math.round(D/1.8)){box(.14,H,.14,-W/2+.07,H/2,z,wood);box(.14,H,.14,W/2-.07,H/2,z,wood);}
+  for(const y of [ry0+1.9,H-.12]){box(W,.12,.08,0,y,-D/2+.06,wood);box(.08,.12,D,-W/2+.06,y,0,wood);box(.08,.12,D,W/2-.06,y,0,wood);}
+  add(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({color:0x5a4030,map:woodTex(),roughness:1}),0,H,0,0,Math.PI/2);for(let i=-W/2+.6;i<W/2;i+=1.2)box(.14,.16,D,i,H-.1,0,dark);
+  // the door: a short indigo curtain hanging over the entrance behind the viewer
+  box(1.5,.7,.03,0,2.0,D/2-.05,0x1e2a4a);box(.03,.7,.035,0,2.0,D/2-.07,0xe8e2d4);
+  // light: day through the paper screens, paper lanterns inside
+  const sun=new THREE.SpotLight(0xfff4e0,1.0,30,.7,.7,1);sun.position.set(W/2+5,5,0);const tg=new THREE.Object3D();tg.position.set(-W*.1,0,0);g.add(tg);sun.target=tg;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0015;g.add(sun);
+  const amb=new THREE.HemisphereLight(0xfff4e4,0x4a3a2a,.45);g.add(amb);g.userData.lights=[sun,amb];
+  const andon=(x,y,z)=>{box(.36,.04,.36,x,y,z,dark);add(new THREE.BoxGeometry(.3,.5,.3),new THREE.MeshStandardMaterial({color:0xfff0d0,emissive:0xffc070,emissiveIntensity:.8,roughness:.9}),x,y+.29,z);box(.04,.6,.04,x-.15,y+.3,z-.15,dark);box(.04,.6,.04,x+.15,y+.3,z+.15,dark);
+    const lp=new THREE.PointLight(0xffc070,.7,7,1.8);lp.position.set(x,y+.4,z);g.add(lp);g.userData.anim.push({k:'lamp',pl:lp,base:.7,ph:rand(0,6)});};
+  const chochin=(x,y,z,txt)=>{const m=add(new THREE.SphereGeometry(.24,14,10),new THREE.MeshStandardMaterial({color:0xf2e2c0,emissive:0xff9a40,emissiveIntensity:.55,roughness:.9}),x,y,z);m.scale.set(1,1.35,1);box(.2,.06,.2,x,y+.34,z,dark);box(.2,.06,.2,x,y-.34,z,dark);
+    const lp=new THREE.PointLight(0xffa850,.6,6,1.8);lp.position.set(x,y,z);g.add(lp);g.userData.anim.push({k:'lamp',pl:lp,base:.6,ph:rand(0,6)});};
+  if(kind==='store'){
+    for(let i=0;i<3;i++){box(.6,.04,D*.45,-W/2+.35,ry0+.5+i*.55,-D*.12,0x5a4030);for(let k=0;k<6;k++)box(.32,.28,.3,-W/2+.35,ry0+.68+i*.55,-D*.12-1.4+k*.55,pick([0xc8a878,0x8a6a4a,0xd8c8a0,0x6a4a3a,0xa83a2a]));}
+    for(let i=0;i<5;i++){const x=W/2-1.2-(i%3)*.7,z=1.6+Math.floor(i/3)*.7;P.push({g:new THREE.CylinderGeometry(.3,.3,.75,12),m:MR(x,.32,z,0,0,Math.PI/2),c:0xc8b06a,j:.12},{g:new THREE.TorusGeometry(.3,.025,4,12),m:MR(x-.2,.32,z,0,Math.PI/2,0),c:0x8a7a4a},{g:new THREE.TorusGeometry(.3,.025,4,12),m:MR(x+.2,.32,z,0,Math.PI/2,0),c:0x8a7a4a});}
+    for(const [x,z] of [[-W/2+1.4,1.2],[-W/2+1.4,2.0]]){cyl(.32,.3,.7,x,.35,z,0xd8c890);box(.3,.25,.02,x,.42,z+.32,0xb83a2a);}
+    for(let i=0;i<4;i++)cyl(.14,.18,.42,-W/2+2.5+i*.38,.21,2.6,pick([0x6a5a4a,0x8a6a4a,0x3a4a5a]));
+    box(1.6,.35,.6,.6,ry0+.18,-1.0,0x3a2818);box(1.7,.05,.7,.6,ry0+.37,-1.0,0x5a4030);for(let i=0;i<7;i++)box(.05,.4,.03,-.15+i*.25,ry0+.6,-1.32,0x3a2818);box(1.6,.04,.04,.6,ry0+.8,-1.32,0x3a2818);
+    box(.36,.03,.14,.4,ry0+.41,-.95,0x5a3a20);for(let i=0;i<9;i++)cyl(.012,.012,.12,.25+i*.04,ry0+.43,-.95,0x2a1a10,5);
+    person({coat:0x2a3448,pants:0x2a3448,hat:'none',must:true},.9,ry0-.42,-1.55,0,'sit',true);
+    person({kind:'woman'},-2.2,0,.5,Math.PI*.35,'idle',false);
+    const sb=add(new THREE.PlaneGeometry(1.6,.6),new THREE.MeshStandardMaterial({map:inkSignTex('萬屋'),roughness:.8}),0,H-.55,-D/2+.04,0);sb.castShadow=false;
+    chochin(-1.4,H-.7,0);andon(2.4,ry0,-2.6);}
+  if(kind==='hotel'){
+    box(1.1,.32,.8,-.6,ry0+.16,-1.7,0x4a2e1c);box(1.2,.05,.9,-.6,ry0+.34,-1.7,0x6a4024);cyl(.08,.07,.11,-.75,ry0+.42,-1.75,0xd8d0c0);cyl(.06,.05,.07,-.5,ry0+.4,-1.6,0xe8e0d0);cyl(.06,.05,.07,-.4,ry0+.4,-1.85,0xe8e0d0);
+    for(const [x,z] of [[-.6,-1.05],[-.6,-2.35],[.15,-1.7]])box(.62,.07,.62,x,ry0+.04,z,0x8a2a2a,0,.1);
+    box(1.6,.12,.7,W/2-1.4,ry0+.06,-D/2+.4,0x3a2818);const sc=add(new THREE.PlaneGeometry(.45,1.35),new THREE.MeshStandardMaterial({map:scrollTex(),roughness:.85}),W/2-1.4,ry0+1.15,-D/2+.06,0);sc.castShadow=false;
+    cyl(.1,.07,.24,W/2-1.2,ry0+.24,-D/2+.45,0x3a5a6a);for(let i=0;i<3;i++)P.push({g:new THREE.CylinderGeometry(.008,.008,.5,4),m:MR(W/2-1.2+(i-1)*.05,ry0+.6,-D/2+.45,0,0,(i-1)*.3),c:0x4a6a2a},{g:new THREE.SphereGeometry(.05,8,6),m:MT(W/2-1.2+(i-1)*.14,ry0+.85,-D/2+.45),c:pick([0xe8a0b0,0xf0e0e8,0xd84a5a])});
+    person({kind:'woman'},.3,ry0-.42,zs-.5,Math.PI,'sit',true);person({kind:'woman',skirt:0x6a4a5a,coat:0x6a4a5a},-1.9,ry0,-.6,Math.PI*.6,'idle',false);
+    box(.4,.03,.28,-1.6,ry0+1.0,-.4,0x5a3a20);andon(-W/2+.6,ry0,-1.2);andon(W/2-.7,ry0,-.6);chochin(.8,H-.6,1.6);}
+  if(kind==='depot'){
+    box(W,1.05,.1,0,.52,-1.2,0x4a2e1a);box(W,.06,.55,0,1.08,-1.2,0x6a4024);for(let i=0;i<16;i++)box(.025,.95,.025,-1.9+i*.25,1.6,-1.2,0x3a2414);box(4,.06,.06,0,2.1,-1.2,0x3a2414);
+    for(let r=0;r<4;r++)for(let c=0;c<6;c++)box(.32,.24,.25,-W/2+.6+c*.36,1.3+r*.28,-D/2+.18,0x6a4a2e);
+    const brass=new THREE.MeshStandardMaterial({color:0xc9a04c,metalness:.85,roughness:.35});add(new THREE.BoxGeometry(.18,.03,.1),brass,.6,1.13,-1.35);add(new THREE.BoxGeometry(.12,.08,.08),brass,.9,1.15,-1.3);g.userData.tele=true;
+    for(const x of [-W/2+.6,-W/2+2.2]){box(.45,.07,3,x,.46,.9,0x6a4a2e);box(.06,.5,3,x-.22,.72,.9,0x6a4a2e);}
+    const sb=add(new THREE.PlaneGeometry(2,.62),new THREE.MeshStandardMaterial({map:inkSignTex('郵便電信局'),roughness:.8}),0,H-.5,-D/2+.04,0);sb.castShadow=false;
+    add(new THREE.PlaneGeometry(.6,.85),new THREE.MeshStandardMaterial({map:posterTex('jpnotice',[['電報','46'],['料金','40'],['十錢','40']],'#f0e6d0','#2a1a10'),roughness:.85}),W/2-.03,1.7,1.2,-Math.PI/2);
+    person({coat:0x1e2230,pants:0x1e2230,hat:'cap',hatCol:0x1a1a22,must:true,keep:true},.2,0,-2.3,0,'idle',true);person({},-W/2+.6,0,.9,Math.PI/2,'sit',false);
+    chochin(1.6,H-.6,.6);}
+  if(kind==='smithy'){
+    box(1.6,.32,1.2,-2.6,.16,-2.6,0x5a4a3c,0,.15);const coal=add(new THREE.BoxGeometry(1.0,.06,.6),new THREE.MeshBasicMaterial({color:0xff6a20}),-2.6,.34,-2.6);const fl=new THREE.PointLight(0xff7a30,1.6,8,1.6);fl.position.set(-2.6,.9,-2.2);g.add(fl);g.userData.anim.push({k:'fire',pl:fl,m:coal,base:1.6,ph:1});
+    box(.6,.55,1.3,-3.6,.28,-2.6,0x5a3a24,0,.1);box(.05,.05,.7,-3.6,.45,-1.75,0x3a2414);
+    cyl(.3,.34,.5,-.4,.25,-1.4,0x4a3424);box(.55,.14,.24,-.4,.57,-1.4,0x26241f);g.userData.anvil=true;
+    box(.7,.4,.7,1.4,.2,-2.6,0x5a4a3a);add(new THREE.CylinderGeometry(.32,.3,.35,14),new THREE.MeshStandardMaterial({color:0x2a3a3e,roughness:.2,metalness:.2}),1.4,.45,-2.6);
+    for(let i=0;i<7;i++)box(.04,.7,.08,-W/2+.8+i*.35,1.6,-D/2+.1,0x3a3632);for(let i=0;i<4;i++)box(.5,.06,.1,W/2-.6,1.2+i*.3,-1.5+i*.1,0x8a8a88);
+    person({coat:0x3a3a3e,pants:0x3a3a3e,hat:'none',beard:false,must:true},-.95,-.1,-1.4,Math.PI/2,'work',false);person({kind:'boy',coat:0x4a4038},-3.6,-.12,-1.6,Math.PI,'sit',false);}
+  if(kind==='garage'){const bike=(x,z,ry)=>{const b=new THREE.Group(),blk=new THREE.MeshStandardMaterial({color:0x1a1a1c,metalness:.5,roughness:.4});for(const zz of [-.52,.52]){const w=new THREE.Mesh(new THREE.TorusGeometry(.34,.025,5,20),blk);w.position.set(0,.36,zz);w.rotation.y=Math.PI/2;b.add(w);}
+      const bar=(a,b2)=>{const v=new THREE.Vector3().subVectors(b2,a),m=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,v.length(),5),blk);m.position.copy(a).add(b2).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());b.add(m);};
+      const V=(y,z)=>new THREE.Vector3(0,y,z);bar(V(.36,-.52),V(.42,-.05));bar(V(.42,-.05),V(.8,-.15));bar(V(.8,-.15),V(.8,.42));bar(V(.42,-.05),V(.8,.42));bar(V(.36,.52),V(.8,.42));bar(V(.8,.42),V(1.0,.45));bar(V(.8,-.15),V(.86,-.18));
+      const hb=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.5,5),blk);hb.rotation.z=Math.PI/2;hb.position.set(0,1.0,.45);b.add(hb);const sd=new THREE.Mesh(new THREE.BoxGeometry(.1,.04,.22),new THREE.MeshStandardMaterial({color:0x3a2418}));sd.position.set(0,.88,-.18);b.add(sd);
+      b.position.set(x,0,z);b.rotation.y=ry;b.traverse(m=>{if(m.isMesh)m.castShadow=true;});g.add(b);return b;};
+    bike(-W/2+.5,-1.5,0);bike(-W/2+.5,.2,0);bike(1.2,-2.4,Math.PI/2.4);const lb=bike(-.6,-1.4,Math.PI/2);lb.rotation.z=0;
+    box(2.4,.8,.7,W/2-1.6,.4,-D/2+.5,0x5a4030);box(2.5,.05,.8,W/2-1.6,.82,-D/2+.5,0x6a4a2e);for(let i=0;i<6;i++)box(.04,.4,.04,W/2-2.6+i*.4,1.5,-D/2+.15,0x3a3632);
+    for(let i=0;i<5;i++){P.push({g:new THREE.TorusGeometry(.3,.04,5,16),m:MR(-W/2+.15,1.9+i*.0,-2.6+i*.65,0,Math.PI/2,0),c:0x1e1e1e});}
+    cyl(.18,.2,.3,W/2-.7,.15,1.0,0x2a3a3e);box(.5,.3,.4,W/2-2.0,.15,1.2,0x6a4a2e);
+    const sb=add(new THREE.PlaneGeometry(1.6,.6),new THREE.MeshStandardMaterial({map:inkSignTex('自轉車'),roughness:.8}),0,H-.55,-D/2+.04,0);sb.castShadow=false;
+    person({coat:0x2a3448,pants:0x2a3448,hat:'none',must:true},-.95,-.42,-1.4,Math.PI/2,'sit',false);person({kind:'boy',coat:0x3a3a3e},W/2-1.6,0,-.6,Math.PI,'idle',true);chochin(.6,H-.6,.8);}
+  const mesh=meshOf(P);g.add(mesh);g.traverse(m=>{if(m.isMesh){m.castShadow=m.castShadow!==false;m.receiveShadow=true;}});return g;}
+/* rooms elsewhere: dress the people, translate the posters, add the things a Russian, Chinese or European room would have */
+const POSTL={
+  ru:{coffee:[['ЧАЙ','54'],['КЯХТИНСКIЙ','28'],['ЛУЧШIЙ','28']],dry:[['МАНУФАКТУРА','26'],['ТОВАРЫ','40']],gas:[['БЕНЗИНЪ','34'],['МАСЛО','30']],sched:[['ПОЕЗДА','34'],['№ 1   10:40','26'],['№ 3    4:15','26']]},
+  cn:{coffee:[['茶','80'],['上品','40']],dry:[['布匹','60'],['雜貨','50']],gas:[['火油','56']],sched:[['火車','56'],['時刻','40']]},
+  de:{coffee:[['KAFFEE','40'],['FRISCH','30'],['GERÖSTET','26']],dry:[['KURZ-','44'],['WAREN','44']],gas:[['BENZIN','36'],['ÖL','36']],sched:[['FAHRPLAN','28'],['ZUG 3  10.40','24'],['ZUG 5   4.15','24']]},
+  fr:{coffee:[['CAFÉ','46'],['TORRÉFIÉ','28'],['DU JOUR','28']],dry:[['NOUVEAU-','34'],['TÉS','44']],gas:[['ESSENCE','34'],['HUILE','32']],sched:[['HORAIRE','30'],['TRAIN 3  10.40','22'],['TRAIN 5  4.15','22']]}};
+const MONTHS={en:['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'],ru:['ЯНВАРЬ','ФЕВРАЛЬ','МАРТЪ','АПРѢЛЬ','МАЙ','IЮНЬ','IЮЛЬ','АВГУСТЪ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'],
+  de:['JANUAR','FEBRUAR','MÄRZ','APRIL','MAI','JUNI','JULI','AUGUST','SEPTEMBER','OKTOBER','NOVEMBER','DEZEMBER'],fr:['JANVIER','FÉVRIER','MARS','AVRIL','MAI','JUIN','JUILLET','AOÛT','SEPTEMBRE','OCTOBRE','NOVEMBRE','DÉCEMBRE'],cn:['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','臘月']};
+function roomLang(){const C=G.cfg;if(!C||!C.arch)return 'en';return C.arch==='ru'?'ru':C.arch==='cn'?'cn':C.arch==='eu'||C.arch==='paris'?(C.lang||'de'):'en';}
+{const _pt=posterTex;posterTex=function(key,lines,bg,fg,w,h){const lg=roomLang(),yr=(S&&S.year)||1910;
+  if(key.startsWith('cal')){let mo=6;try{mo=curDate().getUTCMonth();}catch(e){}const M=MONTHS[lg]||MONTHS.en;const bank={en:'FARMERS',ru:'КАЗНА',de:'SPARKASSE',fr:'CAISSE',cn:'錢莊'}[lg]||'FARMERS';
+    return _pt(key+yr+lg+mo,[[String(yr),'40'],[M[mo],lg==='cn'?'40':'26'],[' ','10'],[bank,'20'],[lg==='en'?'BANK':' ','20']],bg,fg,w,h);}
+  const T=POSTL[lg];if(T&&T[key])return _pt(key+lg,T[key],bg,fg,w,h);return _pt(key,lines,bg,fg,w,h);};}
+{const _mp=makePerson;makePerson=function(o){if(G.roomArch&&ARCHDRESS[G.roomArch]&&!(o&&o.keep))o=ARCHDRESS[G.roomArch](Object.assign({kind:'man'},o||{}));return _mp(o);};}
+function decorRoom(g,arch,kind){const U=g.userData,W=U.W,D=U.D,H=U.H,P=[];const box=(w,h,d,x,y,z,c,ry)=>P.push({g:new THREE.BoxGeometry(w,h,d),m:MT(x,y,z,1,1,1,ry||0),c,j:.05});
+  const add=(geo,mat,x,y,z,ry)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry||0;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+  if(arch==='ru'){const lt=logTex();g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.rotation.x)<.01&&o.material&&o.material.map&&o.geometry.parameters.height>1.4&&!o.material.isMeshBasicMaterial&&o.geometry.parameters.width>3){const m=new THREE.MeshStandardMaterial({map:lt.clone(),roughness:.95});m.map.needsUpdate=true;m.map.repeat.set(o.geometry.parameters.width/3,1);o.material=m;}});
+    box(.5,.7,.08,-W/2+.35,H-.75,-D/2+.35,0x8a6a2a,Math.PI/4);add(new THREE.PlaneGeometry(.4,.58),new THREE.MeshStandardMaterial({map:canvasTex('icon',64,96,(x,w,h)=>{x.fillStyle='#c8a040';x.fillRect(0,0,w,h);x.fillStyle='#7a2a1e';x.fillRect(8,8,w-16,h-16);x.fillStyle='#e8c070';x.beginPath();x.arc(w/2,30,12,0,6.3);x.fill();x.fillStyle='#d8b8a0';x.beginPath();x.arc(w/2,32,7,0,6.3);x.fill();x.fillStyle='#2a3a6a';x.fillRect(w/2-10,44,20,36);}),roughness:.6,metalness:.2}),-W/2+.39,H-.75,-D/2+.39,Math.PI/4);
+    add(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xff4020}),-W/2+.45,H-1.25,-D/2+.45);
+    if(kind==='store'||kind==='hotel'){const br=new THREE.MeshStandardMaterial({color:0xc08a40,metalness:.8,roughness:.3});const sx=kind==='store'?1.5:-1.4,sz=kind==='store'?-1.7:-1.6,sy=kind==='store'?1.06:.82;
+      if(kind==='hotel'){box(.7,.78,.7,sx,.39,sz,0x5a3a24);}add(new THREE.LatheGeometry([[0,0],[.1,0],[.12,.04],[.14,.2],[.12,.3],[.06,.34],[.05,.42],[0,.44]].map(([r,y])=>new THREE.Vector2(r,y)),14),br,sx,sy,sz);
+      add(new THREE.BoxGeometry(.08,.03,.03),br,sx+.15,sy+.12,sz);}
+    }
+  if(arch==='ru'||(arch==='eu'&&(G.cfg&&G.cfg.lang)!=='fr')){const tc=arch==='ru'?0xece6dc:0x3a5a4a;box(1.4,2.2,1.2,W/2-.8,1.1,-D/2+.7,tc);box(1.5,.12,1.3,W/2-.8,2.25,-D/2+.7,arch==='ru'?0xd8d0c4:0x2e4a3c);box(.5,.4,.06,W/2-.8,.6,-D/2+1.31,0x2a2420);box(.4,1.2,.4,W/2-.8,2.9,-D/2+.6,tc);}
+  if(arch==='ru'||arch==='cn')g.traverse(o=>{if(o.isMesh&&o.material&&o.material.metalness===.25&&o.material.map&&Math.abs(o.rotation.x-Math.PI/2)<.01){const m=new THREE.MeshStandardMaterial({color:arch==='ru'?0x8a6a4a:0x6a5038,map:woodTex(),roughness:1});o.material=m;}});
+  if(arch==='cn')g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.rotation.x)<.01&&o.material&&o.material.map&&o.geometry.parameters.height>1.4&&!o.material.isMeshBasicMaterial&&o.geometry.parameters.width>3)o.material=new THREE.MeshStandardMaterial({color:0xd8ccb0,map:plasterTex(),roughness:.95});});
+  if(arch==='cn'){for(const x of [-1.2,1.2]){const m=add(new THREE.SphereGeometry(.24,12,10),new THREE.MeshStandardMaterial({color:0xc8281e,emissive:0x8a1a10,emissiveIntensity:.6,roughness:.7}),x,H-.7,0);m.scale.set(1,1.3,1);box(.18,.06,.18,x,H-.38,0,0xd8b040);}
+    for(const x of [-W*.3-.75,-W*.3+.75])add(new THREE.PlaneGeometry(.22,1.5),new THREE.MeshStandardMaterial({map:canvasTex('couplet'+x,32,224,(c,w,h)=>{c.fillStyle='#b8221a';c.fillRect(0,0,w,h);c.fillStyle='#e8c040';c.font='bold 22px serif';c.textAlign='center';['福','壽','安','康','吉','祥','如','意'].slice(x<0?0:4,x<0?4:8).forEach((t,i)=>c.fillText(t,w/2,30+i*52));}),roughness:.8}),x,1.4,-D/2+.07,0);
+    add(new THREE.PlaneGeometry(.55,1.3),new THREE.MeshStandardMaterial({map:scrollTex(),roughness:.85}),W*.2,1.9,-D/2+.06,0);}
+  if(arch==='eu'){const de=(G.cfg&&G.cfg.lang)!=='fr';add(new THREE.PlaneGeometry(.5,.62),new THREE.MeshStandardMaterial({map:canvasTex('portrait'+(de?'de':'fr'),64,80,(x,w,h)=>{x.fillStyle='#6a4a2a';x.fillRect(0,0,w,h);x.fillStyle='#2a2a2e';x.fillRect(6,6,w-12,h-12);x.fillStyle='#c8a888';x.beginPath();x.ellipse(w/2,32,11,14,0,0,6.3);x.fill();x.fillStyle=de?'#3a3a4a':'#2a3a6a';x.fillRect(w/2-16,46,32,30);if(de){x.fillStyle='#3a2a1a';x.fillRect(w/2-9,36,18,3);}}),roughness:.7}),W*.25,2.1,-D/2+.04,0);}
+  if(P.length)g.add(meshOf(P));}
+{const _br=buildRoom;buildRoom=function(kind,style){const arch=G.cfg&&G.cfg.arch;
+  if(arch==='jp'&&['store','hotel','depot','smithy','garage'].includes(kind)){try{return buildRoomJP(kind);}catch(e){console.warn(e);}}
+  G.roomArch=arch&&arch!=='paris'?(arch==='jp'?'jp':arch):null;let g;try{g=_br(kind,style);}finally{G.roomArch=null;}
+  if(arch&&arch!=='jp'&&arch!=='paris'){try{decorRoom(g,arch,kind);}catch(e){console.warn(e);}}return g;};}
+
+/* ---- abroad: who you meet, what they say, and what the street does when you pass ---- */
+function parkedRickshaw(){const o=makeRickshaw(),g=o.g;while(g.children.length>4)g.remove(g.children[g.children.length-1]);const pu=o.driver;if(pu){pu.state='sit';animPerson(pu,0);pu.g.position.set(.9,-.35,1.3);pu.g.rotation.y=-Math.PI/2;}
+  return g;}
+const TARCH={jptown:'jp',cntown:'cn',rutown:'ru',eutown:'eu'};
+function townArch(id){return TARCH[townType(id||S.node)]||null;}
+function townLang(id){const n=N[id||S.node];return (n&&LANG(n.region))||'de';}
+Object.assign(CHAR,{
+  okami:{t:'proprietress of the inn',w:'f'},junsa:{t:'village policeman',w:'m'},kocho:{t:'village headman',w:'m'},kisha:{t:'newspaper correspondent',w:'m'},
+  zhanggui:{t:'innkeeper',w:'m'},cer:{t:'station master on the Chinese Eastern Railway',w:'m'},douhang:{t:'soybean merchant',w:'m'},
+  starosta:{t:'village elder',w:'m'},uryadnik:{t:'rural police sergeant',w:'m'},stmaster:{t:'railway station master',w:'m'},hozyaika:{t:'innkeeper',w:'f'},
+  wirt:{t:'innkeeper',w:'m'},gendarm:{t:'gendarme',w:'m'},club:{t:'member of the automobile club',w:'m'},redakteur:{t:'newspaper editor',w:'m'}});
+TT.jptown.chars=['okami','junsa','kocho','kisha'];TT.cntown.chars=['zhanggui','cer','douhang'];TT.rutown.chars=['starosta','uryadnik','stmaster','hozyaika'];TT.eutown.chars=['wirt','gendarm','club','redakteur'];
+TT.jptown.signs=['GENERAL STORE','GARAGE','HOTEL','DEPOT & TELEGRAPH','BLACKSMITH','HOTEL'];TT.jptown.sp='Bicycle shop';
+TT.cntown.signs=['GENERAL STORE','RAILWAY SHOPS','HOTEL','DEPOT & TELEGRAPH','BLACKSMITH','GENERAL STORE'];
+TT.rutown.signs=['GENERAL STORE','RAILWAY SHOPS','HOTEL','DEPOT & TELEGRAPH','BLACKSMITH','GENERAL STORE'];
+TT.eutown.signs=['GENERAL STORE','GARAGE','HOTEL','DEPOT & TELEGRAPH','BLACKSMITH','GENERAL STORE'];
+SIGNL.cn['RAILWAY SHOPS']='鐵路工廠';SIGNL.ru['RAILWAY SHOPS']='ДЕПО';SIGNL.cn.GARAGE='車行';
+const NAMES={
+  jp:{m:()=>pick(['Tanaka','Yamamoto','Suzuki','Kato','Ito','Nakamura','Kobayashi','Matsui','Mori','Ishikawa','Okada','Fujita'])+' '+pick(['Genzo','Kichibei','Tokutaro','Hanzo','Seikichi','Matsugoro','Kumajiro','Yasuke']),f:()=>pick(['O-Kiku','O-Haru','O-Tsune','O-Shige','O-Yone','O-Ume'])},
+  cn:{m:()=>pick(['Wang','Li','Zhang','Liu','Chen','Zhao','Sun','Ma','Gao','Yu'])+' '+pick(['Fushun','Dexing','Changgui','Yongfu','Baoshan','Jinlu']),f:()=>pick(['Mrs. Wang','Mrs. Li','Mrs. Zhang'])},
+  ru:{m:()=>pick(['Ivan Petrovich','Fyodor Ilyich','Stepan Kuzmich','Pavel Andreyevich','Nikolai Semyonovich','Grigory Lukich'])+' '+pick(['Sokolov','Kuznetsov','Belov','Morozov','Zaitsev','Orlov','Lebedev','Volkov']),f:()=>pick(['Marfa Ivanovna','Anna Petrovna','Darya Stepanovna','Praskovya Ilyinichna'])},
+  de:{m:()=>'Herr '+pick(['Müller','Schmidt','Schneider','Fischer','Weber','Becker','Wagner','Hoffmann','Krüger','Lehmann']),f:()=>'Frau '+pick(['Müller','Schmidt','Weber','Becker'])},
+  fr:{m:()=>'M. '+pick(['Dupont','Lefèvre','Moreau','Laurent','Girard','Roux','Fournier','Bonnet','Lambert','Mercier']),f:()=>'Mme '+pick(['Dupont','Moreau','Girard','Bonnet'])}};
+function localName(role){const a=townArch();if(!a)return null;const k=a==='eu'?townLang():a;const sx=CHAR[role].w==='f'?'f':'m';return (role==='cer'?NAMES.ru.m:NAMES[k][sx])();}
+const NEWS2={
+  jp:{tip:b=>[`The river bridge before ${b} carries rickshaws, not motor cars. Ford below it where the boatmen point.`,`The road narrows between the rice fields toward ${b}. Keep to the dike and do not try to pass a cart.`,`Men are repairing the highway past the shrine on the way to ${b}. Go round by the temple lane.`],
+    fare:['A schoolmaster going home','A silk buyer with a bundle','A young officer on leave','A pilgrim with a straw hat'],gas:'Benzine is short in town. The chemist sells it by the bottle at half again the usual price.'},
+  cn:{tip:b=>[`The road past ${b} sinks into a bog after rain. Keep to the railway embankment where the guards allow it.`,`Bean carts fill the road to ${b}, a hundred at a time. Pass them on the dry side.`,`A ford a mile below the broken bridge will take a car toward ${b}, the carters say.`],
+    fare:['A Russian railway clerk','A grain broker in a silk jacket','A missionary doctor','A Japanese photographer'],gas:'Benzine is short. The railway stores sell a little at half again the usual price.'},
+  ru:{tip:b=>[`The post road toward ${b} is under water in the low places. The railway guards let motors run along the right of way.`,`The ferry before ${b} runs only by daylight. Arrive early.`,`Corduroy logs on the forest road toward ${b} have rotted through in places. Go slowly over them.`],
+    fare:['A railway engineer going to his post','A merchant\'s son with a trunk','A district schoolteacher','A priest going home'],gas:'Benzine is short. The railway stores sell a little at half again the usual price.'},
+  eu:{tip:b=>[`The chaussée toward ${b} is under repair. A detour runs through the next village.`,`Steep cobbles coming down into ${b}. Use the low gear and the hand brake.`,`Market day in ${b}. Drive in after noon or the square will be full of stalls.`],
+    fare:['A commercial traveler with a sample case','A student going home for the holidays','A retired officer','A country doctor'],gas:'Benzine is short in town. The garage charges half again the usual price until the next delivery.'}};
+{const _ni=newsItem;newsItem=function(k){const a=townArch(),it=_ni(k);if(!a)return it;const T=NEWS2[a],b=S.next?N[S.next].name.split(',')[0]:'';
+  if(k==='tip')it.text=pick(T.tip(b));if(k==='fare')it.name=pick(T.fare);if(k==='shock'){delete it.sale;it.gas=1.5;it.text=T.gas;}
+  if(k==='job'){it.what=pick(['the mail bag','a crate of machine parts','the doctor, who needs a ride']);it.text=`Wanted: someone to carry ${it.what.replace(/, who.*/,'')} to ${b}. Pays ${money(it.pay)} on delivery.`;}
+  if(k==='guide')it.text=a==='jp'?`A local man offers to run ahead as far as ${b} and show the way.`:`A local man offers to ride ahead on horseback as far as ${b} and show the way.`;return it;};}
+{const _mv=makeVisit;makeVisit=function(){const v=_mv();if(!townArch())return v;v.chars.forEach(c=>{c.name=localName(c.role)||c.name;});
+  const deck=[];if(S.next)deck.push('tip','job');if(S.next&&partySize()<4&&!S.pax)deck.push('fare');deck.push('shock');if(S.next&&['P','R','B'].includes(N[S.node].reg))deck.push('guide');
+  v.news=deck.sort(()=>Math.random()-.5).slice(0,2).map(newsItem);return v;};}
+{const _co=charOffer;charOffer=function(c){if(!CHAR[c.role]||!['okami','junsa','kocho','kisha','zhanggui','cer','douhang','starosta','uryadnik','stmaster','hozyaika','wirt','gendarm','club','redakteur'].includes(c.role))return _co(c);
+  const n=N[S.node],v=visit(),key='c'+c.role;if(v.done[key])return {text:`${c.name} has nothing more for you today.`,acts:[]};
+  const done=()=>{v.done[key]=1;save();renderMap();},log=l=>addLog(`${dateStr(curDate())} · ${n.name.split(',')[0]}`,l),nx=S.next?N[S.next].name.split(',')[0]:'the next town',fr=townLang()==='fr';
+  const press=(txt,who)=>{const be=hl('me')&&hl('me').c==='blackeye';const f=(be?1:2)*(has('corr')?2:1)*(S.rep>1.3?.5:1);return {text:txt+(be?' He looks hard at your black eye.':''),acts:[{label:`Give the interview (+${Math.round(f)} fame)`,fn:()=>{S.fame+=Math.round(f);log([`${c.name}, ${who}, interviewed the party and took a photograph by the car.`]);done();}}]};};
+  const police=(fine,amt,txt,ok)=>(S.rep||1)>1.25?{text:txt,acts:[{label:`Pay the fine (${money(amt)})`,fn:()=>{charge(amt,'the '+CHAR[c.role].t);repAdj(-.05);log([`Paid ${c.name} a fine of ${fine} on account of complaints from down the road.`]);done();}}]}:{text:ok,acts:[{label:'Promise to go slow',fn:()=>{repAdj(-.03);done();}}]};
+  switch(c.role){
+  case 'okami':return {text:`"Welcome, welcome. The bath is hot." She bows low and promises a boy with a lantern to show the turning toward ${nx} at dawn.`,acts:[{label:'Take the bath and the guide (rest, road tip)',fn:()=>{S.fatigue=Math.max(0,S.fatigue-6);S.roadTip=S.next;log([`${c.name} of the inn had the bath heated and sent a boy at dawn to show the road.`]);done();}}]};
+  case 'junsa':return police('fifty sen',.25,`He opens his notebook. "A rickshaw man complained. You frightened his fare into the ditch." He writes out a fine of fifty sen.`,`"Names, ages, and where you go next." He copies the passports into his notebook in a careful hand and salutes.`);
+  case 'kocho':return {text:`"The road to ${nx} climbs steeply. I will send young men with ropes to meet you at the foot of the grade."`,acts:[{label:'Accept with thanks',fn:()=>{S.teamFor=S.next;log([`${c.name}, the village headman, promised men with ropes for the climb toward ${nx}.`]);done();}}]};
+  case 'kisha':return press(`"Our readers follow the race every morning. A photograph by the car, please, and a few words about the road from the coast."`,'newspaper correspondent');
+  case 'zhanggui':return {text:`"Hot water, millet and noodles, and a place on the warm kang." He bargains hard and then throws in a sack of bread cakes for the road.`,acts:[{label:`Buy two days' food (${money(+(.12*partySize()*2).toFixed(2))})`,fn:()=>{if(!spend(+(.12*partySize()*2).toFixed(2),'the innkeeper'))return;S.food=(S.food||0)+2*partySize();log([`Bought millet cakes and dried meat from ${c.name} for two days on the road.`]);done();}}]};
+  case 'cer':return {text:`"Follow the telegraph poles along the line. East of ${nx} the road sinks in the low ground. Keep to the embankment and show this pass to the guards." He stamps a paper.`,acts:[{label:'Take the pass and the road tip',fn:()=>{S.roadTip=S.next;log([`The railway station master gave us a pass for the guards and directions toward ${nx}.`]);done();}}]};
+  case 'douhang':return {text:`"Bean carts by the hundred on the road to the railhead this month. Give them room, or the carters will block you all day." He pours tea.`,acts:[{label:'Drink his tea (rest)',fn:()=>{S.fatigue=Math.max(0,S.fatigue-4);repAdj(-.02);done();}}]};
+  case 'starosta':return {text:`"Bread and salt for the travelers." The village elder seats you at his table under the icon corner.`,acts:[{label:'Share his supper',fn:()=>{S.food=(S.food||0)+partySize();S.fatigue=Math.max(0,S.fatigue-4);repAdj(-.03);log([`${c.name}, the village elder, met us with bread and salt and fed the party.`]);done();}}]};
+  case 'uryadnik':return police('two rubles',1.03,`"Complaints from down the post road. A horse bolted and broke a shaft." He writes out a fine of two rubles.`,`"Your papers." He reads each passport slowly, stamps a page, and waves you on.`);
+  case 'stmaster':return {text:`"The depot shop can turn you a bushing tonight, if the shop chief agrees. He will agree for three rubles."`,acts:[{label:`Have the depot shop work on the engine (${money(1.55)})`,fn:()=>{if(!spend(1.55,'the railway depot'))return;S.engine=Math.min(100,S.engine+25);log(['The railway depot shop turned a new bushing overnight (+25 engine).']);done();}}]};
+  case 'hozyaika':return {text:`The samovar is already hissing. "Drink, drink." She knows which bridges are out between here and ${nx}, and tells you.`,acts:[{label:'Take the road tip',fn:()=>{S.roadTip=S.next;log([`${c.name} at the inn told us which bridges are out toward ${nx}.`]);done();}}]};
+  case 'wirt':return {text:fr?`"Messieurs, a room, and dinner at seven." The innkeeper knows the road works between here and ${nx}.`:`"Gentlemen from the great race! Rooms and supper, and the post register for the police." He knows the road works between here and ${nx}.`,acts:[{label:'Take the road tip',fn:()=>{S.roadTip=S.next;log([`${c.name} at the inn warned us of the road works toward ${nx}.`]);done();}}]};
+  case 'gendarm':return police(fr?'five francs':'five marks',fr?.97:1.19,`He holds up a white-gloved hand. "Excessive speed through the village." He writes out a fine of ${fr?'five francs':'five marks'}.`,`"Slowly through the village, please, for the horses." He salutes the car.`);
+  case 'club':return {text:`"The club will send a car to lead you into the city and see the party lodged. The members want to hear about Siberia."`,acts:[{label:'Accept the escort (+2 fame, rest)',fn:()=>{S.fame+=2;S.fatigue=Math.max(0,S.fatigue-5);log([`${c.name} of the automobile club arranged an escort and lodgings.`]);done();}}]};
+  case 'redakteur':return press('"For our readers: a photograph by the car, and your opinion of the Russian roads."','newspaper editor');}
+  return {text:'',acts:[]};};}
+/* the hotel and the special shop abroad */
+const INNTXT={jp:'A maid kneels at the step and takes your boots. Rooms tonight, a hot bath before supper. The doctor lives two doors down the street.',
+  cn:'The innkeeper sweeps a place on the warm kang. Tea, millet and noodles tonight. The railway doctor at the station sees travelers.',
+  ru:'The keeper sets out the samovar. Rooms upstairs, cabbage soup at seven. The district feldsher lives by the church.',
+  de:'The landlord turns the register around and asks for your passports for the police. Rooms tonight, supper at seven. A doctor keeps his practice on the square.',
+  fr:'The patronne turns the police register around. Rooms tonight, dinner at seven. The doctor lives across the square.'};
+const INNTTL={jp:'The inn',cn:'The inn',ru:'The inn',de:'The hotel',fr:'The hotel'};
+{const _sa=shopAct;shopAct=function(sign){const a=townArch();if(a&&/HOTEL|ROOMS|BOARDING/.test(sign)&&sign!==TT[G.cfg.town].signs[1]){const k=a==='eu'?townLang():a;return ()=>{if(['me',...present()].some(r=>hl(r)))doctor();else modal(INNTTL[k],`<p>${INNTXT[k]}</p>`,[{label:'Thank you'}]);};}return _sa(sign);};}
+{const _si=specialItems;specialItems=function(){const tt=townType(S.node),pm=priceMult();
+  const L={jptown:[{label:'Have the bicycle smith patch the tubes and true the wheels',price:1.5,fn:()=>{S.tires=Math.min(100,S.tires+20);}},{label:'Hire men with ropes for the next grade',price:1.5,fn:()=>{S.teamFor=S.next;}}],
+    cntown:[{label:'Railway shop work on the engine',price:2.5,fn:()=>{S.engine=Math.min(100,S.engine+30);}}],
+    rutown:[{label:'Railway shop work on the engine',price:2.5,fn:()=>{S.engine=Math.min(100,S.engine+30);}},{label:'Hire a horse team for the next mud hole',price:2,fn:()=>{S.teamFor=S.next;}}],
+    eutown:[{label:'Have the garage tune the engine',price:3,fn:()=>{S.engine=Math.min(100,S.engine+25);}},{label:'Two new tire casings',price:14,fn:()=>{S.tires=Math.min(100,S.tires+45);}}]}[tt];
+  if(!L)return _si();return L.map(it=>({...it,price:+(it.price*pm).toFixed(2)}));};}
+TT.cntown.sp='Railway shops';TT.rutown.sp='Railway shops';
+/* road remarks: rickshaw men, carters and muzhiks instead of American teamsters */
+const RMK={jp:{shy:['The rickshaw man swerves into the ditch and shouts after you. Slow down in the villages.','The rickshaw tips on one wheel and the passenger clutches her parasol. Ease off near traffic.'],wave:['The rickshaw man bows as you creep past.','A bow from the rickshaw shafts. Courtesy travels ahead of you here.'],crash:'rickshaw'},
+  cn:{shy:['The mules bolt and the carter lashes after them, cursing the machine. Slow down near carts.','The pony cart lurches off the road. Ease off when you pass.'],wave:['The carter grins and raises his whip.','A shout from the cart: the carter wants to see the motor up close.'],crash:'cart'},
+  ru:{shy:['The horse bolts and the muzhik hauls on the reins, cursing the devil machine. Slow down near carts.','The telega horse rears in the shafts. Ease off when you pass.'],wave:['The driver doffs his cap from the telega.','The muzhik crosses himself, then grins as you ease past.'],crash:'telega'},
+  eu:{shy:['The carthorse shies and the carter shouts after you. Slow down near horses.','The team plunges in the traces. Ease off when you pass a cart.'],wave:['The carter touches his cap as you ease past.','A nod from the wagon seat.'],crash:'cart'}};
+{const _rm=remark;remark=function(key,txt){const a=G.cfg&&G.cfg.arch&&(G.cfg.arch==='paris'?'eu':G.cfg.arch),R=a&&RMK[a];
+  if(R){if(key==='shy')txt=pick(R.shy);else if(key==='wave'&&!/bow wave/.test(txt))txt=pick(R.wave);else if(key==='crash')txt=txt.replace('the wagon','the '+R.crash);}return _rm(key,txt);};}
+/* East Asian hair and skin, and local words on the door prompts */
+for(const k of ['jp','cn']){const _d=ARCHDRESS[k];ARCHDRESS[k]=o=>{const r=_d(o);if(r.hair==null||HAIRS.includes(r.hair))r.hair=pick([0x141210,0x1a1714,0x201a16]);if(r.skin==null||r.skin===0xe8c8aa||r.skin===0xe2bc9a||r.skin===0x8c5c3c)r.skin=pick([0xe0b88e,0xd6aa80,0xcc9e74]);return r;};}
+{const _ts=townSpots;townSpots=function(){const out=_ts(),a=G.cfg&&G.cfg.arch;if(!a||a==='paris')return out;const sub=a==='jp'?{garage:'bicycle shop',hotel:'inn'}:a==='cn'||a==='ru'?{hotel:'inn','railway shops':'railway shops'}:{};
+  for(const s of out)s.label=s.label.replace(/go into the (.+)$/,(m,w)=>'go into the '+(sub[w]||w));return out;};}
+const STDESC={jp:['a village with a general shop and a blacksmith','a town with a bicycle smith and a blacksmith','a city with machine shops, bicycle smiths and every trade'],
+  cn:['a walled village with a blacksmith','a market town with a blacksmith and a railway station','a railway city with machine shops and every trade'],
+  ru:['a village with a general shop and a blacksmith','a town with a railway depot and a blacksmith','a city with railway shops, merchants and every trade'],
+  eu:['a village with a shop and a blacksmith','a good town with a garage and a blacksmith','a city with garages, a tire agency and every trade']};
+function storeDesc(n){const a=townArch(n.id),T=STDESC[a];if(T)return T[Math.max(0,Math.min(2,n.size-1))];return n.size===3?'a city with garages, a tire agency and every trade':n.size===2?'a good town with a livery mechanic, a blacksmith and a hardware store':'a village with a general store and a blacksmith';}
+
+/* ---- Tsuruga: down the pier and onto the lighter ---- */
+const HBR={quay:138,pier1:196,deck0:204,deck1:218,WL:-.7,bed:-2.6,wall:8.5};
+RT.harbor=(C,ctx)=>{const H=HBR;Object.assign(C,{L:236,finishS:213,rut:0,rw:2.3,curve:()=>0,elev:s=>s<H.pier1?0:s<H.deck0?lerp(0,-.3,smooth(H.pier1,H.deck0,s)):-.3,
+  surf:s=>s<H.quay-2?'paving':'plank',title:ctx.name||'Tsuruga harbor',goal:'Drive down the boat landing and onto the lighter. Stay on the planks!'});
+  C.harbor=true;C.river={s0:-9,s1:-8,WL:H.WL,bar:false};C.rain=false;C.snow=false;C.winter=0;C.farm=false;C.lake=0;C.canal=false;C.sideRiver=false;C.dunes=false;C.canyon=false;C.hill=0;C.rise=0;C.vill=null;C.rail=null;C.off='sidewalk';
+  C.look=Object.assign({},C.look,{trees:null,tufts:0,boulders:0,fence:null,crops:null,farm:0,extras:[]});C.hour=ctx.hour!=null?ctx.hour:rand(9,15.5);};
+{const _pf=profile;profile=function(lat,s,x,z){const C=G.cfg;if(!C||!C.harbor)return _pf(lat,s,x,z);const H=HBR,d=Math.abs(lat),e0=C.elev(s);
+  const sea={dh:H.bed-e0+.25*vnoise(x*.05,z*.05),surf:'bed'};
+  if(s>H.deck1+.5)return sea;
+  if(d<=C.rw)return {dh:.04*(1-(d/C.rw)**2),surf:C.surf(s)};
+  if(s<H.quay&&lat<H.wall)return {dh:.03*vnoise(x*.4,z*.4),surf:'sidewalk'};
+  return sea;};}
+function kura(sc,x,z,ry,w,d){const g=new THREE.Group(),H=4.6;const pl=new THREE.MeshStandardMaterial({color:0xece6d8,map:plasterTex(),roughness:.95});
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,H,d),pl);b.position.y=H/2;g.add(b);
+  g.add(meshOf([{g:new THREE.BoxGeometry(w+.04,1.1,d+.04),m:MT(0,.55,0),c:0x26262a},{g:new THREE.BoxGeometry(w+.8,.18,d+.8),m:MT(0,H+.05,0),c:0x2e2e32},
+    {g:new THREE.CylinderGeometry(.01,(d+1)/2*1.05,1.5,4,1),m:MR(0,H+.8,0,0,Math.PI/4,0,(w+1)/(d+1)*1.0,1,1),c:0x3a3a40},{g:new THREE.BoxGeometry(1.6,2.2,.12),m:MT(0,1.1,d/2+.04),c:0x1e1e22},
+    {g:new THREE.BoxGeometry(.7,.6,.1),m:MT(-w*.3,3.3,d/2+.04),c:0x1e1e22},{g:new THREE.BoxGeometry(.7,.6,.1),m:MT(w*.3,3.3,d/2+.04),c:0x1e1e22}]));
+  const sg=new THREE.Mesh(new THREE.CircleGeometry(.55,20),new THREE.MeshStandardMaterial({map:inkSignTex('丸'),roughness:.8}));sg.position.set(0,3.9,d/2+.03);g.add(sg);
+  g.position.set(x,groundAt(x,z,null).h,z);g.rotation.y=ry;g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});sc.add(g);return g;}
+function sampan(sc,len){const g=new THREE.Group();const h=boatMesh(len,1.5,pick([0x6a5034,0x5a4430,0x7a6040]));h.scale.y=1.4;g.add(h);
+  const ro=makePerson(ARCHDRESS.jp({kind:'man',coat:0x3a3a3e,pants:0x3a3a3e,hat:'cone'}));ro.g.position.set(0,.05,-len/2+.6);ro.state='work';g.add(ro.g);
+  const oar=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,3.2,5),new THREE.MeshStandardMaterial({color:0x8a6a44}));oar.position.set(.2,.6,-len/2-.6);oar.rotation.x=1.1;g.add(oar);
+  if(chance(.6)){const p=makePerson(ARCHDRESS.jp({kind:chance(.4)?'woman':'man'}));p.state='sit';animPerson(p,0);p.g.position.set(0,-.35,len*.1);g.add(p.g);}
+  for(let i=0;i<3;i++)if(chance(.6))g.add(meshOf([{g:new THREE.BoxGeometry(.5,.35,.4),m:MT(rand(-.3,.3),.1,len*.25+i*.45),c:pick([0xc8b48a,0x8a6a4a,0xd8c8a0])}]));
+  g.traverse(m=>{if(m.isMesh)m.castShadow=true;});sc.add(g);return {g,ro,oar};}
+function steamer(sc){const g=new THREE.Group(),Lh=74,Y=1.6;const h=boatMesh(Lh,11,0x22252a);h.scale.y=12;g.add(h);
+  const bow=new THREE.Mesh(new THREE.CylinderGeometry(.1,5.5,9,4,1),new THREE.MeshStandardMaterial({color:0x22252a,roughness:.7}));bow.rotation.set(Math.PI/2,Math.PI/4,0);bow.scale.set(1,1,.55);bow.position.set(0,.6,Lh/2+4.2);g.add(bow);
+  g.add(meshOf([{g:new THREE.BoxGeometry(11.1,.7,Lh),m:MT(0,2.4,0),c:0xe8e2d4},{g:new THREE.BoxGeometry(11.12,1.2,Lh),m:MT(0,-2.6,0),c:0x7a2a22},{g:new THREE.BoxGeometry(7,3.2,22),m:MT(0,3.2+Y,-4),c:0xe8e2d4},{g:new THREE.BoxGeometry(8,.3,24),m:MT(0,4.9+Y,-4),c:0x8a7a62},{g:new THREE.BoxGeometry(5,2.2,8),m:MT(0,6.1+Y,0),c:0xece6dc},
+    {g:new THREE.CylinderGeometry(1.3,1.4,8,14),m:MT(0,8.5+Y,-8),c:0x1e1e22},{g:new THREE.CylinderGeometry(1.32,1.32,1.2,14),m:MT(0,11.4+Y,-8),c:0xd8d0c0},{g:new THREE.CylinderGeometry(.22,.26,22,8),m:MT(0,12+Y,22),c:0x6a5a44},{g:new THREE.CylinderGeometry(.22,.26,20,8),m:MT(0,11+Y,-26),c:0x6a5a44},
+    {g:new THREE.BoxGeometry(.18,.18,14),m:MR(0,14+Y,15,.25,0,0),c:0x5a4a3a}]));
+  for(let i=0;i<10;i++)g.add(meshOf([{g:new THREE.CylinderGeometry(.22,.22,.08,10),m:MR(5.6,1.2,-12+i*2.2,0,0,Math.PI/2),c:0x1a1a1e}]));
+  sc.add(g);return g;}
+{const _ew3=extraWorld;extraWorld=function(opt){_ew3(opt);const C=G.cfg;if(!C||!C.harbor)return;try{harborWorld();}catch(e){console.warn('harbor',e);}};}
+function harborWorld(){const C=G.cfg,sc=G.scene,H=HBR,B=G.bounds;const HB=G.HB={t:0,boats:[],fell:false};
+  const mid=worldAt(110,20);const wm=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400,1,1),waterMat(0x2c4c56,.94));wm.rotation.x=-Math.PI/2;wm.position.set(mid.x,H.WL,mid.z);wm.userData.noShadow=true;wm.receiveShadow=true;sc.add(wm);HB.water=wm;
+  const stone=new THREE.MeshStandardMaterial({color:0x8a857a,map:detailTex(),roughness:1});
+  // the stone quay face, along the harbor side and across the end
+  for(let s=0;s<H.quay;s+=6){const q=worldAt(s+3,H.wall+.25),w=new THREE.Mesh(new THREE.BoxGeometry(.6,3,6.02),stone);w.position.set(q.x,H.bed+1.55,q.z);w.rotation.y=q.a;w.receiveShadow=true;sc.add(w);}
+  for(let l=-90;l<H.wall;l+=6){if(Math.abs(l+3)<C.rw+.3&&false)continue;const q=worldAt(H.quay+.3,l+3),w=new THREE.Mesh(new THREE.BoxGeometry(6.02,3,.6),stone);w.position.set(q.x,H.bed+1.55,q.z);w.rotation.y=q.a;w.receiveShadow=true;sc.add(w);}
+  // the pier: deck planks on piles, then a gangway onto the lighter
+  const P=[],wood=0x7a5e3e;for(let s=H.quay-1;s<H.pier1;s+=.44){P.push({g:new THREE.BoxGeometry(C.rw*2+.5,.12,.43),m:MT(0,0,0),c:mixC(wood,0x2a2018,rand(0,.35)),j:.04,s});}
+  const deck=[];for(const p of P){const q=worldAt(p.s,0);deck.push({x:q.x,y:C.elev(p.s)+.03,z:q.z,ry:q.a,c:p.c,k:rand(.9,1.1)});}
+  instGeo(sc,new THREE.BoxGeometry(C.rw*2+.5,.12,.43),deck,{mat:new THREE.MeshStandardMaterial({map:woodTex(),roughness:.95})});
+  const piles=[];for(let s=H.quay+2;s<H.pier1;s+=3.2)for(const l of [-C.rw-.15,C.rw+.15]){const q=worldAt(s,l);piles.push({x:q.x,y:(H.bed+.2)/2,z:q.z,ry:0,c:0x4a3a2a,k:1});}
+  instGeo(sc,new THREE.CylinderGeometry(.16,.18,-(H.bed)+.2,8),piles,{mat:new THREE.MeshStandardMaterial({roughness:.95})});
+  for(const l of [-C.rw-.05,C.rw+.05]){const q0=worldAt((H.quay+H.pier1)/2,l),r=new THREE.Mesh(new THREE.BoxGeometry(.18,.16,H.pier1-H.quay),new THREE.MeshStandardMaterial({color:0x5a4630,roughness:.9}));r.position.set(q0.x,.08,q0.z);r.rotation.y=q0.a;r.castShadow=true;sc.add(r);}
+  for(let s=H.quay+6;s<H.pier1;s+=14)for(const l of [-C.rw-.05,C.rw+.05]){const q=worldAt(s,l),b=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.5,10),new THREE.MeshStandardMaterial({color:0x2a2a2a,metalness:.4,roughness:.5}));b.position.set(q.x,.25,q.z);sc.add(b);}
+  {const gs=[];for(let s=H.pier1;s<H.deck0+.5;s+=.36){const q=worldAt(s,0);gs.push({x:q.x,y:C.elev(s)+.03,z:q.z,ry:q.a,c:0x8a6a44,k:rand(.9,1.1)});}instGeo(sc,new THREE.BoxGeometry(3.2,.08,.32),gs,{mat:new THREE.MeshStandardMaterial({roughness:.9})});}
+  // the lighter, tied alongside, its deck level with the gangway
+  {const sy=2.2,len=H.deck1-H.deck0+5,q=worldAt((H.deck0+H.deck1)/2+.8,0),lt=new THREE.Group();const hull=boatMesh(len,C.rw*2+1.6,0x4a3a2c);hull.scale.y=sy;lt.add(hull);
+    lt.add(meshOf([{g:new THREE.BoxGeometry(C.rw*2+1.2,.1,len-.6),m:MT(0,.22*sy-.05,0),c:0x8a6e4a,j:.06},{g:new THREE.BoxGeometry(.25,.6,.25),m:MT(-C.rw-.5,.22*sy+.3,len/2-1),c:0x3a2a1c},{g:new THREE.BoxGeometry(.25,.6,.25),m:MT(C.rw+.5,.22*sy+.3,len/2-1),c:0x3a2a1c},
+      {g:new THREE.BoxGeometry(.3,.12,.9),m:MT(-1,.22*sy+.06,len/2-2.3),c:0x3a2a1c},{g:new THREE.BoxGeometry(.3,.12,.9),m:MT(1,.22*sy+.06,len/2-2.3),c:0x3a2a1c}]));
+    for(const sd of [-1,1]){const sp=boatMesh(len-3,1.7,0x6a5034);sp.scale.y=1.6;sp.position.set(sd*(C.rw+1.75),.22*sy-.35-.22*1.6+.05,0);lt.add(sp);lt.add(meshOf([{g:new THREE.BoxGeometry(.9,.08,.14),m:MT(sd*(C.rw+1.1),.22*sy+.02,len/2-3),c:0x3a2a1c},{g:new THREE.BoxGeometry(.9,.08,.14),m:MT(sd*(C.rw+1.1),.22*sy+.02,-len/2+3),c:0x3a2a1c}]));}
+    lt.position.set(q.x,-.3-.22*sy,q.z);lt.rotation.y=q.a;lt.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});sc.add(lt);HB.lighter=lt;HB.ly=lt.position.y;
+    for(let i=0;i<4;i++){const s=H.deck0+2+i*3.2,l=(i%2?1:-1)*(C.rw+.4),p=worldAt(s,l);const m=addPerson(sc,{kind:'man',coat:0x3a3a3e,pants:0x3a3a3e,hat:i%2?'cone':'none'},p.x,p.z,q.a+(i%2?-1:1)*Math.PI/2,i===0?'wave':'idle');m.g.position.y=-.3;}}
+  // the steamer at anchor, and boats on the water
+  {const q=worldAt(258,58),st=steamer(sc);st.position.set(q.x,H.WL+1.2,q.z);st.rotation.y=q.a+.12;HB.steamer=st;}
+  for(let i=0;i<7;i++){const s=rand(60,300),l=rand(14,90)*(s>H.quay?(chance(.5)?1:-1):1);if(Math.abs(l)<8)continue;const q=worldAt(s,l),b=sampan(sc,rand(5.5,7.5));b.g.position.set(q.x,H.WL+.08,q.z);b.g.rotation.y=rand(0,6.3);HB.boats.push({b,ph:rand(0,6),v:rand(.3,.9),h:b.g.rotation.y});}
+  // warehouses and cargo along the landward side of the quay
+  for(let s=14;s<H.quay-14;s+=rand(16,22)){const q=worldAt(s,-17-rand(0,3));kura(sc,q.x,q.z,q.a+Math.PI,rand(8,11),rand(6,8));}
+  const bales=[];for(let i=0;i<46;i++){const s=rand(10,H.quay-8),l=chance(.7)?rand(-12,-4.5):rand(4,7.6);const q=worldAt(s,l);bales.push({x:q.x,y:groundAt(q.x,q.z,null).h+.22,z:q.z,ry:rand(0,6.3),c:pick([0xd8c89a,0xc8b07a,0xb89a6a]),k:rand(.85,1.15)});}
+  instGeo(sc,new THREE.CylinderGeometry(.32,.32,.75,10),bales.map(o=>Object.assign(o,{rz:Math.PI/2})),{mat:new THREE.MeshStandardMaterial({map:detailTex(),roughness:1})});
+  for(let i=0;i<14;i++){const s=rand(12,H.quay-6),l=chance(.6)?rand(-11,-4.4):rand(4.4,7.6),q=worldAt(s,l);addPerson(sc,{kind:chance(.2)?'woman':'man'},q.x,q.z,rand(0,6.3),chance(.3)?'wave':'idle');}
+  {const q=worldAt(H.quay-4,5.2),fl=new THREE.Group();fl.add(new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,6,6),new THREE.MeshStandardMaterial({color:0xe8e2d4})));const f=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1),new THREE.MeshStandardMaterial({map:canvasTex('hinomaru',96,64,(x,w,h)=>{x.fillStyle='#f4f0e8';x.fillRect(0,0,w,h);x.fillStyle='#c8281e';x.beginPath();x.arc(w/2,h/2,h*.3,0,6.3);x.fill();}),side:THREE.DoubleSide}));f.position.set(.76,2.4,0);fl.add(f);fl.position.set(q.x,3,q.z);sc.add(fl);HB.flag=f;}
+  say('Tsuruga. The steamer for Vladivostok lies out in the bay. Drive down the landing and onto the lighter, slowly.',5);}
+{const _ux=updateExtra;updateExtra=function(dt){_ux(dt);const HB=G.HB,C=G.cfg;if(!HB||!C||!C.harbor)return;try{harborUpdate(dt);}catch(e){console.warn(e);}};}
+function harborUpdate(dt){const HB=G.HB,C=G.cfg,c=G.c,H=HBR,t=G.c.t;HB.t+=dt;
+  for(const o of HB.boats){o.b.g.position.y=H.WL+.08+Math.sin(t*1.3+o.ph)*.06;o.b.g.rotation.z=Math.sin(t*1.1+o.ph)*.04;o.b.oar.rotation.z=Math.sin(t*1.6+o.ph)*.35;animPerson(o.b.ro,t);
+    const fx=Math.sin(o.h),fz=Math.cos(o.h);o.b.g.position.x+=fx*o.v*dt;o.b.g.position.z+=fz*o.v*dt;}
+  if(HB.steamer)HB.steamer.rotation.z=Math.sin(t*.4)*.006;if(HB.flag)HB.flag.rotation.y=Math.sin(t*2.1)*.25;
+  if(c.done||HB.fell)return;const off=(c.s>H.quay-.5&&Math.abs(c.lat)>C.rw+.45)||(c.s<H.quay&&c.lat>H.wall+.2)||c.s>H.deck1+.6;
+  if(off){HB.fell=true;c.done=true;noiseBurst(140,1.2,.9,.9);const q=worldAt(c.s,c.lat);for(let i=0;i<26;i++)spawnDust(q.x+rand(-1,1),H.WL+.1,q.z+rand(-1,1),rand(-1.5,1.5),rand(2,4.5),rand(-1.5,1.5),new THREE.Color(0xdfe8ea),rand(.4,.9),rand(.8,1.4));
+    say('Splash! The car goes off the planks into the harbor.',2.5);setTimeout(()=>endScene(false,'flood'),1100);}
+  else if(c.s>H.quay&&Math.abs(c.lat)>C.rw-.25&&Math.abs(c.v)>.5)remark('edge','Mind the edge of the landing! Keep to the middle.');}
+{const _es=endScene;endScene=function(ok,reason){const C=G.cfg;if(!C||!C.harbor)return _es(ok,reason);const done=ok&&reason==='done';
+  const note=done?'Drove down the boat landing and onto the lighter. The boatmen lashed the wheels, and the sampans towed her out to the steamer, where the ship\'s derrick swung the car aboard.':'Drove off the boat landing into Tsuruga harbor. Boatmen hauled the car out with ropes, and the crew spent the night drying the coils and draining the crankcase.';
+  const cb0=G.cb;G.cb=r=>{r.note=note;if(!done)r.payee='the Tsuruga boatmen';G.cb=cb0;cb0&&cb0(r);};
+  const _m=modal;modal=function(t,b,btns){modal=_m;return _m(done?'Aboard':'In the harbor',`<p>${esc(note)}</p>`+(b.match(/<p class="res">.*?<\/p>/)||[''])[0],btns);};
+  try{return _es(ok,reason);}finally{modal=_m;}};}
+{const _le=legEnd;legEnd=function(leg){if(leg!=='japan'||S.tsgDone)return _le(leg);S.tsgDone=1;const T=S.today;
+  modal('Tsuruga harbor',`<p>The Russian steamer for Vladivostok lies at anchor out in the bay, and Tsuruga has no wharf for a motor car. The boatmen have lashed a lighter between two sampans at the end of the boat landing and laid planks out to it. The landing is a few boards wider than the car.</p>`,[
+    {label:'Drive her onto the lighter',cls:'pri',fn:()=>startScene(sceneCfg('harbor',{region:N[S.node]&&N[S.node].region||'echizen',name:'Tsuruga harbor'}),{carKey:S.car},r=>{if(T&&r.note)tlog(r.note);if(!r.ok){S.engine=Math.max(10,S.engine-8);if(r.cost)charge(r.cost,r.payee||'the boatmen');}_le(leg);})},
+    {label:`Let the boatmen push it aboard (${money(1.5)})`,fn:()=>{charge(1.5,'the Tsuruga boatmen');if(T)tlog('Paid the Tsuruga boatmen to push the car down the landing onto the lighter and tow it out to the steamer.');_le(leg);}}]);};}
+
+/* ---- the Züst's way: Yokohama by the Tokaido to Tsuruga ---- */
+for(const [k,o] of Object.entries({
+  sagami:{name:'Sagami and the Tokaido',zone:'E',look:Object.assign({},RG2.kansai.look,{hill:2.4}),lbl:[139.38,35.52],surf:'dirt'},
+  hakone:{name:'The Hakone mountains',zone:'R',look:Object.assign({},RG2.echizen.look,{trees:['pine',520]}),lbl:[139.0,35.33],surf:'mountain'},
+  tokaido:{name:'The Tokaido coast',zone:'E',look:Object.assign({},RG2.kansai.look,{lake:78,hill:1.8}),lbl:[138.2,35.0],surf:'dirt'},
+  nobi:{name:'The Nobi plain',zone:'E',look:Object.assign({},RG2.kansai.look,{hill:.9,rise:.006}),lbl:[136.95,35.3],surf:'dirt'}})){
+  RG2[k]={name:o.name,zone:o.zone,arch:'jp',look:o.look,lbl:o.lbl};REG[k]={name:o.name,zone:o.zone,look:Object.assign({extras:[]},o.look)};REGLBL[k]=o.lbl;ROADSURF[k]=o.surf;VSTYLE[k]='east';REGALL1908.push(k);}
+const JPR={kobe:{n:L2N.japan,m:L2MAP.japan,g:MAPGEO.japan},
+  yoko:{n:[['yok','Yokohama',35.44,139.64,3,'sagami',{t:[['dirt',.6],['poor',.4]]}],
+    ['odw','Odawara',35.25,139.16,2,'sagami',{t:[['mountain',.6],['poor',.4]],f:[{at:.5,type:'grade',name:'the Hakone pass on the old Tokaido'}],k:1.6,r:'hakone'}],
+    ['nmz','Numazu',35.10,138.86,2,'tokaido',{t:[['dirt',.6],['poor',.4]]}],
+    ['szk','Shizuoka',34.98,138.38,3,'tokaido',{t:[['dirt',.5],['sand',.2],['poor',.3]],f:[{at:.55,type:'sand',name:'the sandy Enshu coast road'}],k:1.35}],
+    ['hmm','Hamamatsu',34.71,137.73,2,'tokaido',{t:[['dirt',.6],['poor',.4]],r:'nobi'}],
+    ['ngy','Nagoya',35.18,136.91,3,'nobi',{t:[['dirt',.5],['poor',.5]],f:[{at:.5,type:'mud',name:'a paddy road on the Nobi plain'}]}],
+    ['ogk','Ogaki',35.36,136.62,2,'nobi',{t:[['mountain',.5],['poor',.5]],f:[{at:.5,type:'grade',name:'the Sekigahara pass'}],k:1.4,r:'omi'}],
+    ['mai','Maibara',35.31,136.29,1,'omi',{t:[['mountain',.6],['poor',.4]],f:[{at:.45,type:'grade',name:'the mountain road to Tsuruga'}],k:1.55,r:'echizen'}],
+    ['tsg','Tsuruga',35.65,136.06,2,'echizen']],
+  m:[135.85,139.95,34.45,35.98],
+  g:{seas:[[[140.3,35.75],[139.95,35.68],[139.78,35.64],[139.68,35.5],[139.65,35.42],[139.67,35.3],[139.72,35.2],[139.62,35.14],[139.58,35.25],[139.5,35.31],[139.3,35.31],[139.15,35.24],[139.1,35.13],[139.08,35.0],[138.95,34.85],[138.85,34.62],[138.75,34.66],[138.77,34.85],[138.85,35.05],[138.75,35.12],[138.6,35.05],[138.5,34.95],[138.3,34.75],[138.22,34.6],[137.95,34.66],[137.6,34.66],[137.3,34.62],[137.05,34.58],[136.98,34.7],[137.05,34.8],[136.95,34.97],[136.85,35.04],[136.72,34.95],[136.62,34.8],[136.55,34.65],[136.72,34.5],[136.5,34.38],[136.0,34.3],[135.6,34.3],[135.6,33.9],[140.3,33.9]],
+      MAPGEO.japan.seas[1]],
+    lakes:MAPGEO.japan.lakes,
+    rivers:[[[137.86,35.35],[137.82,35.0],[137.79,34.66]],[[138.18,35.25],[138.2,35.0],[138.25,34.78]],[[137.35,35.48],[137.0,35.35],[136.75,35.05]],[[138.45,35.45],[138.55,35.25],[138.62,35.1]]],
+    mtns:[[138.73,35.36],[139.02,35.23],[136.4,35.42],[137.6,35.75],[138.1,35.45],[136.45,35.05],[135.95,35.75]]}}};
+function jpRoute(){const R=JPR[(S&&S.japanRoute)==='yoko'?'yoko':'kobe'];if(L2N.japan===R.n)return;L2N.japan=R.n;L2MAP.japan=R.m;MAPGEO.japan=R.g;L2CUM.japan=legMiles('japan');}
+{const _gl=graphLeg;graphLeg=function(leg){if(leg==='japan')jpRoute();return _gl(leg);};}
+{const _um=useMap;useMap=function(leg){if(leg==='japan')jpRoute();return _um(leg);};}
+{const _lt=legTot;legTot=function(leg){if(leg==='japan')jpRoute();return _lt(leg);};}
+{const _ng3=newGame;newGame=function(opt){const r=_ng3(opt);jpRoute();return r;};}
+Object.assign(TOWNOF,{yok:'jptown',odw:'jptown',nmz:'jptown',szk:'jptown',hmm:'jptown',ngy:'jptown',ogk:'jptown'});
+Object.assign(VIGN2,{
+  yok:'Yokohama. Merchants\' houses on the Bluff above the harbor, and the old Tokaido highway running west out of town.',
+  odw:'Odawara, a castle town at the foot of the Hakone mountains. The old highway climbs straight into them.',
+  nmz:'Numazu, on Suruga Bay. On a clear morning Mount Fuji fills the sky to the north.',
+  szk:'Shizuoka. Tea country: rows of green bushes on every slope around the town.',
+  hmm:'Hamamatsu, on the sandy Enshu coast.',
+  ngy:'Nagoya. The golden dolphins on the castle roof catch the sun from miles off.',
+  ogk:'Ogaki, a town of canals. West of here the road climbs to Sekigahara, where the great battle was fought in 1600.'});
+{const _v=VIGN2.mai;Object.defineProperty(VIGN2,'mai',{get(){return S&&S.japanRoute==='yoko'?'Maibara, where the road from Sekigahara meets Lake Biwa. The Thomas crew, coming up from Kobe, spent their first night in Japan at the inn here.':_v;},enumerable:true,configurable:true});}
+VIGN2.tsg='Tsuruga. No wharf for a motor car here: the boatmen lash a lighter between sampans and take the car out to the steamer at anchor.';
+goJapan=function(){S.japanRoute='yoko';jpRoute();sea(6,'Seattle',['Four days north by steamer to Seattle, two days waiting for a ship.',refit('Seattle',90)]);
+  sea(23,'Yokohama',['Twenty-three days across the Pacific on the Aki Maru to Yokohama, as the Züst went.']);japanStart();};
+{const _gv=goValdez;goValdez=function(){S.japanRoute='kobe';jpRoute();return _gv();};}
+{const _gvl=goVlad;goVlad=function(){S.japanRoute='kobe';jpRoute();return _gvl();};}
+{const _js=japanStart;japanStart=function(){if(S.japanRoute!=='yoko')return _js();S.cash+=60;addLog(`${dateStr(curDate())} · Yokohama`,['Our backers wired $60 for the second half of the race.']);
+  modal('Yokohama, Japan',`<p>No motor car has ever crossed Japan. From Yokohama the old Tokaido highway runs west over the Hakone pass and along the Pacific coast to Nagoya. From there the road crosses by Sekigahara to Lake Biwa and over the mountains to Tsuruga on the Sea of Japan, about ${legTot('japan')} miles. Much of it was built for rickshaws and porters, and the rivers come down wide and stony from the mountains.</p>`,[{label:'Unload the car',cls:'pri',fn:()=>startLeg('japan')}]);};}
+window.__o2oLeg=leg=>legEnd(leg);
+
+/* RACE3 END */
 /* ================= BOOT ================= */
 initTitle();initSetup();
 window.__o2o={get S(){return S;},G,N,startScene,sceneCfg,TOTAL,startDay,renderMap,newGame,jobs:{startPuncture,startMud,interact,crewFinish,snapPhoto,jobSpots,updateJobs,crewChoose,startCrewJob,startBoil,colQuery,colResolve}};
